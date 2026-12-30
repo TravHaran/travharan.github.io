@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Arm Simulator | Travis Ratnaharan</title>
+<meta name="description" content="Explore forward and inverse kinematics by moving the joints of a simulated robot arm.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/projects/arm/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/#projects">← All projects</a>
+<h1>Robot Arm Simulator</h1><small>C++ · OpenGL · Eigen</small>
+<p><a class="button" href="https://github.com/TravHaran/RoboArmSimulator">View on GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></p>
+<p>While working on robotic motion planning at the University of
+Windsor, I built a six-degree-of-freedom arm simulator. I wanted to see
+how a change in one joint affects the position of the tool.</p>
+<h2 id="from-joints-to-the-tool">From joints to the tool</h2>
+<p>The simulator describes each link with Denavit–Hartenberg parameters.
+Multiplying the transformations along the chain gives the pose of the
+tool in world coordinates. The ImGui controls let me change the geometry
+or joint angles while watching the OpenGL model update.</p>
+<h2 id="going-the-other-way">Going the other way</h2>
+<p>Right-clicking sets a target for the numerical inverse kinematics
+solver. One useful test is to choose a point near the edge of the
+workspace. As the arm straightens, some directions of motion become
+harder to produce. The Jacobian relates joint rates to the tool’s linear
+and angular velocity, which makes it a useful way to study that
+behaviour.</p>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

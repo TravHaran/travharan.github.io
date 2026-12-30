@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+<defs><g id="file">
+<rect width="129" height="158" rx="8" fill="#202432" stroke="#586380"/>
+<path stroke="#47516b" d="M0 26H129"/>
+<path d="M15 14H46" stroke="#7a86aa" stroke-width="5" stroke-linecap="round"/>
+<path stroke="#717c99" stroke-width="5" stroke-linecap="round" d="M16 44H75M26 59H53M64 59H92M26 74H66M16 134H43"/>
+</g></defs>
+<path fill="#171928" d="M0 0H400V220H0z"/>
+<use href="#file" x="29" y="31"/><use href="#file" x="242" y="31"/>
+<g fill="none" stroke-width="2">
+<path d="M158 76C198 76 202 151 242 151M158 91C198 91 202 166 242 166" stroke="#68d3bd"/>
+<path d="M158 136C198 136 202 91 242 91M158 151C198 151 202 106 242 106" stroke="#fb9161"/>
+</g>
+<path fill="#273f48" d="M30 69H157V99H30zM243 143H370V174H243z"/>
+<path fill="#503332" d="M30 128H157V159H30zM243 83H370V114H243z"/>
+<g stroke-width="5" stroke-linecap="round">
+<path d="M45 77H114M55 91H90M101 91H129M257 151H321M267 165H313M324 165H345" stroke="#78d7c7"/>
+<path d="M45 136H72M82 136H124M55 150H104M257 91H290M300 91H345M267 105H329" stroke="#ff9b67"/>
+<path d="M45 120H120M257 121H307M267 136H349" stroke="#858bbc"/>
+</g></svg>
