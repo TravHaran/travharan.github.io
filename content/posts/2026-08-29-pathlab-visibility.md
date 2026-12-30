@@ -44,11 +44,3 @@ For a segment from A to B, I write P(t) = A + t(B − A). If a vertex lies on th
 At this stage, a route along an edge has zero clearance. A physical robot has a footprint, so I’d need to account for its size before treating that route as safe to execute.
 
 [PathLab theory notes · Visibility graphs](https://github.com/TravHaran/pathlab/blob/main/theory/sections/visibility_graphs.tex)
-
----
-
-Previous · [Is the robot inside the polygon?](/blog/pathlab-winding/)
-
-Next · [How do you fill a concave polygon?](/blog/pathlab-triangulation/)
-
-[All six PathLab articles →](/projects/pathlab/#theory)

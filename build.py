@@ -14,7 +14,7 @@ linkedin = 'https://www.linkedin.com/in/travis-ratnaharan/'
 def page(path, title, description, body):
     output = root / path / 'index.html'
     output.parent.mkdir(parents=True, exist_ok=True)
-    blog = 'aria-current="page"' if path == 'blog' else ''
+    blog = 'aria-current="page"' if path.split('/')[0] == 'blog' else ''
     url = 'https://travharan.github.io/' + (path + '/' if path else '')
     output.write_text(f"""<!doctype html>
 <html lang="en">
@@ -50,7 +50,17 @@ def read(file):
 
 
 # Use one ordered list for the project page, chapter links and blog index.
-chapters = sorted((root / 'content/posts').glob('*-rangefinder-*.md'))
+post_files = sorted((root / 'content/posts').glob('*.md'))
+playlists = {
+    'rangefinder': ('Ultrasonic Rangefinder', 'echo', 'Electronics',
+        'Build a distance meter without a microcontroller, from the first digit to a calibrated echo.'),
+    'pathlab': ('PathLab', 'pathlab', 'Motion planning',
+        'Follow a robot from its first collision check to a route with room to clear obstacles.'),
+}
+series = {key: [f for f in post_files if f.match(f'*-{key}-*.md')] for key in playlists}
+chapters = series['rangefinder']
+date_note = ('The report is dated December 17, 2020. The seven dates below reconstruct the build '
+             'order, one stage per day. The revised circuit has not been bench-tested.')
 
 
 def post_path(file):
@@ -71,6 +81,8 @@ cards = []
 for file in sorted((root / 'content/projects').glob('*.md')):
     (name, topic, stack, repo, art, summary), body = read(file)
     path = 'projects/' + file.stem.split('-', 1)[1]
+    if repo == 'pathlab':
+        body += '<ol>' + ''.join(f'<li>{chapter_link(f)}</li>' for f in series['pathlab']) + '</ol>'
     if repo == 'Ultrasonic-RangeFinder':
         intro, rest = body.split('</p>', 1)
         body = intro + '</p>' + build_guide() + rest
@@ -84,35 +96,103 @@ for file in sorted((root / 'content/projects').glob('*.md')):
 <p><a class="button" href="{github}/{repo}">View on GitHub ↗</a></p>
 {body}</article>""")
 
-posts = []
-# Group posts by date, keeping the reading order of same-day series.
-post_files = sorted((root / 'content/posts').glob('*.md'))
-for file in sorted(post_files, key=lambda f: f.name[:10], reverse=True):
-    (name, topic, summary), body = read(file)
-    stamp = date.fromisoformat(file.stem[:10])
-    path = post_path(file)
-    if file in chapters:
-        i = chapters.index(file)
-        if i == 0:
-            body = body.replace('<!--bench-->', (root/'bench.html').read_text(encoding='utf8'))
-        nav = ['<a href="/projects/rangefinder/#guide">All seven parts</a>']
-        if i:
-            nav.append(chapter_link(chapters[i-1], '← Previous · '))
-        if i+1 < len(chapters):
-            nav.append(chapter_link(chapters[i+1], 'Next · '))
-        body += '<nav class="chapters" aria-label="Build guide">' + ''.join(nav) + '</nav>'
-    meta = f'<small><time datetime="{stamp}">{stamp:%b %d, %Y}</time> · {topic}</small>'
-    posts.append(f"""<a class="entry" href="/{path}/">{meta}
-<h3>{name} <span>→</span></h3><p>{summary}</p></a>""")
-    page(path, name, summary, f"""<article>
-<a href="/blog/">← Blog</a><h1>{name}</h1>{meta}{body}</article>""")
+def stamp(file):
+    return date.fromisoformat(file.name[:10])
 
+
+def date_label(file):
+    day = stamp(file)
+    prefix = 'Est. ' if file in chapters else ''
+    return f'<time datetime="{day}">{prefix}{day:%b %d, %Y}</time>'
+
+
+def playlist_path(key):
+    return 'blog/playlists/' + key
+
+
+def playlist_card(key):
+    name, art, category, summary = playlists[key]
+    files = series[key]
+    return f"""<a class="playlist" href="/{playlist_path(key)}/">
+<div class="cover"><img src="/art/{art}.svg" width="400" height="220" alt="">
+<span><svg aria-hidden="true" width="17" height="16" viewBox="0 0 17 16">
+<path d="M1 3H16M1 8H16M1 13H10" stroke="currentColor" stroke-width="2"/></svg>
+{len(files)} posts</span></div>
+<div class="details"><small>{category}</small><h3>{name}</h3><p>{summary}</p>
+<b>View playlist →</b></div></a>"""
+
+
+def article_nav(file, key):
+    files = series[key]
+    i = files.index(file)
+    links = [f'<a href="/{playlist_path(key)}/">View playlist · {i+1} of {len(files)}</a>']
+    if i:
+        links.append(chapter_link(files[i-1], '← Previous · '))
+    if i+1 < len(files):
+        links.append(chapter_link(files[i+1], 'Next · '))
+    else:
+        links.append(f'<a href="/projects/{key}/">Explore the project →</a>')
+    return '<nav class="chapters" aria-label="Playlist navigation">' + ''.join(links) + '</nav>'
+
+
+posts = {}
+archive = []
+summaries = {}
+year = None
+for file in post_files:
+    (name, topic, summary), body = read(file)
+    summaries[file] = summary
+    path = post_path(file)
+    key = next((k for k, files in series.items() if file in files), None)
+    back = '<a href="/blog/">← Blog</a>'
+    if key:
+        files = series[key]
+        n = files.index(file) + 1
+        back = f'<a href="/{playlist_path(key)}/">← Playlist · Part {n} of {len(files)}</a>'
+        if file == chapters[0]:
+            body = body.replace('<!--bench-->', (root/'bench.html').read_text(encoding='utf8'))
+        body += article_nav(file, key)
+    meta = f'<small>{date_label(file)} · {topic}</small>'
+    posts[file] = f"""<a class="entry" href="/{path}/">{meta}
+<h3>{name} <span>→</span></h3><p>{summary}</p></a>"""
+    if year != stamp(file).year:
+        year = stamp(file).year
+        archive.append(f'<h3 class="year">{year}</h3>')
+    archive.append(f"""<a class="post-row" href="/{path}/">{date_label(file)}
+<span>{name}</span><b aria-hidden="true">→</b></a>""")
+    page(path, name, summary, f"""<article>
+{back}<h1>{name}</h1>{meta}{body}</article>""")
+
+
+for key, (name, art, category, summary) in playlists.items():
+    files = series[key]
+    rows = ''.join(f"""<li><a href="/{post_path(f)}/">
+<span class="number">{n:02}</span><div>{date_label(f)}
+<h3>{escape(f.read_text(encoding='utf8').splitlines()[0].split(' — ')[-1])}</h3>
+<p>{summaries[f]}</p></div><b aria-hidden="true">→</b></a></li>"""
+                   for n, f in enumerate(files, 1))
+    note = f'<p class="date-note">{date_note}</p>' if key == 'rangefinder' else ''
+    page(playlist_path(key), name+' playlist', summary, f"""
+<section class="wrap collection"><a href="/blog/">← Blog</a>
+<div class="collection-head"><div><small>{category} · {len(files)} posts</small>
+<h1>{name}</h1><p>{summary}</p>
+<a class="button" href="/{post_path(files[0])}/">Start with part 1 →</a></div>
+<img src="/art/{art}.svg" width="400" height="220" alt=""></div>
+<h2>Reading order</h2>{note}<ol class="chapters-list">{rows}</ol></section>""")
+
+
+latest = sorted(post_files, key=stamp, reverse=True)[:3]
 page('blog', 'Blog', 'Engineering notes on robotics, geometry and software.', f"""
 <section class="wrap blog"><h1>Blog<span>.</span></h1>
-<p>Engineering and computer science notes, dated by when I worked on each topic.</p>
-<a class="series" href="/projects/pathlab/#theory">Read the PathLab series in order →</a>
-<a class="series" href="/projects/rangefinder/#guide">Build the ultrasonic rangefinder →</a>
-{''.join(posts)}</section>""")
+<p>Notes from my work in electronics, robotics and computer science.</p>
+<section aria-labelledby="playlists"><div class="heading"><h2 id="playlists">Reading playlists<span>.</span></h2>
+<a class="jump" href="/blog/#all-posts">All {len(posts)} posts ↓</a></div>
+<p>Choose a project to follow it step by step, or jump to any chapter.</p>
+<div class="playlists">{''.join(playlist_card(key) for key in playlists)}</div></section>
+<section aria-labelledby="all-posts"><div class="heading"><h2 id="all-posts">All posts<span>.</span></h2>
+<small>Oldest first</small></div>
+<p class="date-note">Dates follow the project work. The rangefinder dates are estimates based on the December 17, 2020 report.</p>
+{''.join(archive)}</section></section>""")
 page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, computational geometry and software engineering.', f"""
 <section class="hero"><div class="wrap intro">
 <div><small>Robotics &amp; Engineering</small>
@@ -128,7 +208,7 @@ page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, com
 <section class="wrap block" id="projects">
 <div class="heading"><h2>Selected projects<span>.</span></h2><a href="{github}?tab=repositories">All on GitHub ↗</a></div>
 <div class="cards">{''.join(cards)}</div></section>
-<section class="wrap block"><div class="heading"><h2>From the blog<span>.</span></h2><a href="/blog/">All posts →</a></div>{''.join(posts[:3])}</section>
+<section class="wrap block"><div class="heading"><h2>From the blog<span>.</span></h2><a href="/blog/">All posts →</a></div>{''.join(posts[f] for f in latest)}</section>
 <section class="wrap block about" id="about">
 <img src="/Images/profile.png" width="190" height="190" loading="lazy" alt="Travis Ratnaharan">
 <div><h2>About me<span>.</span></h2>

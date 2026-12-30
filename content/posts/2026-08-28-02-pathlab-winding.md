@@ -36,11 +36,3 @@ Try (3, 3). It lies on the left edge of the notch. I check whether the point lie
 One pass over n edges takes O(n) time and a constant amount of extra space. This also catches a collision that edge crossings alone miss. Put both ends of a short move inside the filled region and it can collide without ever crossing the boundary.
 
 [See the winding-number implementation](https://github.com/TravHaran/pathlab/blob/main/src/geometry/Geometry.cpp)
-
----
-
-Previous · [Do these two segments cross?](/blog/pathlab-crossings/)
-
-Next · [Can a path touch an obstacle?](/blog/pathlab-visibility/)
-
-[All six PathLab articles →](/projects/pathlab/#theory)

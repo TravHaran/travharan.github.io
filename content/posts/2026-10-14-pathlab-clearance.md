@@ -47,9 +47,3 @@ The search algorithms can now run on the resulting weighted graph. Dijkstra and 
 At radius zero, PathLab switches back to the original visibility graph from Part 3, where boundary travel is allowed. Increasing the radius changes which routes are possible even if the clearance overlay is hidden.
 
 [Distance calculations](https://github.com/TravHaran/pathlab/blob/main/src/geometry/Clearance.cpp) · [Offset samples](https://github.com/TravHaran/pathlab/blob/main/src/geometry/OffsetWaypoints.cpp) · [Graph construction](https://github.com/TravHaran/pathlab/blob/main/src/graph/ClearanceVisibilityGraph.cpp)
-
----
-
-Previous · [Which route is shorter?](/blog/pathlab-routes/)
-
-[All six PathLab articles →](/projects/pathlab/#theory)

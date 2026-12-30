@@ -69,10 +69,8 @@ h3 span {font-weight: normal; color: var(--accent)}
 .about p {margin-top: 16px}
 .about a, article a:not(.button) {color: var(--accent)}
 footer {padding-block: 40px; color: var(--muted)}
-.blog, article {max-width: 780px; padding-block: 72px; min-height: 75vh}
+article {max-width: 780px; padding-block: 72px; min-height: 75vh}
 .blog>p {margin-bottom: 14px}
-.series {display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); margin-bottom: 24px}
-.series:hover {text-decoration: underline}
 #theory {scroll-margin-top: 24px}
 article {width: 88%; margin: auto; font-size: 1.14rem; line-height: 1.8}
 article h1 {font-size: clamp(2.4rem,5vw,4rem); margin-top: 36px}
@@ -182,7 +180,6 @@ article figcaption {margin-top: 10px}
 #guide ol {padding-left: 1.6em}
 #guide li::marker {color: var(--muted)}
 #guide li a {display: inline-flex}
-.series {margin-right: 18px}
 .bench {background: #13252c; border: 1px solid #36505a; padding: clamp(12px,3vw,26px); border-radius: 16px; margin-top: 28px}
 .bench svg {display:block; width:100%; margin:14px 0}
 .bench input {accent-color:var(--accent)}
@@ -200,3 +197,57 @@ article h1 {text-wrap: balance}
   article table {table-layout:auto}
   article li a {display:inline}
 }
+
+/* Blog and ordered reading playlists */
+.blog, .collection {max-width: 960px; padding-block: 52px 80px}
+.blog h1 {margin: 0 0 12px; font-size: clamp(3rem,6vw,4.6rem)}
+.blog>p {max-width: 100%}
+.blog section {margin-top: 44px}
+.blog h2, .collection h2 {font-size: clamp(1.6rem,3vw,2rem)}
+.blog h2+p {margin-top: 10px}
+.playlists {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 22px}
+.playlist {display: flex; flex-direction: column; border-radius: 15px; background: #1a1a1d; border: 1px solid var(--line); overflow: hidden}
+.playlist:hover {border-color: var(--accent)}
+.cover {position: relative; background: #291f1e}
+.playlist:nth-child(2) .cover {background: #10232b}
+.cover img {display: block; width: 100%; height: clamp(155px,20vw,208px); object-fit: contain}
+.cover span {position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 8px; background: #0a0b0de8; border-radius: 6px; padding: 5px 10px; font-size: .83rem; color: white}
+.details {padding: 22px 24px; display: flex; flex-direction: column; flex: 1}
+.details p {margin-bottom: 18px}
+.details b, .post-row b, .chapters-list b, .collection>a {color: var(--accent); font-size: .95rem}
+.details b {margin-top: auto}
+.blog .heading {margin-bottom: 12px; align-items: center; flex-direction: row}
+.date-note {font-size: .94rem; margin-top: 12px; max-width: 78ch}
+.year {font-weight: 500; margin-top: 32px; color: var(--accent); font-size: 1.35rem}
+.post-row, .chapters-list a {display: grid; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 20px 0}
+.post-row {grid-template-columns: 155px 1fr auto; font-size: 1.06rem}
+.post-row time, .chapters-list time {font: .82rem/1.5 ui-monospace, monospace; color: var(--muted)}
+.post-row:hover, .chapters-list a:hover {background: #ffffff04}
+.collection>a {display: inline-flex; min-height: 44px; align-items: center}
+.collection-head {display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 6%; margin: 22px 0 54px}
+.collection-head img {display: block; border-radius: 14px; width: 100%; height: auto}
+.collection-head h1 {font-size: clamp(2.6rem,5vw,3.7rem); margin: 10px 0 16px}
+.collection-head .button {margin-top: 22px}
+.chapters-list {margin: 24px 0 0; padding: 0; list-style: none}
+.chapters-list a {grid-template-columns: auto 1fr auto; padding-block: 24px}
+.chapters-list h3 {margin: 5px 0 8px; font-size: 1.4rem}
+.number {color: var(--accent); font: 1rem/1 ui-monospace, monospace; border-radius: 50%; border: 1px solid #654336; padding: 12px}
+@media(max-width: 700px) {
+  .blog, .collection {padding-block: 30px 50px}
+  .blog section {margin-top: 30px}
+  .playlists, .collection-head {grid-template-columns: 1fr; gap: 18px}
+  .collection-head {margin: 16px 0 38px}
+  .collection-head img {display: none}
+  .details {padding: 18px}
+  .details p {margin-bottom: 10px}
+  .post-row {grid-template-columns: 1fr auto; gap: 4px 12px; padding-block: 16px}
+  .post-row time {grid-column: 1 / -1}
+  .chapters-list a {gap: 12px; padding-block: 18px; align-items: start}
+  .chapters-list h3 {font-size: 1.19rem; line-height: 1.28}
+  .chapters-list b {display: none}
+  .chapters-list a {grid-template-columns: auto 1fr}
+  .number {font-size: .83rem; padding: 9px}
+}
+#all-posts {scroll-margin-top: 24px}
+.blog .heading {flex-wrap: wrap}
+.blog .jump {display: inline-flex; align-items: center; min-height: 44px}

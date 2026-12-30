@@ -56,11 +56,3 @@ The playback records a node when the planner examines its neighbours. The goal e
 That’s the comparison I like to make in PathLab. First look at which route each search returns. Then replay the searches and see which corners they had to visit to find it.
 
 [PathLab theory notes · BFS, Dijkstra and A*](https://github.com/TravHaran/pathlab/tree/main/theory/sections)
-
----
-
-Previous · [How do you fill a concave polygon?](/blog/pathlab-triangulation/)
-
-Next · [Will the robot fit through the gap?](/blog/pathlab-clearance/)
-
-[All six PathLab articles →](/projects/pathlab/#theory)

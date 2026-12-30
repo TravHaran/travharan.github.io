@@ -28,10 +28,3 @@ I want to add a rapidly exploring random tree (RRT). The interesting interface q
 [Read the design note →](/blog/replaying-rrt/)
 
 ## From the theory notebook {#theory}
-
-1. [Do these two segments cross?](/blog/pathlab-crossings/)
-2. [Is the robot inside the polygon?](/blog/pathlab-winding/)
-3. [Can a path touch an obstacle?](/blog/pathlab-visibility/)
-4. [How do you fill a concave polygon?](/blog/pathlab-triangulation/)
-5. [Which route is shorter?](/blog/pathlab-routes/)
-6. [Will the robot fit through the gap?](/blog/pathlab-clearance/)

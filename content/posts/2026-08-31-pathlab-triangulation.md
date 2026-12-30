@@ -38,11 +38,3 @@ For this example one valid set is ABC, ACD, ADF and DEF. Their areas are 2, 1.5,
 PathLab uses these triangles to fill the obstacle on screen. The planner still uses the original boundary. Otherwise a diagonal introduced just for drawing could turn into a wall.
 
 [Read the ear-clipping code](https://github.com/TravHaran/pathlab/blob/main/src/geometry/Triangulation.cpp)
-
----
-
-Previous · [Can a path touch an obstacle?](/blog/pathlab-visibility/)
-
-Next · [Which route is shorter?](/blog/pathlab-routes/)
-
-[All six PathLab articles →](/projects/pathlab/#theory)
