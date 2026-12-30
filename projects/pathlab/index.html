@@ -44,18 +44,29 @@ path lengths, then replay the expansions. BFS minimizes the number of
 edges. Dijkstra accounts for their lengths. A* also uses the
 straight-line distance remaining to the goal to prioritize its
 search.</p>
+<h2 id="planning-with-clearance">Planning with clearance</h2>
+<p>Increase the robot radius and compare the same routes. PathLab
+samples waypoints around obstacle corners and checks the full length of
+each proposed edge against every obstacle. A gap that worked for a point
+can disappear for a disk.</p>
 <h2 id="next-experiment">Next experiment</h2>
 <p>I want to add a rapidly exploring random tree (RRT). The interesting
 interface question is how to show the tree growing toward samples
 alongside the existing playback of searches on a fixed graph.</p>
 <p><a href="/blog/replaying-rrt/">Read the design note →</a></p>
-<h2 id="from-the-theory-notebook">From the theory notebook</h2>
+<h2 id="theory">From the theory notebook</h2>
 <ol type="1">
 <li><a href="/blog/pathlab-crossings/">Do these two segments
 cross?</a></li>
+<li><a href="/blog/pathlab-winding/">Is the robot inside the
+polygon?</a></li>
 <li><a href="/blog/pathlab-visibility/">Can a path touch an
 obstacle?</a></li>
+<li><a href="/blog/pathlab-triangulation/">How do you fill a concave
+polygon?</a></li>
 <li><a href="/blog/pathlab-routes/">Which route is shorter?</a></li>
+<li><a href="/blog/pathlab-clearance/">Will the robot fit through the
+gap?</a></li>
 </ol>
 </article></main>
 <footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>

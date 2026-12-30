@@ -26,7 +26,8 @@ const dots = Array.from({length: rows*cols}, (_,i) => ({
 }));
 
 function draw() {
-  ctx.setTransform(2,0,0,2,0,0);
+  const scale = canvas.width/640;
+  ctx.setTransform(scale,0,0,scale,0,0);
   ctx.clearRect(0,0,640,430);
   ctx.strokeStyle = '#ff9b6a';
   ctx.lineWidth = .85;
@@ -101,13 +102,24 @@ shape.onclick = () => {
 };
 document.addEventListener('visibilitychange', refresh);
 canvas.onpointermove = event => {
-  if (reduced.matches) return;
+  if (reduced.matches || event.pointerType === 'touch') return;
   const rect=canvas.getBoundingClientRect();
   pointer.x=(event.clientX-rect.left)*640/rect.width;
   pointer.y=(event.clientY-rect.top)*430/rect.height;
 };
 canvas.onpointerleave = () => {pointer.x = pointer.y = -200;};
 reduced.addEventListener('change',refresh);
+// Keep the original aspect ratio and avoid allocating desktop-sized buffers on phones.
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (!width) return;
+  const units = Math.min(20, Math.max(1, Math.ceil(width * devicePixelRatio / 64)));
+  if (canvas.width !== units * 64) {
+    canvas.width = units * 64;
+    canvas.height = units * 43;
+    draw();
+  }
+}).observe(canvas);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   refresh();

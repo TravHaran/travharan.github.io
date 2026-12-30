@@ -40,6 +40,10 @@ PathLab uses a small tolerance in some collinearity checks because the coordinat
 
 Now suppose the robot’s path touches the very tip of a wall. Should the planner reject it? The answer depends on what I’m building with this test.
 
-[Next · Can a path touch an obstacle? →](/blog/pathlab-visibility/)
-
 [PathLab theory notes · Orientation and segment intersection](https://github.com/TravHaran/pathlab/tree/main/theory/sections)
+
+---
+
+Next · [Is the robot inside the polygon?](/blog/pathlab-winding/)
+
+[All six PathLab articles →](/projects/pathlab/#theory)

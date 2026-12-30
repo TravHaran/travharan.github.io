@@ -70,14 +70,17 @@ h3 span {font-weight: normal; color: var(--accent)}
 .about a, article a:not(.button) {color: var(--accent)}
 footer {padding-block: 40px; color: var(--muted)}
 .blog, article {max-width: 780px; padding-block: 72px; min-height: 75vh}
-.blog>p {margin-bottom: 46px}
+.blog>p {margin-bottom: 14px}
+.series {display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); margin-bottom: 24px}
+.series:hover {text-decoration: underline}
+#theory {scroll-margin-top: 24px}
 article {width: 88%; margin: auto; font-size: 1.14rem; line-height: 1.8}
 article h1 {font-size: clamp(2.4rem,5vw,4rem); margin-top: 36px}
 article h2 {font-size: 1.8rem; margin-top: 42px}
 article p, pre {margin-top: 24px; color: #d4d2d2}
 article img {max-width: 100%}
 pre, code {background: #252529; font-size: .93rem}
-pre {padding: 20px; overflow: auto}
+pre {padding: 20px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere}
 @media(max-width: 950px) {
   .wrap {width: 91%}
   .cards {gap: 12px}
@@ -87,16 +90,41 @@ pre {padding: 20px; overflow: auto}
   .actions {gap: 18px}
 }
 @media(max-width: 760px) {
-  .wrap {width: 89%}
+  .wrap, article {width: min(91%, 620px)}
+  .hero::before {background: radial-gradient(ellipse at 72% 57%, #993c2438, transparent 70%), linear-gradient(0deg,#111113,transparent 70%)}
+  nav.wrap {width: 94%; max-width: 640px; gap: 4px; justify-content: space-between}
+  nav a, footer a, .actions a, .heading a, .about a, article>a, article li a {
+    min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px
+  }
+  nav a, footer a {min-width: 44px}
+  .brand {margin-right: 0}
+  .heading, .actions {flex-wrap: wrap}
+  .actions {gap: 12px 22px}
+  .intro figure, .intro>div {min-width: 0}
+  .intro {min-height: auto}
+  .intro canvas {width: 100%; margin: 0}
+  article {font-size: 1.05rem; line-height: 1.68}
+  article h1 {font-size: clamp(2rem,8.7vw,3rem); margin: 22px 0 18px; text-wrap: balance}
+  article h2 {font-size: 1.5rem; margin-top: 32px}
+  article ul, article ol {padding-left: 1.35em}
+  article li + li {margin-top: 10px}
+  article figure {margin: 22px 0}
+  article pre {padding: 14px; font-size: .83rem}
+  article table {font-variant-numeric: tabular-nums}
+  article small, .entry small {font-size: .73rem; letter-spacing: .055em}
+  .entry h3 {line-height: 1.24}
+  .entry {padding: 22px 0}
+  .about img {width: 108px}
+  .block {scroll-margin-top: 4px}
   .intro, .cards {grid-template-columns: 1fr}
-  .intro {padding: 50px 0 22px}
+  .intro {padding: 36px 0 12px}
   .intro small {font-size: .67rem}
   h1 {font-size: clamp(2.6rem,11vw,4rem)}
   nav, footer {gap: 16px; font-size: .86rem}
   nav {height: 66px}
   .brand span {display: none}
   .brand img {width: 36px; height: 36px}
-  .contact {padding: 5px 8px}
+  .contact {padding: 5px 9px}
   .actions {font-size: .88rem; margin-top: 24px}
   .button {padding: 11px 14px}
   .intro figure {width: min(100%,470px); margin: 10px auto 0}
@@ -104,7 +132,7 @@ pre {padding: 20px; overflow: auto}
   .heading {margin-bottom: 22px}
   .heading a {font-size: .8rem}
   h2 {font-size: 1.56rem}
-  .cards {gap: 24px}
+  .cards {gap: 20px}
   .card>div {padding: 22px}
   h3 {font-size: 1.4rem}
   .about {display: grid; gap: 20px}
@@ -112,8 +140,10 @@ pre {padding: 20px; overflow: auto}
   footer span {width: 100%}
 }
 @media(max-width: 380px) {
-  nav {gap: 10px}
-  .heading {align-items: flex-start; flex-direction: column}
+  .contact .arrow {display:none}
+  .actions {gap: 12px}
+  nav a {font-size: .83rem}
+  .heading {align-items: flex-start; flex-direction: column; gap: 0}
   .intro small::before {display: none}
 }
 article figcaption {font-size: .92rem; color: var(--muted)}
@@ -129,9 +159,20 @@ article sup {line-height: 0}
 #shape {display: block; width: 100%; padding: 0; background: transparent; border: 0; cursor: pointer}
 .demo {display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; margin-top: 26px; background: #1a1a1d}
 article {overflow-wrap: anywhere}
-article figure img {display: block; width: 100%}
+article figure img {display: block; width: 100%; height: auto}
 article figcaption {margin-top: 10px}
 @media(max-width: 540px) {
   article table {font-size: .82rem}
   article td, article th {padding: 6px 3px}
+}
+@media(min-width: 620px) and (max-width: 980px) {
+  .cards {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px}
+  .card>div {padding: 20px}
+}
+@media(min-width: 761px) and (max-width: 950px) {
+  nav {gap: 22px}
+  .actions {flex-wrap: wrap}
+}
+@media(pointer: coarse) {
+  button, a {touch-action: manipulation}
 }

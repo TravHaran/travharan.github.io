@@ -1,5 +1,5 @@
 Can a path touch an obstacle?
-PathLab · Part 2
+PathLab · Part 3
 Why a collision test and a visibility test can disagree about the same line.
 
 Draw a square. Pick two adjacent corners and connect them. Now connect two opposite corners.
@@ -37,10 +37,18 @@ PathLab first rejects proper crossings. When a candidate passes through a vertex
 
 ## Building the graph
 
-I add the start, goal and obstacle corners as nodes. I test each pair once and add an undirected edge for each visible pair. The edge weight is its Euclidean length.
+I add the start, goal and obstacle corners as nodes. With V nodes, there are V(V − 1)/2 unordered pairs. I test each pair once and add an undirected edge for each visible pair. The edge weight is its Euclidean length.
+
+For a segment from A to B, I write P(t) = A + t(B − A). If a vertex lies on the segment, I recover its t using whichever coordinate changes more. That avoids dividing by zero on vertical or horizontal moves. A whole path is valid only if every consecutive pair passes the chosen segment test.
 
 At this stage, a route along an edge has zero clearance. A physical robot has a footprint, so I’d need to account for its size before treating that route as safe to execute.
 
-[Previous · Segment intersection](/blog/pathlab-crossings/) · [Next · Which route is shorter? →](/blog/pathlab-routes/)
-
 [PathLab theory notes · Visibility graphs](https://github.com/TravHaran/pathlab/blob/main/theory/sections/visibility_graphs.tex)
+
+---
+
+Previous · [Is the robot inside the polygon?](/blog/pathlab-winding/)
+
+Next · [How do you fill a concave polygon?](/blog/pathlab-triangulation/)
+
+[All six PathLab articles →](/projects/pathlab/#theory)

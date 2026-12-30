@@ -54,7 +54,7 @@ for file in sorted((root / 'content/projects').glob('*.md')):
     (name, topic, stack, repo, art, summary), body = read(file)
     path = 'projects/' + file.stem.split('-', 1)[1]
     cards.append(f"""<a class="card" href="/{path}/">
-<img src="/{art}" width="400" height="220" alt="">
+<img loading="lazy" src="/{art}" width="400" height="220" alt="">
 <div><small>{topic}</small><h3>{name} <span>↗</span></h3>
 <p>{summary}</p><div class="stack">{stack}</div></div></a>""")
     page(path, name, summary, f"""<article>
@@ -70,7 +70,7 @@ for file in sorted(post_files, key=lambda f: f.name[:10], reverse=True):
     (name, topic, summary), body = read(file)
     stamp = date.fromisoformat(file.stem[:10])
     path = 'blog/' + re.sub(r'^\d{2}-', '', file.stem[11:])
-    meta = f'<small>{stamp:%b %d, %Y} · {topic}</small>'
+    meta = f'<small><time datetime="{stamp}">{stamp:%b %d, %Y}</time> · {topic}</small>'
     posts.append(f"""<a class="entry" href="/{path}/">{meta}
 <h3>{name} <span>→</span></h3><p>{summary}</p></a>""")
     page(path, name, summary, f"""<article>
@@ -78,7 +78,8 @@ for file in sorted(post_files, key=lambda f: f.name[:10], reverse=True):
 
 page('blog', 'Blog', 'Engineering notes on robotics, geometry and software.', f"""
 <section class="wrap blog"><h1>Blog<span>.</span></h1>
-<p>Notes on engineering, computer science and what I’m building next.</p>
+<p>Engineering and computer science notes, dated by when I worked on each topic.</p>
+<a class="series" href="/projects/pathlab/#theory">Read the PathLab series in order →</a>
 {''.join(posts)}</section>""")
 page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, computational geometry and software engineering.', f"""
 <section class="hero"><div class="wrap intro">

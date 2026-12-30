@@ -19,7 +19,7 @@
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/">← Blog</a><h1>Can a path touch an obstacle?</h1><small>Dec 30, 2026 · PathLab · Part 2</small><p>Draw a square. Pick two adjacent corners and connect them. Now
+<a href="/blog/">← Blog</a><h1>Can a path touch an obstacle?</h1><small><time datetime="2026-08-29">Aug 29, 2026</time> · PathLab · Part 3</small><p>Draw a square. Pick two adjacent corners and connect them. Now
 connect two opposite corners.</p>
 <p>Neither segment crosses through the middle of a square edge. But one
 lies along the boundary and the other cuts straight through the
@@ -84,18 +84,28 @@ along the segment. At an endpoint, only one side is available. The value
 0.01 here is for illustration. The sample spacing matters because a
 large step can skip a very thin region.</p>
 <h2 id="building-the-graph">Building the graph</h2>
-<p>I add the start, goal and obstacle corners as nodes. I test each pair
-once and add an undirected edge for each visible pair. The edge weight
-is its Euclidean length.</p>
+<p>I add the start, goal and obstacle corners as nodes. With V nodes,
+there are V(V − 1)/2 unordered pairs. I test each pair once and add an
+undirected edge for each visible pair. The edge weight is its Euclidean
+length.</p>
+<p>For a segment from A to B, I write P(t) = A + t(B − A). If a vertex
+lies on the segment, I recover its t using whichever coordinate changes
+more. That avoids dividing by zero on vertical or horizontal moves. A
+whole path is valid only if every consecutive pair passes the chosen
+segment test.</p>
 <p>At this stage, a route along an edge has zero clearance. A physical
 robot has a footprint, so I’d need to account for its size before
 treating that route as safe to execute.</p>
-<p><a href="/blog/pathlab-crossings/">Previous · Segment
-intersection</a> · <a href="/blog/pathlab-routes/">Next · Which route is
-shorter? →</a></p>
 <p><a
 href="https://github.com/TravHaran/pathlab/blob/main/theory/sections/visibility_graphs.tex">PathLab
 theory notes · Visibility graphs</a></p>
+<hr />
+<p>Previous · <a href="/blog/pathlab-winding/">Is the robot inside the
+polygon?</a></p>
+<p>Next · <a href="/blog/pathlab-triangulation/">How do you fill a
+concave polygon?</a></p>
+<p><a href="/projects/pathlab/#theory">All six PathLab articles
+→</a></p>
 </article></main>
 <footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
 </body></html>

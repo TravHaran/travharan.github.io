@@ -19,7 +19,7 @@
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/">← Blog</a><h1>Which route is shorter?</h1><small>Dec 30, 2026 · PathLab · Part 3</small><p>Suppose the robot starts at (0, 0) and the goal is at (10, 0). Put a
+<a href="/blog/">← Blog</a><h1>Which route is shorter?</h1><small><time datetime="2026-09-01">Sep 01, 2026</time> · PathLab · Part 5</small><p>Suppose the robot starts at (0, 0) and the goal is at (10, 0). Put a
 triangular obstacle between them. The top corner is at (5, 5) and the
 two lower corners are at (3, −1) and (7, −1).</p>
 <p>Which way would you go?</p>
@@ -77,8 +77,8 @@ so Dijkstra visits the top corner first and finds a route to the goal
 costing 14.14.</p>
 <p>It’s tempting to stop here. But the goal has only been discovered.
 When the lower-right corner is expanded, it improves the goal’s cost to
-10.32. That’s why I wait until the goal is removed from the
-minimum-priority queue with its best cost.</p>
+10.32. That’s why I wait until the goal is selected as the unvisited
+node with the smallest tentative distance.</p>
 <h2 id="what-a-knows-about-the-goal">What A* knows about the goal</h2>
 <p>A* adds an estimate of the remaining distance to the cost so far. In
 PathLab, the estimate is the straight-line distance to the goal. Going
@@ -86,14 +86,44 @@ around an obstacle can only make that distance longer.</p>
 <p>For the top corner the priority is 7.07 + 7.07 ≈ 14.14. For the
 lower-left corner it’s √10 + √50 ≈ 10.23. A* explores the lower route
 first and reaches the goal before expanding the top corner.</p>
+<h2 id="why-the-estimate-works">Why the estimate works</h2>
+<p>The straight-line estimate h is <strong>admissible</strong> because
+it never exceeds the length of the best feasible route. It’s also
+<strong>consistent</strong>. For any edge from u to v, the triangle
+inequality gives h(u) ≤ length(u, v) + h(v). Going to v and then
+straight to the goal can’t beat going straight there from u.</p>
+<p>That lets A* finalize a node when it selects it. If I set h to zero
+everywhere, its priorities reduce to Dijkstra’s.</p>
+<h2 id="what-pathlab-records">What PathLab records</h2>
+<p>Each undirected edge appears in both nodes’ neighbour lists. BFS uses
+a first-in, first-out queue and marks nodes when they enter it, so each
+node enters at most once. With V vertices and E edges, that takes O(V +
+E) time. PathLab’s Dijkstra and A* implementations scan the remaining
+nodes for the smallest priority, giving a worst-case search cost of O(V²
++ E).</p>
+<p>All three planners remember a parent for each reached node. BFS keeps
+the first parent. The weighted searches replace it when a cheaper route
+turns up. I recover the path by following those links from the goal back
+to the start and reversing the list. An unreachable goal gives an empty
+path and infinite cost.</p>
+<p>The playback records a node when the planner examines its neighbours.
+The goal ends the search before that step, so it doesn’t count as an
+expansion. I also separate graph construction time from search time.
+Otherwise, testing all the lines of sight can hide a difference in
+search effort.</p>
 <p>That’s the comparison I like to make in PathLab. First look at which
 route each search returns. Then replay the searches and see which
 corners they had to visit to find it.</p>
-<p><a href="/blog/pathlab-visibility/">Previous · Visibility graphs</a>
-· <a href="/projects/pathlab/">Explore PathLab →</a></p>
 <p><a
 href="https://github.com/TravHaran/pathlab/tree/main/theory/sections">PathLab
 theory notes · BFS, Dijkstra and A*</a></p>
+<hr />
+<p>Previous · <a href="/blog/pathlab-triangulation/">How do you fill a
+concave polygon?</a></p>
+<p>Next · <a href="/blog/pathlab-clearance/">Will the robot fit through
+the gap?</a></p>
+<p><a href="/projects/pathlab/#theory">All six PathLab articles
+→</a></p>
 </article></main>
 <footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
 </body></html>
