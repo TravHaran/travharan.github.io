@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — 0/1 knapsack | Travis Ratnaharan</title>
+<meta name="description" content="Trace the choice to include or skip each item and compress the table into one row.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-knapsack/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 54 of 60</a><h1>0/1 knapsack</h1><small><time datetime="2025-01">Jan 2025</time> · Dynamic programming</small><p class="lead">Trace the choice to include or skip each item and compress the table into one row.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-knapsack-problem-description">Problem Description</a></li><li><a href="#algo-knapsack-brute-force">Brute Force</a></li><li><a href="#algo-knapsack-memoization">Memoization</a></li><li><a href="#algo-knapsack-tabulation">Tabulation</a></li><li><a href="#algo-knapsack-space-optimized-tabulation">Space Optimized Tabulation</a></li><li><a href="#algo-knapsack-step-by-step-approach">Step-by-Step Approach</a></li></ol></details><div class="lesson"><p>
+The 0/1 Knapsack Problem is a classic example of dynamic programming where you need to determine the maximum value you can carry in a knapsack of limited capacity. The key feature of this problem is that each item can either be included in the knapsack or excluded, which is why it’s called “0/1” (you either take an item or leave it).
+</p>
+<h2 id="algo-knapsack-problem-description">Problem Description</h2>
+<ul>
+<li>
+You are given a set of n items, each with a weight and a value.
+</li>
+<li>
+You have a knapsack with a maximum weight capacity W.
+</li>
+<li>
+The goal is to maximize the total value of the items you can carry in the knapsack without exceeding its weight capacity.
+</li>
+</ul>
+<p>
+<strong>The problem can be solved using dynamic programming because</strong>
+</p>
+<ul>
+<li>
+<strong>It has overlapping subproblems</strong> · The same subproblem (e.g., deciding whether to include an item) can appear multiple times.
+</li>
+<li>
+<strong>It exhibits optimal substructure</strong> · The solution to the overall problem can be derived from the optimal solution to its subproblems.
+</li>
+</ul>
+<h2 id="algo-knapsack-brute-force">Brute Force</h2>
+<p>At capacity 8 we can either take the first item or skip it. Repeat that decision for each remaining item and compare profits at the leaves.</p>
+<figure class="note">
+<img src="/figures/106.webp" alt="A capacity of 8 branches into taking or skipping each of four items." loading="lazy" decoding="async">
+<figcaption>
+A capacity of 8 branches into taking or skipping each of four items.
+</figcaption>
+</figure>
+<p>In the drawing I use profits [4, 4, 7, 1], weights [5, 2, 3, 1] and capacity 8. The last three items fit together for a profit of 12. Assume positive weights and nonnegative profits throughout.</p>
+<p>
+<strong>Let’s take a look at the brute force approach for this</strong>
+</p>
+<div class="sourceCode" id="algo-knapsack-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-knapsack-cb1-1"><span class="dt">int</span> dfsHelper<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> profit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> weight<span class="op">,</span> <span class="dt">int</span> capacity<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-knapsack-cb1-2">    <span class="cf">if</span><span class="op">(</span>i<span class="op">==</span>profit<span class="op">.</span>size<span class="op">())</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb1-3">    <span class="co">//Skip item i</span></span>
+<span id="algo-knapsack-cb1-4">    <span class="dt">int</span> maxProfit <span class="op">=</span> dfsHelper<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> profit<span class="op">,</span> weight<span class="op">,</span> capacity<span class="op">);</span></span>
+<span id="algo-knapsack-cb1-5">    <span class="co">//Include item i</span></span>
+<span id="algo-knapsack-cb1-6">    <span class="dt">int</span> newCap <span class="op">=</span> capacity <span class="op">-</span> weight<span class="op">[</span>i<span class="op">];</span></span>
+<span id="algo-knapsack-cb1-7">    <span class="cf">if</span><span class="op">(</span>newCap <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">){</span></span>
+<span id="algo-knapsack-cb1-8">        <span class="dt">int</span> p <span class="op">=</span> profit<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> dfsHelper<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> profit<span class="op">,</span> weight<span class="op">,</span> newCap<span class="op">);</span></span>
+<span id="algo-knapsack-cb1-9">        <span class="co">//Compute the max</span></span>
+<span id="algo-knapsack-cb1-10">        maxProfit <span class="op">=</span> max<span class="op">(</span>maxProfit<span class="op">,</span> p<span class="op">);</span></span>
+<span id="algo-knapsack-cb1-11">    <span class="op">}</span></span>
+<span id="algo-knapsack-cb1-12">    <span class="cf">return</span> maxProfit<span class="op">;</span></span>
+<span id="algo-knapsack-cb1-13"><span class="op">}</span></span>
+<span id="algo-knapsack-cb1-14"></span>
+<span id="algo-knapsack-cb1-15"><span class="co">// Time: O(2^n), Space: O(n)</span></span>
+<span id="algo-knapsack-cb1-16"><span class="co">// Where n is the number of items</span></span>
+<span id="algo-knapsack-cb1-17"><span class="dt">int</span> dfs<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> profit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> weight<span class="op">,</span> <span class="dt">int</span> capacity<span class="op">){</span></span>
+<span id="algo-knapsack-cb1-18">    <span class="cf">return</span> dfsHelper<span class="op">(</span><span class="dv">0</span><span class="op">,</span> profit<span class="op">,</span> weight<span class="op">,</span> capacity<span class="op">);</span></span>
+<span id="algo-knapsack-cb1-19"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-knapsack-memoization">Memoization</h2>
+<p>
+We can optimize this approach to be O(n × m) time complexity, where n is the number of items and m is the capacity that we’re given.
+</p>
+<p>
+The idea here is that when we get large decision trees, it’s common that we end up solving the same subproblem multiple times. So to prevent duplicate work we apply memoization, i.e. caching the solution to subproblems. So the memoization solution is as follows:
+</p>
+<div class="sourceCode" id="algo-knapsack-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-knapsack-cb2-1"><span class="dt">int</span> memoHelper<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> profit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> weight<span class="op">,</span> <span class="dt">int</span> capacity<span class="op">,</span> vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> cache<span class="op">){</span></span>
+<span id="algo-knapsack-cb2-2">    <span class="cf">if</span><span class="op">(</span>i<span class="op">==</span>profit<span class="op">.</span>size<span class="op">())</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb2-3">    <span class="co">//Check if result is cached</span></span>
+<span id="algo-knapsack-cb2-4">    <span class="cf">if</span><span class="op">(</span>cache<span class="op">[</span>i<span class="op">][</span>capacity<span class="op">]!=-</span><span class="dv">1</span><span class="op">)</span> <span class="cf">return</span> cache<span class="op">[</span>i<span class="op">][</span>capacity<span class="op">];</span></span>
+<span id="algo-knapsack-cb2-5">    <span class="co">// Skip item i</span></span>
+<span id="algo-knapsack-cb2-6">    cache<span class="op">[</span>i<span class="op">][</span>capacity<span class="op">]</span> <span class="op">=</span> memoHelper<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> profit<span class="op">,</span> weight<span class="op">,</span> capacity<span class="op">,</span> cache<span class="op">);</span></span>
+<span id="algo-knapsack-cb2-7">    <span class="co">// Include item i</span></span>
+<span id="algo-knapsack-cb2-8">    <span class="dt">int</span> newCap <span class="op">=</span> capacity <span class="op">-</span> weight<span class="op">[</span>i<span class="op">];</span></span>
+<span id="algo-knapsack-cb2-9">    <span class="cf">if</span><span class="op">(</span>newCap <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">){</span></span>
+<span id="algo-knapsack-cb2-10">        <span class="dt">int</span> p <span class="op">=</span> profit<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> memoHelper<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> profit<span class="op">,</span> weight<span class="op">,</span> newCap<span class="op">,</span> cache<span class="op">);</span></span>
+<span id="algo-knapsack-cb2-11">        <span class="co">// Compute the max</span></span>
+<span id="algo-knapsack-cb2-12">        cache<span class="op">[</span>i<span class="op">][</span>capacity<span class="op">]</span> <span class="op">=</span> max<span class="op">(</span>cache<span class="op">[</span>i<span class="op">][</span>capacity<span class="op">],</span> p<span class="op">);</span></span>
+<span id="algo-knapsack-cb2-13">    <span class="op">}</span></span>
+<span id="algo-knapsack-cb2-14">    <span class="cf">return</span> cache<span class="op">[</span>i<span class="op">][</span>capacity<span class="op">];</span></span>
+<span id="algo-knapsack-cb2-15"><span class="op">}</span></span>
+<span id="algo-knapsack-cb2-16"></span>
+<span id="algo-knapsack-cb2-17"><span class="co">// Time: O(n*m), Space: O(n*m)</span></span>
+<span id="algo-knapsack-cb2-18"><span class="co">// Where n is the number of items &amp; m is the capacity</span></span>
+<span id="algo-knapsack-cb2-19">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> cache<span class="op">;</span></span>
+<span id="algo-knapsack-cb2-20"><span class="dt">int</span> memoization<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> profit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> weight<span class="op">,</span> <span class="dt">int</span> capacity<span class="op">){</span></span>
+<span id="algo-knapsack-cb2-21">    <span class="co">// 2D array with N rows and M+1 columns</span></span>
+<span id="algo-knapsack-cb2-22">    <span class="dt">int</span> N <span class="op">=</span> profit<span class="op">.</span>size<span class="op">(),</span> M <span class="op">=</span> capacity<span class="op">;</span></span>
+<span id="algo-knapsack-cb2-23">    <span class="cf">if</span> <span class="op">(</span>N <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb2-24">    cache <span class="op">=</span> vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;(</span>N<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>M<span class="op">+</span><span class="dv">1</span><span class="op">,</span> <span class="op">-</span><span class="dv">1</span><span class="op">));</span></span>
+<span id="algo-knapsack-cb2-25">    <span class="cf">return</span> memoHelper<span class="op">(</span><span class="dv">0</span><span class="op">,</span> profit<span class="op">,</span> weight<span class="op">,</span> capacity<span class="op">,</span> cache<span class="op">);</span></span>
+<span id="algo-knapsack-cb2-26"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-knapsack-tabulation">Tabulation</h2>
+<p>We can fill the same states iteratively, starting with the smallest subproblems. This is tabulation.</p>
+<p>
+The idea here is to iterate through our solution space, which in this case is a 2d array, and fill it up, after which we will be left with the optimal result.
+</p>
+<figure class="note">
+<img src="/figures/107.webp" alt="The last cell gives a best profit of 12 when every item can be used once." loading="lazy" decoding="async">
+<figcaption>
+The last cell gives a best profit of 12 when every item can be used once.
+</figcaption>
+</figure>
+<p>
+As seen above each location in the solution space stores the max profit for its respective capacity and items included. We initialize the first column with zeros since at zero capacity we can’t include any items. We then initialize the first row depending on whether we can include the first item. After initializing these two things we can go forth and fill up the remainder as follows:
+</p>
+<p>
+for each position the profit from skipping item i is dp[i-1][c], i.e. the value of the cell above the position.
+</p>
+<p>
+<strong>The profit from including the position is as follows</strong>
+</p>
+<p>
+if the capacity computed as c - weight[i] is greater than or equal to zero, then we need to check diagonally in the solution space using dp[i-1][c-weight[i]] and add the value of that cell to profit[i]
+</p>
+<p>Choose the larger profit. If the item does not fit, only the skip branch is valid.</p>
+<p>
+As seen above our optimal answer is always in the bottom right of our solution space.
+</p>
+<div class="sourceCode" id="algo-knapsack-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-knapsack-cb3-1"><span class="co">// Time: O(n*m), Space: O(n*m)</span></span>
+<span id="algo-knapsack-cb3-2"><span class="co">// Where n is the number of items and m is the capacity</span></span>
+<span id="algo-knapsack-cb3-3">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> dp<span class="op">;</span></span>
+<span id="algo-knapsack-cb3-4"><span class="dt">int</span> trueDP<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> profit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> weight<span class="op">,</span> <span class="dt">int</span> capacity<span class="op">){</span></span>
+<span id="algo-knapsack-cb3-5">    <span class="co">// Create 2D array with N rows and M+1 columns</span></span>
+<span id="algo-knapsack-cb3-6">    <span class="dt">int</span> N <span class="op">=</span> profit<span class="op">.</span>size<span class="op">(),</span> M <span class="op">=</span> capacity<span class="op">;</span></span>
+<span id="algo-knapsack-cb3-7">    <span class="cf">if</span> <span class="op">(</span>N <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb3-8">    dp <span class="op">=</span> vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;(</span>N<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>M<span class="op">+</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">));</span></span>
+<span id="algo-knapsack-cb3-9">    <span class="co">// Fill the first column and row to reduce edge cases</span></span>
+<span id="algo-knapsack-cb3-10">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span> dp<span class="op">[</span>i<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb3-11">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> c <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> c <span class="op">&lt;</span> M<span class="op">+</span><span class="dv">1</span><span class="op">;</span> c<span class="op">++){</span></span>
+<span id="algo-knapsack-cb3-12">        <span class="co">// Check if we can insert the first item</span></span>
+<span id="algo-knapsack-cb3-13">        <span class="cf">if</span><span class="op">(</span>c <span class="op">-</span> weight<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">)</span> dp<span class="op">[</span><span class="dv">0</span><span class="op">][</span>c<span class="op">]</span> <span class="op">=</span> profit<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="algo-knapsack-cb3-14">    <span class="op">}</span></span>
+<span id="algo-knapsack-cb3-15">    <span class="co">// Fill remainder</span></span>
+<span id="algo-knapsack-cb3-16">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-knapsack-cb3-17">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> c <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> c <span class="op">&lt;</span> M<span class="op">+</span><span class="dv">1</span><span class="op">;</span> c<span class="op">++){</span></span>
+<span id="algo-knapsack-cb3-18">            <span class="dt">int</span> skip <span class="op">=</span> dp<span class="op">[</span>i<span class="op">-</span><span class="dv">1</span><span class="op">][</span>c<span class="op">];</span></span>
+<span id="algo-knapsack-cb3-19">            <span class="dt">int</span> include <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb3-20">            <span class="cf">if</span><span class="op">(</span>c<span class="op">-</span>weight<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">)</span> include<span class="op">=</span>profit<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> dp<span class="op">[</span>i<span class="op">-</span><span class="dv">1</span><span class="op">][</span>c<span class="op">-</span>weight<span class="op">[</span>i<span class="op">]];</span></span>
+<span id="algo-knapsack-cb3-21">            dp<span class="op">[</span>i<span class="op">][</span>c<span class="op">]</span> <span class="op">=</span> max<span class="op">(</span>skip<span class="op">,</span> include<span class="op">);</span></span>
+<span id="algo-knapsack-cb3-22">        <span class="op">}</span></span>
+<span id="algo-knapsack-cb3-23">    <span class="op">}</span></span>
+<span id="algo-knapsack-cb3-24">    <span class="co">// Optimal result in bottom right</span></span>
+<span id="algo-knapsack-cb3-25">    <span class="cf">return</span> dp<span class="op">[</span>N<span class="op">-</span><span class="dv">1</span><span class="op">][</span>M<span class="op">];</span></span>
+<span id="algo-knapsack-cb3-26"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-knapsack-space-optimized-tabulation">Space Optimized Tabulation</h2>
+<p>
+To optimize the 0/1 Knapsack solution using a 1D array, the idea is to realize that at any point, you only need the current row and the previous row of the 2D dp table to compute the result. This allows us to reduce the space complexity from O(n×m) to O(m), where n is the number of items and m is the capacity.
+</p>
+<p>
+Instead of using a full 2D table, we can use a single 1D array of size m+1. The reason this works is that, when updating the DP table for the current item, you can process the knapsack capacities from right to left (from capacity M to 0). This ensures that the values from the previous item (stored in the same array) are not overwritten before they are used.
+</p>
+<h2 id="algo-knapsack-step-by-step-approach">Step-by-Step Approach</h2>
+<ul>
+<li>
+Use a 1D array dp where dp[c] represents the maximum profit for knapsack capacity c.
+</li>
+<li>
+Process the items one by one, but update the dp array in reverse (from M to 0) to prevent overwriting the results needed for the current item.
+</li>
+</ul>
+<p>
+<strong>For each item, either</strong>
+</p>
+<ul>
+<li>
+Skip the item (use the previous value).
+</li>
+<li>
+Include the item (add its profit and reduce the capacity by its weight).
+</li>
+</ul>
+<div class="sourceCode" id="algo-knapsack-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-knapsack-cb4-1"><span class="co">// Time: O(n*m), Space: O(m)</span></span>
+<span id="algo-knapsack-cb4-2"><span class="co">//  Where n is the number of items and m is the capacity</span></span>
+<span id="algo-knapsack-cb4-3"><span class="dt">int</span> trueDP<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> profit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> weight<span class="op">,</span> <span class="dt">int</span> capacity<span class="op">){</span></span>
+<span id="algo-knapsack-cb4-4">    <span class="dt">int</span> N <span class="op">=</span> profit<span class="op">.</span>size<span class="op">(),</span> M <span class="op">=</span> capacity<span class="op">;</span></span>
+<span id="algo-knapsack-cb4-5">    <span class="cf">if</span> <span class="op">(</span>N <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-knapsack-cb4-6">    <span class="co">// Create 1D array</span></span>
+<span id="algo-knapsack-cb4-7">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> dp<span class="op">(</span>M<span class="op">+</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-knapsack-cb4-8">    <span class="co">// Initialize dp array for first item</span></span>
+<span id="algo-knapsack-cb4-9">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> c <span class="op">=</span> weight<span class="op">[</span><span class="dv">0</span><span class="op">];</span> c <span class="op">&lt;</span> M<span class="op">+</span><span class="dv">1</span><span class="op">;</span> c<span class="op">++){</span></span>
+<span id="algo-knapsack-cb4-10">        dp<span class="op">[</span>c<span class="op">]</span> <span class="op">=</span> profit<span class="op">[</span><span class="dv">0</span><span class="op">];</span> <span class="co">// fill up capacities that can hold first item</span></span>
+<span id="algo-knapsack-cb4-11">    <span class="op">}</span></span>
+<span id="algo-knapsack-cb4-12">    <span class="co">// Fill the rest of array for remaining items</span></span>
+<span id="algo-knapsack-cb4-13">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="algo-knapsack-cb4-14">        <span class="co">// Traverse the dp array from right to left</span></span>
+<span id="algo-knapsack-cb4-15">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> c <span class="op">=</span> M<span class="op">;</span> c <span class="op">&gt;=</span> weight<span class="op">[</span>i<span class="op">];</span> c<span class="op">--){</span></span>
+<span id="algo-knapsack-cb4-16">            <span class="co">// If the item can fit, either skip it or include it</span></span>
+<span id="algo-knapsack-cb4-17">            dp<span class="op">[</span>c<span class="op">]</span> <span class="op">=</span> max<span class="op">(</span>dp<span class="op">[</span>c<span class="op">],</span> profit<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> dp<span class="op">[</span>c <span class="op">-</span> weight<span class="op">[</span>i<span class="op">]]);</span></span>
+<span id="algo-knapsack-cb4-18">        <span class="op">}</span></span>
+<span id="algo-knapsack-cb4-19">    <span class="op">}</span></span>
+<span id="algo-knapsack-cb4-20">    <span class="co">// The optimal result is at the end of the array</span></span>
+<span id="algo-knapsack-cb4-21">    <span class="cf">return</span> dp<span class="op">[</span>M<span class="op">];</span></span>
+<span id="algo-knapsack-cb4-22"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why scan capacities backward?
+</summary>
+<p>
+A smaller capacity must still describe the previous row. Otherwise the current item could be used twice.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 54 of 60</a><a href="/blog/algo-grid-dp/">← Previous · Counting paths with two coordinates</a><a href="/blog/algo-unbounded/">Next · Unbounded knapsack</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

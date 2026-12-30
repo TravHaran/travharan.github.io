@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — The math behind the algorithms | Travis Ratnaharan</title>
+<meta name="description" content="Work through ten interview topics, from prime factors and counting to geometry and matrix powers.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-math/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 60 of 60</a><h1>The math behind the algorithms</h1><small><time datetime="2025-02">Feb 2025</time> · Math</small><p class="lead">Work through ten interview topics, from prime factors and counting to geometry and matrix powers.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-math-prime-numbers-and-factorization">1. Prime numbers and factorization</a></li><li><a href="#algo-math-greatest-common-divisor-gcd-and-least-common-multiple-lcm">Greatest Common Divisor (GCD) and Least Common Multiple (LCM)</a></li><li><a href="#algo-math-modular-arithmetic">Modular Arithmetic</a></li><li><a href="#algo-math-number-theory">Number Theory</a></li><li><a href="#algo-math-combinatorics">Combinatorics</a></li><li><a href="#algo-math-probability-expected-value">Probability &amp; Expected Value</a></li><li><a href="#algo-math-mathematical-sequences">Mathematical Sequences</a></li><li><a href="#algo-math-geometry">Geometry</a></li><li><a href="#algo-math-logarithms-exponents">Logarithms &amp; Exponents</a></li><li><a href="#algo-math-matrix-operations">Matrix Operations</a></li></ol></details><div class="lesson"><p><small class="extension">Study extension</small></p>
+<p>I use these ten ideas as a checklist. The useful question for each one is what work it can save. Try the small numbers by hand before reading the code.</p>
+<h2 id="algo-math-prime-numbers-and-factorization">1. Prime numbers and factorization</h2>
+<p>To test a positive integer n, try divisors d starting at 2. Every composite number has a factor no larger than √n, because a pair of larger factors would have a product greater than n. Use d ≤ n/d to avoid overflow. Values below 2 are never prime.</p>
+<p>Divide 60 by 2 until it no longer divides, then try 3. What remains is 5. The factorization is 2² × 3 × 5.</p>
+<p>For many queries, use the sieve of Eratosthenes. Cross out multiples starting at p² because smaller multiples already have a smaller prime factor. This takes O(n log log n) time and O(n) space.</p>
+<div class="sourceCode" id="algo-math-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-math-cb1-1">vector<span class="op">&lt;</span><span class="dt">bool</span><span class="op">&gt;</span> sieve<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="co">// n &gt;= 0</span></span>
+<span id="algo-math-cb1-2">    vector<span class="op">&lt;</span><span class="dt">bool</span><span class="op">&gt;</span> prime<span class="op">(</span><span class="dt">size_t</span><span class="op">(</span>n<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> <span class="kw">true</span><span class="op">);</span></span>
+<span id="algo-math-cb1-3">    prime<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-math-cb1-4">    <span class="cf">if</span> <span class="op">(</span>n<span class="op">)</span> prime<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-math-cb1-5">    <span class="cf">for</span> <span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> p <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> p<span class="op">*</span>p <span class="op">&lt;=</span> n<span class="op">;</span> <span class="op">++</span>p<span class="op">)</span></span>
+<span id="algo-math-cb1-6">        <span class="cf">if</span> <span class="op">(</span>prime<span class="op">[</span>p<span class="op">])</span></span>
+<span id="algo-math-cb1-7">            <span class="cf">for</span> <span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> k <span class="op">=</span> p<span class="op">*</span>p<span class="op">;</span> k <span class="op">&lt;=</span> n<span class="op">;</span> k <span class="op">+=</span> p<span class="op">)</span></span>
+<span id="algo-math-cb1-8">                prime<span class="op">[</span>k<span class="op">]</span> <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-math-cb1-9">    <span class="cf">return</span> prime<span class="op">;</span></span>
+<span id="algo-math-cb1-10"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-math-greatest-common-divisor-gcd-and-least-common-multiple-lcm">Greatest Common Divisor (GCD) and Least Common Multiple (LCM)</h2>
+<p>A divisor common to a and b also divides a − qb for every integer q. Euclid’s algorithm replaces the larger number with its remainder. For 48 and 18 the pairs go (48, 18) → (18, 12) → (12, 6) → (6, 0). The GCD is 6.</p>
+<p>For positive integers the LCM is (a / gcd(a, b)) × b. Divide first to limit intermediate growth. The LCM here is 144. If either input is zero, return zero before dividing.</p>
+<h2 id="algo-math-modular-arithmetic">Modular Arithmetic</h2>
+<p>A 12-hour clock wraps 10 + 5 to 3. In C++ a negative dividend can produce a negative remainder. For a positive modulus, compute r = x % m and add m if r is negative.</p>
+<p>Since 13 = 8 + 4 + 1, compute x¹³ from x⁸, x⁴ and x. Square repeatedly and reduce after each multiplication. With prime p and x not divisible by p, Fermat’s little theorem gives x^(p−1) ≡ 1 (mod p).</p>
+<p>The Chinese remainder theorem combines compatible constraints. For x ≡ 2 modulo 3 and x ≡ 3 modulo 5, try 2, 5, 8. The first match is 8. Coprime moduli give exactly one solution modulo their product, here 15.</p>
+<h2 id="algo-math-number-theory">Number Theory</h2>
+<p>If n % d is zero for a positive d, pair d with n/d. For 36, visit (1, 36), (2, 18), (3, 12), (4, 9), (6, 6). Count the square root once.</p>
+<p>The divisor sum of 36 is 91. You can also derive it from 36 = 2² × 3² by expanding (1 + 2 + 4)(1 + 3 + 9). Each term chooses a unique pair of exponents.</p>
+<p>Each exponent can be 0, 1 or 2. The number of divisors is 3 × 3 = 9. For general prime powers, multiply each exponent plus one.</p>
+<h2 id="algo-math-combinatorics">Combinatorics</h2>
+<p>Five runners can take gold and silver in 5 × 4 = 20 orders. Selecting a two-person team divides by 2! because the same team appears twice. In general P(n,k) = n!/(n−k)! and C(n,k) = P(n,k)/k!.</p>
+<p>Pascal’s triangle follows from including or excluding the last item. C(n,k) = C(n−1,k−1) + C(n−1,k). Start each row and end it with 1. The row for n = 4 is [1, 4, 6, 4, 1].</p>
+<p>Inclusion-exclusion counts a union by adding the set sizes and subtracting the overlap. Among 1 through 12, six multiples of 2 plus four multiples of 3 minus two multiples of 6 gives eight. The pigeonhole principle guarantees a shared bucket when 13 keys enter 12 buckets.</p>
+<h2 id="algo-math-probability-expected-value">Probability &amp; Expected Value</h2>
+<p>For equally likely outcomes, divide favorable outcomes by all outcomes. A fair die lands above four with probability 2/6. With two independent rolls the chance of at least one such result is 1 − (4/6)² = 5/9.</p>
+<p>Expected value weights each result by its probability. The average of a fair die is 3.5. The expected sum of two dice is 7 by linearity. Linearity itself does not require independence.</p>
+<h2 id="algo-math-mathematical-sequences">Mathematical Sequences</h2>
+<p>Fibonacci starts 0, 1, 1, 2, 3, 5. A rolling pair is enough when only the next value matters.</p>
+<p>An arithmetic progression adds a fixed difference. The sum of n terms is n(first + last)/2. This is the comparison count behind insertion sort on descending input.</p>
+<p>A geometric progression multiplies by a fixed ratio r. For r ≠ 1 the sum of n terms starting at a is a(1 − rⁿ)/(1 − r). With r = 1 it is na. This explains why doubling an array keeps total copying linear.</p>
+<p>Catalan numbers count well-formed parenthesis strings and binary tree shapes. Choose the matching close for the first open. With i pairs inside, n − 1 − i follow it. Sum Cᵢ × Cₙ₋₁₋ᵢ over i from 0 to n − 1, starting with C₀ = 1. Three pairs give five arrangements.</p>
+<h2 id="algo-math-geometry">Geometry</h2>
+<p>For points (1, 2) and (4, 6), the coordinate differences are 3 and 4. Pythagoras gives distance √(3² + 4²) = 5. In 3D add Δz² inside the square root. Compare squared distances when only their order matters.</p>
+<p>A rectangle has area wh and perimeter 2(w + h). A circle has area πr² and circumference 2πr. Extrude a constant cross section by height h to get volume Ah.</p>
+<p>The signed 2D cross product of B − A and C − A gives twice the signed area of triangle ABC. For a simple polygon, sum xᵢyᵢ₊₁ − yᵢxᵢ₊₁ around its closed boundary and halve the absolute value. Sum edge lengths for its perimeter.</p>
+<p>A convex hull encloses all the points in the smallest convex polygon. Sort points lexicographically and build each chain in turn, removing the last point when the next turn violates convexity. A zero cross product needs a deliberate policy for collinear points.</p>
+<h2 id="algo-math-logarithms-exponents">Logarithms &amp; Exponents</h2>
+<p>A logarithm counts powers. Since 2¹⁰ = 1024, ten halvings reduce 1024 candidates to one. A final comparison may still be needed. The product rule log(ab) = log a + log b turns multiplication into addition.</p>
+<p>For an unsigned 32-bit base and positive 32-bit modulus, 64-bit products are enough after reduction.</p>
+<div class="sourceCode" id="algo-math-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-math-cb2-1"><span class="dt">uint32_t</span> powerMod<span class="op">(</span><span class="dt">uint32_t</span> base<span class="op">,</span> <span class="dt">uint32_t</span> exp<span class="op">,</span> <span class="dt">uint32_t</span> mod<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-math-cb2-2">    <span class="cf">if</span> <span class="op">(!</span>mod<span class="op">)</span> <span class="cf">throw</span> invalid_argument<span class="op">(</span><span class="st">&quot;Zero modulus&quot;</span><span class="op">);</span></span>
+<span id="algo-math-cb2-3">    <span class="dt">uint64_t</span> x <span class="op">=</span> base <span class="op">%</span> mod<span class="op">,</span> out <span class="op">=</span> <span class="dv">1</span> <span class="op">%</span> mod<span class="op">;</span></span>
+<span id="algo-math-cb2-4">    <span class="cf">while</span> <span class="op">(</span>exp<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-math-cb2-5">        <span class="cf">if</span> <span class="op">(</span>exp <span class="op">&amp;</span> <span class="dv">1</span><span class="bu">u</span><span class="op">)</span> out <span class="op">=</span> out <span class="op">*</span> x <span class="op">%</span> mod<span class="op">;</span></span>
+<span id="algo-math-cb2-6">        x <span class="op">=</span> x <span class="op">*</span> x <span class="op">%</span> mod<span class="op">;</span></span>
+<span id="algo-math-cb2-7">        exp <span class="op">&gt;&gt;=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-math-cb2-8">    <span class="op">}</span></span>
+<span id="algo-math-cb2-9">    <span class="cf">return</span> <span class="dt">uint32_t</span><span class="op">(</span>out<span class="op">);</span></span>
+<span id="algo-math-cb2-10"><span class="op">}</span></span></code></pre></div>
+<p>Each shift removes one binary digit. With fixed-width arithmetic this takes O(log exp) multiplications for a positive exponent. Divide-and-conquer algorithms may do more work per level, as merge sort does.</p>
+<h2 id="algo-math-matrix-operations">Matrix Operations</h2>
+<p>An r × k matrix times a k × c matrix gives an r × c result. Each entry is a row-column dot product, for O(rkc) work with the direct algorithm. In a graph, entry (i, j) of A² counts two-edge walks from i to j.</p>
+<p>Multiplying [F(n), F(n−1)] by the matrix below as a column vector advances the Fibonacci recurrence one step. Raise the matrix to the fourth power and apply it to [1, 0] to obtain [5, 3]. Repeated squaring works because matrix multiplication is associative.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Transition
+</th>
+<th>
+F(n)
+</th>
+<th>
+F(n−1)
+</th>
+</tr>
+<tr>
+<td>
+F(n+1)
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<td>
+F(n)
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+</tr>
+</table>
+</div>
+<p>For rows [a, b] and [c, d], the determinant is ad − bc. A zero determinant means the transformation collapses a dimension. Otherwise divide the rows [d, −b] and [−c, a] by the determinant to get the inverse.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What connects binary search, fast powers and matrix exponentiation?
+</summary>
+<p>
+Each can cut a remaining interval or exponent in half per step. The number of steps is logarithmic, while the cost per step depends on the operation.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 60 of 60</a><a href="/blog/algo-bits/">← Previous · Masks, shifts and XOR</a><a href="/blog/">Explore the blog →</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

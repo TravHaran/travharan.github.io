@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Merge sort, from leaves to root | Travis Ratnaharan</title>
+<meta name="description" content="Split an array down to single elements, then merge sorted runs with two pointers.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-merge-sort/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 17 of 60</a><h1>Merge sort, from leaves to root</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Split an array down to single elements, then merge sorted runs with two pointers.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-merge-sort-time-complexity">Time Complexity</a></li><li><a href="#algo-merge-sort-merge-step">2. Merge Step</a></li><li><a href="#algo-merge-sort-space-complexity">Space Complexity</a></li></ol></details><div class="lesson"><p>
+The main idea with merge sort is to take the input array and split it into two approximately equal halves, and continue splitting in this manner until we can’t split anymore. Then you are left with the array broken into single elements which we know are already sorted. Now when you have two sorted arrays you can merge them back into sorted order. This merge process can be done with a two pointer approach where we compare the values to ensure that we insert the smallest element from either sorted array in the merged array. This is illustrated in the image below:
+</p>
+<p>
+First we divide the array until we reach our base case of individual elements:
+</p>
+<figure class="note">
+<img src="/figures/30.webp" alt="Split [3, 2, 4, 1, 6] down to singletons." loading="lazy" decoding="async">
+<figcaption>
+Split [3, 2, 4, 1, 6] down to singletons.
+</figcaption>
+</figure>
+<p>
+<strong>Next we merge our subarrays into sorted order</strong>
+</p>
+<figure class="note">
+<img src="/figures/31.webp" alt="Merging from the leaves produces [1, 2, 3, 4, 6]." loading="lazy" decoding="async">
+<figcaption>
+Merging from the leaves produces [1, 2, 3, 4, 6].
+</figcaption>
+</figure>
+<div class="sourceCode" id="algo-merge-sort-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-merge-sort-cb1-1"><span class="dt">void</span> merge<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> m<span class="op">,</span> <span class="dt">int</span> r<span class="op">);</span></span>
+<span id="algo-merge-sort-cb1-2"><span class="dt">void</span> mergeSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> l <span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-merge-sort-cb1-3">    <span class="cf">if</span><span class="op">(</span>l <span class="op">&gt;=</span> r<span class="op">)</span> <span class="cf">return</span><span class="op">;</span> <span class="co">// base case, no sort required</span></span>
+<span id="algo-merge-sort-cb1-4">    <span class="dt">int</span> m <span class="op">=</span> l <span class="op">+</span> <span class="op">(</span>r<span class="op">-</span>l<span class="op">)/</span><span class="dv">2</span><span class="op">;</span> <span class="co">// compute middle</span></span>
+<span id="algo-merge-sort-cb1-5">    mergeSort<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> m<span class="op">);</span> <span class="co">// sort left half</span></span>
+<span id="algo-merge-sort-cb1-6">    mergeSort<span class="op">(</span>nums<span class="op">,</span> m<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span> <span class="co">// sort right half</span></span>
+<span id="algo-merge-sort-cb1-7">    merge<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> m<span class="op">,</span> r<span class="op">);</span> <span class="co">// merge sorted halves</span></span>
+<span id="algo-merge-sort-cb1-8"><span class="op">}</span></span>
+<span id="algo-merge-sort-cb1-9"></span>
+<span id="algo-merge-sort-cb1-10"><span class="dt">void</span> merge<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> m<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-merge-sort-cb1-11">    <span class="co">// copy sorted left &amp; right halves to temp arrays</span></span>
+<span id="algo-merge-sort-cb1-12">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> L <span class="op">=</span> <span class="op">{</span>nums<span class="op">.</span>begin<span class="op">()+</span>l<span class="op">,</span> nums<span class="op">.</span>begin<span class="op">()+</span>m<span class="op">+</span><span class="dv">1</span><span class="op">};</span></span>
+<span id="algo-merge-sort-cb1-13">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> R <span class="op">=</span> <span class="op">{</span>nums<span class="op">.</span>begin<span class="op">()+</span>m<span class="op">+</span><span class="dv">1</span><span class="op">,</span> nums<span class="op">.</span>begin<span class="op">()+</span>r<span class="op">+</span><span class="dv">1</span><span class="op">};</span></span>
+<span id="algo-merge-sort-cb1-14">    <span class="co">// use three pointers</span></span>
+<span id="algo-merge-sort-cb1-15">    <span class="dt">int</span> p1 <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// pointer to first half</span></span>
+<span id="algo-merge-sort-cb1-16">    <span class="dt">int</span> p2 <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// pointer to second half</span></span>
+<span id="algo-merge-sort-cb1-17">    <span class="dt">int</span> i <span class="op">=</span> l<span class="op">;</span> <span class="co">// array insert position</span></span>
+<span id="algo-merge-sort-cb1-18">    <span class="co">// merge by inserting smallest value</span></span>
+<span id="algo-merge-sort-cb1-19">    <span class="cf">while</span><span class="op">(</span>p1 <span class="op">&lt;</span> L<span class="op">.</span>size<span class="op">()</span> <span class="op">&amp;&amp;</span> p2 <span class="op">&lt;</span> R<span class="op">.</span>size<span class="op">()){</span></span>
+<span id="algo-merge-sort-cb1-20">        nums<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="op">(</span>L<span class="op">[</span>p1<span class="op">]</span> <span class="op">&lt;=</span> R<span class="op">[</span>p2<span class="op">])</span> <span class="op">?</span> L<span class="op">[</span>p1<span class="op">++]</span> <span class="op">:</span> R<span class="op">[</span>p2<span class="op">++];</span></span>
+<span id="algo-merge-sort-cb1-21">        i<span class="op">++;</span></span>
+<span id="algo-merge-sort-cb1-22">    <span class="op">}</span></span>
+<span id="algo-merge-sort-cb1-23">    <span class="co">// merge left over elements</span></span>
+<span id="algo-merge-sort-cb1-24">    <span class="cf">while</span><span class="op">(</span>p1 <span class="op">&lt;</span> L<span class="op">.</span>size<span class="op">())</span> nums<span class="op">[</span>i<span class="op">++]</span> <span class="op">=</span> L<span class="op">[</span>p1<span class="op">++];</span></span>
+<span id="algo-merge-sort-cb1-25">    <span class="cf">while</span><span class="op">(</span>p2 <span class="op">&lt;</span> R<span class="op">.</span>size<span class="op">())</span> nums<span class="op">[</span>i<span class="op">++]</span> <span class="op">=</span> R<span class="op">[</span>p2<span class="op">++];</span></span>
+<span id="algo-merge-sort-cb1-26"><span class="op">}</span></span>
+<span id="algo-merge-sort-cb1-27"></span>
+<span id="algo-merge-sort-cb1-28">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> sortArray<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-merge-sort-cb1-29">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-merge-sort-cb1-30">    mergeSort<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-merge-sort-cb1-31">    <span class="cf">return</span> nums<span class="op">;</span></span>
+<span id="algo-merge-sort-cb1-32"><span class="op">}</span></span></code></pre></div>
+<p>
+This is known as a divide and conquer technique, as we’re breaking the problem down into subproblems and solving them. One thing to note here is how we handle the equality when merging the left and right portions: (L[p1] &lt;= R[p2])
+</p>
+<p>
+This maintains the order for equal values since if the value in the left is equal to the value in the right, we will merge the left one first since that comes before the right one in the original array. Therefore this sorting algorithm is stable.
+</p>
+<h2 id="algo-merge-sort-time-complexity">Time Complexity</h2>
+<p>
+Each time the array is split into two halves, the number of subarrays doubles, and the size of each subarray is halved. This step runs in O(log n) time because we divide the array in half at each level until we reach individual elements. The number of levels in this recursive splitting is log₂(n), where n is the number of elements in the array.
+</p>
+<h2 id="algo-merge-sort-merge-step">2. Merge Step</h2>
+<p>
+At each level of recursion, the merging process compares elements from two halves and combines them into a single sorted array. This process takes O(n) time at each level, since every element needs to be considered during the merging process.
+</p>
+<p>
+<strong>Total</strong>
+</p>
+<p>
+Since there are log n levels of recursion, and at each level we spend O(n) time merging, the overall time complexity is:
+</p>
+<h2 id="algo-merge-sort-space-complexity">Space Complexity</h2>
+<p>
+Merge Sort requires O(n) additional space for the temporary arrays used during merging. This is because we need space to hold the two halves while merging them back into a single array.
+</p>
+<p>
+Thus, the time complexity of Merge Sort is O(n log n), and the space complexity is O(n).
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why take the left item on ties?
+</summary>
+<p>
+The left run came first in the original input. Choosing it first preserves stability across the split.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 17 of 60</a><a href="/blog/algo-insertion-sort/">← Previous · Stability and insertion sort</a><a href="/blog/algo-quicksort/">Next · Quicksort and the pivot</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

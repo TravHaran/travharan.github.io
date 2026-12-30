@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Two pointers moving inward | Travis Ratnaharan</title>
+<meta name="description" content="Use the same pair of indices for palindrome checks and a target sum in sorted data.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-two-pointers/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 7 of 60</a><h1>Two pointers moving inward</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Use the same pair of indices for palindrome checks and a target sum in sorted data.</p><div class="lesson"><p>
+While the two pointer approach is similar to the sliding window approach in concept it does have its distinction. The sliding window pattern maintains a dynamic, contiguous subarray or substring (the “window”) and adjusts its size by expanding or shrinking the window to meet specific conditions. On the other hand,The two-pointer pattern typically involves two pointers moving independently, often towards each other, to compare elements or find pairs, without necessarily focusing on a contiguous range.
+</p>
+<h2 id="algo-two-pointers-opposing-two-pointer">Opposing Two-Pointer</h2>
+<p>
+This is a common approach where you initialize two pointers on both ends, and have the left and right pointers move toward each other while comparing corresponding characters.
+</p>
+<p>
+<strong>To see this in action let’s consider the following problem</strong>
+</p>
+<p>
+Given an array check if it is a palindrome
+</p>
+<p>
+An array is a palindrome if it is the same array if it were to be reversed.
+</p>
+<p>
+We can solve this problem in an efficient manner using a two pointer approach. Since the array must be symmetrical we can initialize two pointers l &amp; r. The left pointer, l, would be at the beginning of the array, and r would be at the end, and then we would simply compare the elements at these two points to make sure that they are equal and then bring the pointers closer. We can continuously repeat this process until the left pointer doesn’t cross the right pointer and if at any point the elements are not equal we simply return false.
+</p>
+<div class="sourceCode" id="algo-two-pointers-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-two-pointers-cb1-1"><span class="co">// O(n) Two Pointer</span></span>
+<span id="algo-two-pointers-cb1-2"><span class="dt">bool</span> isPalindrome<span class="op">(</span>string word<span class="op">){</span></span>
+<span id="algo-two-pointers-cb1-3">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>word<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-two-pointers-cb1-4">    <span class="cf">while</span><span class="op">(</span>l <span class="op">&lt;</span> r<span class="op">){</span></span>
+<span id="algo-two-pointers-cb1-5">        <span class="cf">if</span><span class="op">(</span>word<span class="op">[</span>l<span class="op">]!=</span>word<span class="op">[</span>r<span class="op">])</span> <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-two-pointers-cb1-6">        l<span class="op">++;</span></span>
+<span id="algo-two-pointers-cb1-7">        r<span class="op">--;</span></span>
+<span id="algo-two-pointers-cb1-8">    <span class="op">}</span></span>
+<span id="algo-two-pointers-cb1-9">    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-two-pointers-cb1-10"><span class="op">}</span></span></code></pre></div>
+<p>
+<strong>Now let’s take a look at a more complicated problem</strong>
+</p>
+<p>
+Given a sorted input array, return the two indices of two elements which sum up to the target value. Assume there’s exactly one solution.
+</p>
+<p>
+To solve this problem efficiently we can combine opposing two-pointer approach with the fact that the array is sorted. We know that for a sorted array (increasing) as we go from right to left the value decreases, and as we go from left to right the value increases. Therefore we can initialize our opposing left and right pointers and if the sum of the arr[l] + arr[r] is less than our target, we know that we can increase the sum by incrementing the left pointer. In the same manner we know that if our sum is greater than the target then we can decrease the sum by decrementing the right pointer. In the final case where the sum is equal to the target then we know that we have found our pair, however if the two pointers cross then we know that the pair does not exist.
+</p>
+<div class="sourceCode" id="algo-two-pointers-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-two-pointers-cb2-1"><span class="co">// O(n) Two Pointer</span></span>
+<span id="algo-two-pointers-cb2-2">pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> targetSum<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> target<span class="op">){</span></span>
+<span id="algo-two-pointers-cb2-3">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-two-pointers-cb2-4">    <span class="cf">while</span><span class="op">(</span>l <span class="op">&lt;</span> r<span class="op">){</span></span>
+<span id="algo-two-pointers-cb2-5">        <span class="dt">int</span> sum <span class="op">=</span> nums<span class="op">[</span>l<span class="op">]+</span>nums<span class="op">[</span>r<span class="op">];</span></span>
+<span id="algo-two-pointers-cb2-6">        <span class="cf">if</span><span class="op">(</span>sum <span class="op">&gt;</span> target<span class="op">)</span> r<span class="op">--;</span></span>
+<span id="algo-two-pointers-cb2-7">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>sum <span class="op">&lt;</span> target<span class="op">)</span> l<span class="op">++;</span></span>
+<span id="algo-two-pointers-cb2-8">        <span class="cf">else</span> <span class="cf">return</span> <span class="op">{</span>l<span class="op">,</span> r<span class="op">};</span> <span class="co">// pair found</span></span>
+<span id="algo-two-pointers-cb2-9">    <span class="op">}</span></span>
+<span id="algo-two-pointers-cb2-10">    <span class="cf">return</span> <span class="op">{-</span><span class="dv">1</span><span class="op">,-</span><span class="dv">1</span><span class="op">};</span> <span class="co">// pair not found</span></span>
+<span id="algo-two-pointers-cb2-11"><span class="op">}</span></span></code></pre></div>
+<div data-trace="pair">
+
+</div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why can I discard the left value when the sum is too small?
+</summary>
+<p>
+It already has the largest available partner. Every other partner makes that same left value no more useful.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 7 of 60</a><a href="/blog/algo-variable-window/">← Previous · When a window should shrink</a><a href="/blog/algo-prefix-sums/">Next · Answering range sums in constant time</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

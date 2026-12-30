@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Quicksort and the pivot | Travis Ratnaharan</title>
+<meta name="description" content="Partition [6, 2, 4, 1, 3] by hand and see what median-of-three changes.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-quicksort/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 18 of 60</a><h1>Quicksort and the pivot</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Partition [6, 2, 4, 1, 3] by hand and see what median-of-three changes.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-quicksort-time-complexity">Time Complexity</a></li><li><a href="#algo-quicksort-space-complexity">Space Complexity</a></li></ol></details><div class="lesson"><p>Merge sort splits by position. Quicksort chooses a pivot value and partitions the data around it. For the first trace I’ll take the rightmost element and keep all strictly smaller elements in a prefix.</p>
+<p>
+Let’s illustrate this process with the example input array: [6, 2, 4, 1, 3]
+</p>
+<figure class="note">
+<img src="/figures/32.webp" alt="Start with pivot 3 at the right edge." loading="lazy" decoding="async">
+<figcaption>
+Start with pivot 3 at the right edge.
+</figcaption>
+</figure>
+<p>
+As seen above we chose our pivot as the right most element, and started a left pointer at the leftmost element. Then we begin the process where we iterate from the start of the array to the end, just before our pivot, checking if the value at each step is less than or equal to our pivot value. If it is then we swap it with the left pointer and increment the left pointer. The idea here is to partition the array in place without using extra memory. As seen above at the first iteration 6 is greater than our pivot: 3, so we move on.
+</p>
+<figure class="note">
+<img src="/figures/33.webp" alt="The first candidate, 6, stays on the larger side." loading="lazy" decoding="async">
+<figcaption>
+The first candidate, 6, stays on the larger side.
+</figcaption>
+</figure>
+<p>
+Now as we move to the next iteration we notice that our current value is indeed less than our pivot, so we can swap it with the element at our left pointer, increment our left pointer and move to the next iteration where we find that 4 &gt; 3, so no swap is necessary.
+</p>
+<figure class="note">
+<img src="/figures/34.webp" alt="Swap 2 into the next smaller slot. Skip 4." loading="lazy" decoding="async">
+<figcaption>
+Swap 2 into the next smaller slot. Skip 4.
+</figcaption>
+</figure>
+<p>
+In the next iteration we find that the element 1 is indeed less than 3, so we swap with the left pointer and increment the left pointer, and move onto the next iteration.
+</p>
+<figure class="note">
+<img src="/figures/35.webp" alt="Move 1 beside 2." loading="lazy" decoding="async">
+<figcaption>
+Move 1 beside 2.
+</figcaption>
+</figure>
+<p>
+Now at our current iteration we see that we have reached the end of our array and the element is equal to the pivot, in which case we need to place our pivot element in the correct position. We know that every element behind our left pointer is less than the pivot. Therefore, our pivot should go at the position where the left pointer points to. So our final step in the partition process is to swap the pivot element with the left pointer element. Now our array is properly partitioned, with our pivot element, 3, at its correct position. Now we recursively run our partitioning process on the left and right partition until we are left with our sorted array as shown below:
+</p>
+<figure class="note">
+<img src="/figures/36.webp" alt="Put 3 between the smaller and larger partitions and sort each side." loading="lazy" decoding="async">
+<figcaption>
+Put 3 between the smaller and larger partitions and sort each side.
+</figcaption>
+</figure>
+<p>Only the two sides still need work. Stop when a range has zero or one element. A pivot that lands at an endpoint leaves one empty side and can still leave a long range on the other.</p>
+<div class="sourceCode" id="algo-quicksort-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-quicksort-cb1-1"><span class="dt">void</span> quickSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> s<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-quicksort-cb1-2">    <span class="co">// base case</span></span>
+<span id="algo-quicksort-cb1-3">    <span class="cf">if</span><span class="op">(</span>s<span class="op">&gt;=</span>r<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-quicksort-cb1-4">    <span class="co">// chose pivot</span></span>
+<span id="algo-quicksort-cb1-5">    <span class="dt">int</span> p <span class="op">=</span> r<span class="op">;</span></span>
+<span id="algo-quicksort-cb1-6">    <span class="co">// partition</span></span>
+<span id="algo-quicksort-cb1-7">    <span class="dt">int</span> l <span class="op">=</span> s<span class="op">;</span></span>
+<span id="algo-quicksort-cb1-8">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> l<span class="op">;</span> i <span class="op">&lt;</span> r<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-quicksort-cb1-9">        <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> nums<span class="op">[</span>p<span class="op">]){</span></span>
+<span id="algo-quicksort-cb1-10">            <span class="co">// swap</span></span>
+<span id="algo-quicksort-cb1-11">            <span class="dt">int</span> temp <span class="op">=</span> nums<span class="op">[</span>l<span class="op">];</span></span>
+<span id="algo-quicksort-cb1-12">            nums<span class="op">[</span>l<span class="op">]</span> <span class="op">=</span> nums<span class="op">[</span>i<span class="op">];</span></span>
+<span id="algo-quicksort-cb1-13">            nums<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="algo-quicksort-cb1-14">            l<span class="op">++;</span></span>
+<span id="algo-quicksort-cb1-15">        <span class="op">}</span></span>
+<span id="algo-quicksort-cb1-16">    <span class="op">}</span></span>
+<span id="algo-quicksort-cb1-17">    <span class="co">// place partition in correct spot</span></span>
+<span id="algo-quicksort-cb1-18">    <span class="dt">int</span> temp <span class="op">=</span> nums<span class="op">[</span>l<span class="op">];</span></span>
+<span id="algo-quicksort-cb1-19">    nums<span class="op">[</span>l<span class="op">]</span> <span class="op">=</span> nums<span class="op">[</span>p<span class="op">];</span></span>
+<span id="algo-quicksort-cb1-20">    nums<span class="op">[</span>p<span class="op">]</span> <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="algo-quicksort-cb1-21">    <span class="co">// recursively partition left and right</span></span>
+<span id="algo-quicksort-cb1-22">    <span class="co">// ignore our pivot element at position l</span></span>
+<span id="algo-quicksort-cb1-23">    quickSort<span class="op">(</span>nums<span class="op">,</span> s<span class="op">,</span> l<span class="op">-</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-quicksort-cb1-24">    quickSort<span class="op">(</span>nums<span class="op">,</span> l<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-quicksort-cb1-25"><span class="op">}</span></span>
+<span id="algo-quicksort-cb1-26"></span>
+<span id="algo-quicksort-cb1-27">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> sortArray<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-quicksort-cb1-28">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-quicksort-cb1-29">    quickSort<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-quicksort-cb1-30">    <span class="cf">return</span> nums<span class="op">;</span></span>
+<span id="algo-quicksort-cb1-31"><span class="op">}</span></span></code></pre></div>
+<p>
+One thing to note here is that we are selecting our pivot in a very naive manner, and we should be more careful in selecting our pivot as that determines how balanced the partitions are which directly impacts our algorithm runtime.
+</p>
+<p>
+The goal is to choose a pivot that divides the array into two balanced subarrays, minimizing the recursion depth and ensuring the time complexity remains closer to the optimal O(n log n). Here are several common strategies for choosing a good pivot:
+</p>
+<p>
+<strong>1. First or Last Element (Naive Approach)</strong>
+</p>
+<ul>
+<li>
+<strong>Description</strong> · Choose the first or last element of the array as the pivot.
+</li>
+<li>
+<strong>Pros</strong> · Simple and easy to implement.
+</li>
+<li>
+<strong>Cons</strong> · Can lead to the worst-case time complexity O(n²) when the array is already sorted or nearly sorted, since the pivot won’t split the array well.
+</li>
+<li>
+<strong>Use Case</strong> · Rarely recommended unless the array is random and the likelihood of the worst case is low.
+</li>
+</ul>
+<p>
+<strong>2. Random Pivot</strong>
+</p>
+<ul>
+<li>
+<strong>Description</strong> · Randomly select any element from the array as the pivot.
+</li>
+<li>
+<strong>Pros</strong> · Helps reduce the likelihood of consistently choosing bad pivots (like in the sorted array case). Ensures better partitioning on average.
+</li>
+<li>
+<strong>Cons</strong> · Though better than picking the first/last element, random selection still doesn’t guarantee perfectly balanced partitions.
+</li>
+<li>
+<strong>Use Case</strong> · Useful in practice because it’s simple to implement and usually improves performance compared to fixed pivots (like the first or last element).
+</li>
+</ul>
+<p>
+<strong>3. Median of Three (or Five)</strong>
+</p>
+<ul>
+<li>
+<strong>Description</strong> · Choose the pivot as the median of the first, middle, and last elements of the array. In some variations, the median of five random elements is chosen.
+</li>
+<li>
+<strong>Pros</strong> · Often gives a better estimate of the “true” median of the array than a random pivot. Helps avoid worst-case behavior on already sorted arrays or reverse sorted arrays.
+</li>
+<li>
+<strong>Cons</strong> · Slightly more overhead due to calculating the median of the three elements, but this is still negligible compared to the overall sorting time.
+</li>
+<li>
+<strong>Use Case</strong> · Common in practical implementations as it balances simplicity and performance, and it avoids worst-case scenarios more effectively than a purely random pivot.
+</li>
+</ul>
+<p>
+<strong>4. Median of Medians (Deterministic Select)</strong>
+</p>
+<ul>
+<li>
+<strong>Description</strong> · This is a more complex method where the array is divided into small groups (e.g., groups of 5), and the median of each group is found. Then the median of those medians is used as the pivot.
+</li>
+<li>
+<strong>Pros</strong> · Guarantees a pivot close to the true median, ensuring that the partitioning is very balanced, which avoids the worst-case scenario. Leads to a time complexity of O(n log n) consistently.
+</li>
+<li>
+<strong>Cons</strong> · More computationally expensive because finding the median of medians takes O(n) time. This can slow down the algorithm’s constant factors, even though it avoids the worst case.
+</li>
+<li>
+<strong>Use Case</strong> · Rarely used in practice for general sorting due to the overhead. It’s typically applied in special algorithms where worst-case performance guarantees are needed, like deterministic selection algorithms.
+</li>
+</ul>
+<p>
+Median of Three is often the most practical choice for typical Quicksort implementations, as it provides good performance with minimal overhead. The modified quicksort algorithm with median of three pivot selection, and c++ in built swap method (to reduce code) is shown below:
+</p>
+<div class="sourceCode" id="algo-quicksort-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-quicksort-cb2-1"><span class="dt">int</span> medianOfThree<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> s<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-quicksort-cb2-2">    <span class="dt">int</span> mid <span class="op">=</span> s<span class="op">+(</span>r<span class="op">-</span>s<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-quicksort-cb2-3">    <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>s<span class="op">]</span> <span class="op">&gt;</span> nums<span class="op">[</span>mid<span class="op">])</span> swap<span class="op">(</span>nums<span class="op">[</span>s<span class="op">],</span> nums<span class="op">[</span>mid<span class="op">]);</span></span>
+<span id="algo-quicksort-cb2-4">    <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>s<span class="op">]</span> <span class="op">&gt;</span> nums<span class="op">[</span>r<span class="op">])</span> swap<span class="op">(</span>nums<span class="op">[</span>s<span class="op">],</span> nums<span class="op">[</span>r<span class="op">]);</span></span>
+<span id="algo-quicksort-cb2-5">    <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>mid<span class="op">]</span> <span class="op">&gt;</span> nums<span class="op">[</span>r<span class="op">])</span> swap<span class="op">(</span>nums<span class="op">[</span>mid<span class="op">],</span> nums<span class="op">[</span>r<span class="op">]);</span></span>
+<span id="algo-quicksort-cb2-6">    <span class="cf">return</span> mid<span class="op">;</span></span>
+<span id="algo-quicksort-cb2-7"><span class="op">}</span></span>
+<span id="algo-quicksort-cb2-8"></span>
+<span id="algo-quicksort-cb2-9"><span class="dt">void</span> quickSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> s<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-quicksort-cb2-10">    <span class="co">// base case</span></span>
+<span id="algo-quicksort-cb2-11">    <span class="cf">if</span><span class="op">(</span>s<span class="op">&gt;=</span>r<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-quicksort-cb2-12">    <span class="co">// chose pivot using median of three</span></span>
+<span id="algo-quicksort-cb2-13">    <span class="dt">int</span> p <span class="op">=</span> medianOfThree<span class="op">(</span>nums<span class="op">,</span> s<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-quicksort-cb2-14">    swap<span class="op">(</span>nums<span class="op">[</span>p<span class="op">],</span> nums<span class="op">[</span>r<span class="op">]);</span> <span class="co">// Move median element to the end as pivot</span></span>
+<span id="algo-quicksort-cb2-15">    p <span class="op">=</span> r<span class="op">;</span></span>
+<span id="algo-quicksort-cb2-16">    <span class="co">// partition</span></span>
+<span id="algo-quicksort-cb2-17">    <span class="dt">int</span> l <span class="op">=</span> s<span class="op">;</span></span>
+<span id="algo-quicksort-cb2-18">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> l<span class="op">;</span> i <span class="op">&lt;</span> r<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-quicksort-cb2-19">        <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> nums<span class="op">[</span>p<span class="op">]){</span></span>
+<span id="algo-quicksort-cb2-20">            swap<span class="op">(</span>nums<span class="op">[</span>l<span class="op">],</span> nums<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-quicksort-cb2-21">            l<span class="op">++;</span></span>
+<span id="algo-quicksort-cb2-22">        <span class="op">}</span></span>
+<span id="algo-quicksort-cb2-23">    <span class="op">}</span></span>
+<span id="algo-quicksort-cb2-24">    <span class="co">// place partition in correct spot</span></span>
+<span id="algo-quicksort-cb2-25">    swap<span class="op">(</span>nums<span class="op">[</span>l<span class="op">],</span> nums<span class="op">[</span>p<span class="op">]);</span></span>
+<span id="algo-quicksort-cb2-26">    <span class="co">// recursively partition left and right</span></span>
+<span id="algo-quicksort-cb2-27">    <span class="co">// ignore our pivot element at position l</span></span>
+<span id="algo-quicksort-cb2-28">    quickSort<span class="op">(</span>nums<span class="op">,</span> s<span class="op">,</span> l<span class="op">-</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-quicksort-cb2-29">    quickSort<span class="op">(</span>nums<span class="op">,</span> l<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-quicksort-cb2-30"><span class="op">}</span></span>
+<span id="algo-quicksort-cb2-31"></span>
+<span id="algo-quicksort-cb2-32">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> sortArray<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-quicksort-cb2-33">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-quicksort-cb2-34">    quickSort<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-quicksort-cb2-35">    <span class="cf">return</span> nums<span class="op">;</span></span>
+<span id="algo-quicksort-cb2-36"><span class="op">}</span></span></code></pre></div>
+<p>
+One thing to note here is that Quicksort is not a stable sorting algorithm.
+</p>
+<p>
+The partitioning process involves swapping elements based on comparisons with the pivot. These swaps can disrupt the original order of equal elements. For example, if two equal elements appear in different parts of the array and they are swapped during partitioning, their relative order can change.
+</p>
+<h2 id="algo-quicksort-time-complexity">Time Complexity</h2>
+<ul>
+<li>
+<strong>Best Case</strong> · O(n log n)
+</li>
+<li>
+If the pivot divides the array into two roughly equal halves at each step, Quick Sort behaves optimally.
+</li>
+<li>
+This happens when the pivot is chosen well, so the partitioning process occurs evenly. In this case, the recursive depth is log n because we halve the array each time, and at each level, we spend O(n) time to partition.
+</li>
+<li>
+Total time = O(n log n).
+</li>
+<li>
+<strong>Average Case</strong> · O(n log n)
+</li>
+<li>
+On average, Quicksort behaves like the best case, where the array is not perfectly split, but the partitions are fairly balanced.
+</li>
+<li>
+This gives a similar time complexity to the best case, i.e., O(n log n).
+</li>
+<li>
+<strong>Worst Case</strong> · O(n²)
+</li>
+<li>
+The worst-case occurs when the pivot divides the array in a highly unbalanced way, such as when the pivot is the smallest or largest element repeatedly.
+</li>
+<li>
+In this case, the recursion depth becomes O(n) because the partitioning step only reduces the array size by 1 element, and we still spend O(n) time at each level to partition.
+</li>
+<li>
+Total time = O(n²).
+</li>
+</ul>
+<p>
+The worst case typically occurs when the input array is already sorted (in ascending or descending order) and the pivot is chosen as the first or last element, but this can be mitigated with good pivot selection strategies like randomization or choosing the median.
+</p>
+<h2 id="algo-quicksort-space-complexity">Space Complexity</h2>
+<ul>
+<li>
+<strong>In-Place Sorting</strong> · O(log n)
+</li>
+<li>
+Quick Sort is an in-place sorting algorithm, so it does not require extra space for an additional array. However, the recursive function calls add to the space complexity.
+</li>
+<li>
+In the best and average cases, the recursion depth is O(log n), so the space complexity due to the call stack is O(log n).
+</li>
+<li>
+<strong>Worst Case</strong> · O(n)
+</li>
+<li>
+In the worst case, the recursion depth can be as large as O(n), leading to a space complexity of O(n) due to the call stack.
+</li>
+</ul>
+<details class="recall">
+<summary>
+<small>Quick check</small>Can median-of-three prevent the worst case?
+</summary>
+<p>
+No. If all keys are equal, this strict two-way partition leaves one side empty every time.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 18 of 60</a><a href="/blog/algo-merge-sort/">← Previous · Merge sort, from leaves to root</a><a href="/blog/algo-heapsort/">Next · Building a heap to sort in place</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

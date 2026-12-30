@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Counting paths with grid DFS | Travis Ratnaharan</title>
+<meta name="description" content="Mark a cell for the current route, explore every branch and restore it on return.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-grid-dfs/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 44 of 60</a><h1>Counting paths with grid DFS</h1><small><time datetime="2024-12">Dec 2024</time> · Graphs</small><p class="lead">Mark a cell for the current route, explore every branch and restore it on return.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-grid-dfs-using-dfs-in-a-matrix-graph">Using DFS in a Matrix Graph</a></li><li><a href="#algo-grid-dfs-complexity">Complexity</a></li><li><a href="#algo-grid-dfs-common-applications-of-dfs-in-a-matrix">Common Applications of DFS in a Matrix</a></li></ol></details><div class="lesson"><h2 id="algo-grid-dfs-using-dfs-in-a-matrix-graph">Using DFS in a Matrix Graph</h2>
+<ul>
+<li>
+<strong>Starting Point</strong> · Given a starting cell, DFS explores all accessible cells (all 0 cells in this case) by moving in specified directions (usually 4-way or 8-way).
+</li>
+<li>
+<strong>Recursive or Iterative</strong> · DFS can be implemented either recursively or iteratively (using a stack).
+</li>
+<li>
+<strong>Backtracking</strong> · When DFS hits a cell with no further unvisited neighbors, it backtracks to the previous cell, trying another path if available.
+</li>
+<li>
+<strong>Visited Tracking</strong> · To prevent cycles or re-exploration, we track visited cells using a visited matrix or by marking cells directly in the original matrix if modifications are allowed.
+</li>
+</ul>
+<p>
+Suppose we are given the following problem. Given a matrix count the unique paths from the top left to the bottom right. A single path may only move along 0’s and can’t visit the same cell more than once.
+</p>
+<p>
+<strong>For example consider the matrix below</strong>
+</p>
+<figure class="note">
+<img src="/figures/86.webp" alt="Two simple routes cross the grid. Both must be counted." loading="lazy" decoding="async">
+<figcaption>
+Two simple routes cross the grid. Both must be counted.
+</figcaption>
+</figure>
+<p>
+As we can see, by exploring all possible paths starting from the top left, we come to find that there are only two possible paths that actually lead to the bottom right.
+</p>
+<p>
+The key idea to solve this problem we will need to make use of DFS traversal and backtracking.
+</p>
+<p>
+We know we start at the top left, and from there we make a decision to move to the next cell based on 4 way connectivity. We also have some additional constraints that limit where we can move, first of all we can’t move out of bounds, next we can’t move to a cell we’ve already visited, and finally we can’t move to a cell if it’s value is 1 indicating that it is blocked.
+</p>
+<p>
+In order to store our visited nodes we can maintain a visited set, and when need to backtrack and we can simply remove the cell we are currently visiting from from the visited set. If any of our paths reach the target we can simply return 1, and if they don’t we return 0. This way we can increment count based on the recursive result of the entire dfs traversal.
+</p>
+<p>
+We will use a set to store the coordinates of cells that have been visited.
+</p>
+<div class="sourceCode" id="algo-grid-dfs-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-grid-dfs-cb1-1"><span class="dt">int</span> dfs<span class="op">(</span>vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> matrix<span class="op">,</span> <span class="dt">int</span> r<span class="op">,</span> <span class="dt">int</span> c<span class="op">,</span> set<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> visited<span class="op">){</span></span>
+<span id="algo-grid-dfs-cb1-2">    <span class="dt">int</span> R <span class="op">=</span> matrix<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-grid-dfs-cb1-3">    <span class="cf">if</span> <span class="op">(</span>R <span class="op">==</span> <span class="dv">0</span> <span class="op">||</span> matrix<span class="op">[</span><span class="dv">0</span><span class="op">].</span>empty<span class="op">())</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb1-4">    <span class="dt">int</span> C <span class="op">=</span> matrix<span class="op">[</span><span class="dv">0</span><span class="op">].</span>size<span class="op">();</span></span>
+<span id="algo-grid-dfs-cb1-5">    <span class="co">// can&#39;t visit is out of bounds, blocked, or visited before</span></span>
+<span id="algo-grid-dfs-cb1-6">    <span class="cf">if</span><span class="op">(</span>min<span class="op">(</span>r<span class="op">,</span> c<span class="op">)</span> <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> r <span class="op">&gt;=</span> R <span class="op">||</span> c <span class="op">&gt;=</span> C <span class="op">||</span></span>
+<span id="algo-grid-dfs-cb1-7">        matrix<span class="op">[</span>r<span class="op">][</span>c<span class="op">]</span> <span class="op">==</span> <span class="dv">1</span> <span class="op">||</span> visited<span class="op">.</span>count<span class="op">({</span>r<span class="op">,</span> c<span class="op">})){</span></span>
+<span id="algo-grid-dfs-cb1-8">        <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb1-9">    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>r <span class="op">==</span> R<span class="op">-</span><span class="dv">1</span> <span class="op">&amp;&amp;</span> c <span class="op">==</span> C<span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="co">// reached target</span></span>
+<span id="algo-grid-dfs-cb1-10">    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb1-11">    visited<span class="op">.</span>insert<span class="op">({</span>r<span class="op">,</span> c<span class="op">});</span> <span class="co">// visit node</span></span>
+<span id="algo-grid-dfs-cb1-12">    <span class="co">// otherwise we explore neighbors in 4-way manner</span></span>
+<span id="algo-grid-dfs-cb1-13">    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb1-14">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">+</span><span class="dv">1</span><span class="op">,</span> c<span class="op">,</span> visited<span class="op">);</span> <span class="co">// down</span></span>
+<span id="algo-grid-dfs-cb1-15">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">-</span><span class="dv">1</span><span class="op">,</span> c<span class="op">,</span> visited<span class="op">);</span> <span class="co">// up</span></span>
+<span id="algo-grid-dfs-cb1-16">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">,</span> c<span class="op">+</span><span class="dv">1</span><span class="op">,</span> visited<span class="op">);</span> <span class="co">// right</span></span>
+<span id="algo-grid-dfs-cb1-17">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">,</span> c<span class="op">-</span><span class="dv">1</span><span class="op">,</span> visited<span class="op">);</span> <span class="co">// left</span></span>
+<span id="algo-grid-dfs-cb1-18">    visited<span class="op">.</span>erase<span class="op">({</span>r<span class="op">,</span> c<span class="op">});</span> <span class="co">// backtrack</span></span>
+<span id="algo-grid-dfs-cb1-19">    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="algo-grid-dfs-cb1-20"><span class="op">};</span></span>
+<span id="algo-grid-dfs-cb1-21"></span>
+<span id="algo-grid-dfs-cb1-22"><span class="dt">int</span> countPaths<span class="op">(</span>vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> matrix<span class="op">){</span></span>
+<span id="algo-grid-dfs-cb1-23">    set<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;</span> visited<span class="op">;</span></span>
+<span id="algo-grid-dfs-cb1-24">    <span class="cf">return</span> dfs<span class="op">(</span>matrix<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> visited<span class="op">);</span></span>
+<span id="algo-grid-dfs-cb1-25"><span class="op">};</span></span></code></pre></div>
+<p>Instead of storing a set, temporarily mark each cell on the active path as blocked. Restore its zero when the recursive call returns. This saves the separate visited structure, though we still pay for stack frames.</p>
+<div class="sourceCode" id="algo-grid-dfs-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-grid-dfs-cb2-1"><span class="dt">int</span> dfs<span class="op">(</span>vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> matrix<span class="op">,</span> <span class="dt">int</span> r<span class="op">,</span> <span class="dt">int</span> c<span class="op">){</span></span>
+<span id="algo-grid-dfs-cb2-2">    <span class="dt">int</span> R <span class="op">=</span> matrix<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-grid-dfs-cb2-3">    <span class="cf">if</span> <span class="op">(</span>R <span class="op">==</span> <span class="dv">0</span> <span class="op">||</span> matrix<span class="op">[</span><span class="dv">0</span><span class="op">].</span>empty<span class="op">())</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb2-4">    <span class="dt">int</span> C <span class="op">=</span> matrix<span class="op">[</span><span class="dv">0</span><span class="op">].</span>size<span class="op">();</span></span>
+<span id="algo-grid-dfs-cb2-5">    <span class="co">// can&#39;t visit is out of bounds, blocked, or visited before</span></span>
+<span id="algo-grid-dfs-cb2-6">    <span class="cf">if</span><span class="op">(</span>min<span class="op">(</span>r<span class="op">,</span> c<span class="op">)</span> <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> r <span class="op">&gt;=</span> R <span class="op">||</span> c <span class="op">&gt;=</span> C <span class="op">||</span></span>
+<span id="algo-grid-dfs-cb2-7">        matrix<span class="op">[</span>r<span class="op">][</span>c<span class="op">]</span> <span class="op">==</span> <span class="dv">1</span><span class="op">){</span></span>
+<span id="algo-grid-dfs-cb2-8">        <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb2-9">    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>r <span class="op">==</span> R<span class="op">-</span><span class="dv">1</span> <span class="op">&amp;&amp;</span> c <span class="op">==</span> C<span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="co">// reached target</span></span>
+<span id="algo-grid-dfs-cb2-10">    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb2-11">    matrix<span class="op">[</span>r<span class="op">][</span>c<span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> <span class="co">// visit node</span></span>
+<span id="algo-grid-dfs-cb2-12">    <span class="co">// otherwise we explore neighbors in 4-way manner</span></span>
+<span id="algo-grid-dfs-cb2-13">    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-grid-dfs-cb2-14">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">+</span><span class="dv">1</span><span class="op">,</span> c<span class="op">);</span> <span class="co">// down</span></span>
+<span id="algo-grid-dfs-cb2-15">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">-</span><span class="dv">1</span><span class="op">,</span> c<span class="op">);</span> <span class="co">// up</span></span>
+<span id="algo-grid-dfs-cb2-16">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">,</span> c<span class="op">+</span><span class="dv">1</span><span class="op">);</span> <span class="co">// right</span></span>
+<span id="algo-grid-dfs-cb2-17">    count <span class="op">+=</span> dfs<span class="op">(</span>matrix<span class="op">,</span> r<span class="op">,</span> c<span class="op">-</span><span class="dv">1</span><span class="op">);</span> <span class="co">// left</span></span>
+<span id="algo-grid-dfs-cb2-18">    matrix<span class="op">[</span>r<span class="op">][</span>c<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// backtrack</span></span>
+<span id="algo-grid-dfs-cb2-19">    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="algo-grid-dfs-cb2-20"><span class="op">};</span></span>
+<span id="algo-grid-dfs-cb2-21"></span>
+<span id="algo-grid-dfs-cb2-22"><span class="dt">int</span> countPaths<span class="op">(</span>vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> matrix<span class="op">){</span></span>
+<span id="algo-grid-dfs-cb2-23">    <span class="cf">return</span> dfs<span class="op">(</span>matrix<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-grid-dfs-cb2-24"><span class="op">};</span></span></code></pre></div>
+<h2 id="algo-grid-dfs-complexity">Complexity</h2>
+<p>A reachability traversal that marks each cell permanently visits O(RC) cells. Here I count every simple route. I have to unmark the current cell on return so other branches can use it.</p>
+<p>A path has at most RC cells and each step tries at most four directions. O(4^(RC)) is a loose time bound for the in-place version. An ordered visited set adds O(log(RC)) per lookup. The actual number of branches depends heavily on the walls.</p>
+<p>Only the current path is active, so the stack and visited set use O(RC) space. In-place marking saves the set. Letting a route revisit its own cells without a stopping rule could recurse forever.</p>
+<h2 id="algo-grid-dfs-common-applications-of-dfs-in-a-matrix">Common Applications of DFS in a Matrix</h2>
+<ul>
+<li>
+<strong>Pathfinding</strong> · Explore all reachable cells from a start to a destination cell.
+</li>
+<li>
+<strong>Region Counting</strong> · Count the number of connected regions (e.g., clusters of 0s) in the grid.
+</li>
+<li>
+<strong>Flood Fill</strong> · Fill or transform connected regions, such as changing color in an image region.
+</li>
+</ul>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why undo the visited mark?
+</summary>
+<p>
+A different route can legitimately use this cell. A permanent mark would count reachable cells instead of paths.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 44 of 60</a><a href="/blog/algo-graphs/">← Previous · Three ways to represent a graph</a><a href="/blog/algo-grid-bfs/">Next · The shortest path through a grid</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Following a singly linked list | Travis Ratnaharan</title>
+<meta name="description" content="Compare addresses in RAM, walk a chain and splice a node into place.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-singly-linked/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 9 of 60</a><h1>Following a singly linked list</h1><small><time datetime="2024-09">Sep 2024</time> · Linked lists</small><p class="lead">Compare addresses in RAM, walk a chain and splice a node into place.</p><div class="lesson"><p>
+A linked list is a linear data structure where elements (called nodes) are connected by pointers. Each node contains data and a reference (or pointer) to the next node in the sequence. Linked lists allow for efficient insertions and deletions without reallocating or reorganizing the entire structure, unlike arrays.
+</p>
+<figure class="note">
+<img src="/figures/8.webp" alt="The arrows connect list nodes in logical order even when their addresses are far apart." loading="lazy" decoding="async">
+<figcaption>
+The arrows connect list nodes in logical order even when their addresses are far apart.
+</figcaption>
+</figure>
+<p>
+As shown in the image above, unlike in arrays, when a linked list is created, the structure isn’t necessarily maintained as a contiguous block in memory (notice how Node 3 is addressed before Node 2). Instead the structure of the list is maintained with pointers to the next element in the list. Also note how the last element of the list points to null, this element is called the Tail (Node 3). The beginning of the list (Node 1) is called the Head.
+</p>
+<h2 id="algo-singly-linked-singly-linked-lists">Singly Linked Lists</h2>
+<ul>
+<li>
+<strong>Data</strong> · stores the value.
+</li>
+<li>
+<strong>Next</strong> · a pointer to the next node.
+</li>
+</ul>
+<p>
+Operations like traversal only go forward, as nodes only point to the next one.
+</p>
+<p>
+<strong>Example node structure</strong>
+</p>
+<div class="sourceCode" id="algo-singly-linked-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-singly-linked-cb1-1"><span class="kw">struct</span> Node <span class="op">{</span></span>
+<span id="algo-singly-linked-cb1-2">    <span class="dt">int</span> data<span class="op">;</span></span>
+<span id="algo-singly-linked-cb1-3">    Node<span class="op">*</span> next<span class="op">;</span></span>
+<span id="algo-singly-linked-cb1-4"><span class="op">};</span></span></code></pre></div>
+<p>
+Iterating forwards through all elements in a linked list can be done by starting with the head node, and moving to the next pointer until we reach null. This is shown below:
+</p>
+<div class="sourceCode" id="algo-singly-linked-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-singly-linked-cb2-1">Node<span class="op">*</span> cur <span class="op">=</span> head<span class="op">;</span></span>
+<span id="algo-singly-linked-cb2-2"><span class="cf">while</span><span class="op">(</span>cur<span class="op">!=</span><span class="kw">nullptr</span><span class="op">){</span></span>
+<span id="algo-singly-linked-cb2-3">    cur <span class="op">=</span> cur<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-singly-linked-cb2-4"><span class="op">}</span></span></code></pre></div>
+<p>
+So we can see that iterating through all elements of the linked list takes O(n) time.
+</p>
+<p>if we wanted to append a new node to the list we could simply set the tail node’s next pointer to the new node and update the new node to be the tail. This is shown below.</p>
+<div class="sourceCode" id="algo-singly-linked-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-singly-linked-cb3-1">Node<span class="op">*</span> newNode <span class="op">=</span> <span class="kw">new</span> Node<span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="kw">nullptr</span><span class="op">};</span></span>
+<span id="algo-singly-linked-cb3-2">tail<span class="op">-&gt;</span>next <span class="op">=</span> newNode<span class="op">;</span></span>
+<span id="algo-singly-linked-cb3-3">tail <span class="op">=</span> newNode<span class="op">;</span></span></code></pre></div>
+<p>To delete the second node, keep its address long enough to free it. Then link the first node directly to the third.</p>
+<div class="sourceCode" id="algo-singly-linked-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-singly-linked-cb4-1"><span class="co">// The first two nodes exist and the list owns them.</span></span>
+<span id="algo-singly-linked-cb4-2">Node<span class="op">*</span> second <span class="op">=</span> head<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-singly-linked-cb4-3">head<span class="op">-&gt;</span>next <span class="op">=</span> second<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-singly-linked-cb4-4"><span class="kw">delete</span> second<span class="op">;</span></span></code></pre></div>
+<p>
+This can be done in an O(1) operation since we know that the Head node points to Node1 so in order to delete Node2 we just need Node1’s next pointer to be set to Node3. However if we did not know where the node to be deleted is, then we would need to iterate through the linked list to find it and delete it which could take O(n) time.
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Is deleting the last node constant time with a tail pointer?
+</summary>
+<p>
+Usually no. I still need its predecessor to become the new tail.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 9 of 60</a><a href="/blog/algo-prefix-sums/">← Previous · Answering range sums in constant time</a><a href="/blog/algo-doubly-linked/">Next · Links in both directions</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

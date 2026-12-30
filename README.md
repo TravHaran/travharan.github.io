@@ -18,3 +18,9 @@ Projects use `01-slug.md` with a two-digit display order. The six header lines a
 Edit the shared navigation, About section and page templates in `build.py`. Styling lives in `css/styles.css`. The web server must serve the site at the domain root.
 
 For project posts, begin the title with the project name followed by an em dash and the article title. Rangefinder chapters use the `NN-rangefinder-slug` filename convention after the date. Keep the sequence numbers in order. The generator groups `pathlab-` and `rangefinder-` slugs into playlists, builds the chapter links and inserts the timing widget at the first chapter’s `<!--bench-->` marker. The build guide describes a proposed revision to the December 2020 instrument. Keep the distinction between calculated and measured results in future edits.
+
+## Algo Fundamentals
+
+Use a dated filename ending in `-algo-slug.md`. Begin the title with `Algo Fundamentals — `. The second line is the module name. Adjacent lessons with the same module name form one expandable group. The September 2024 to February 2025 study dates approximate reading order, so only months are displayed. A lesson summary and second-level headings feed the search index.
+
+Use fenced C++ examples marked `cpp`, local illustrations from `figures/` and a closing quick check. Copy an existing lesson to preserve the zoom and disclosure controls. Interactive traces live in `study.js` and are attached by the matching `data-trace` value. The notes, illustrations, links and answer disclosures work without JavaScript.

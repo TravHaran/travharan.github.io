@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Hash maps, collisions and frequencies | Travis Ratnaharan</title>
+<meta name="description" content="Follow a key to a bucket, build a frequency table and implement separate chaining.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-hashing/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 42 of 60</a><h1>Hash maps, collisions and frequencies</h1><small><time datetime="2024-12">Dec 2024</time> · Hashing</small><p class="lead">Follow a key to a bucket, build a frequency table and implement separate chaining.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-hashing-basic-concepts">Basic Concepts</a></li><li><a href="#algo-hashing-operations">Operations</a></li><li><a href="#algo-hashing-performance">Performance</a></li><li><a href="#algo-hashing-resizing">Resizing</a></li><li><a href="#algo-hashing-pros">Pros</a></li><li><a href="#algo-hashing-cons">Cons</a></li><li><a href="#algo-hashing-common-uses">Common Uses</a></li><li><a href="#algo-hashing-conclusion">Conclusion</a></li><li><a href="#algo-hashing-hash-usage">Hash Usage</a></li><li><a href="#algo-hashing-hash-implementation">Hash Implementation</a></li><li><a href="#algo-hashing-implementing-a-bucket">Implementing a bucket</a></li></ol></details><div class="lesson"><p>
+Hash maps (also known as hash tables) are a widely used data structure that provides a way to store key-value pairs for efficient data retrieval. They are designed to offer fast access, insertion, and deletion operations. Here’s a detailed breakdown of how hash maps work, their properties, and their common uses.
+</p>
+<h2 id="algo-hashing-basic-concepts">Basic Concepts</h2>
+<p>
+<strong>Key-Value Pairs</strong>
+</p>
+<ul>
+<li>
+A hash map stores data in pairs consisting of a key and a value. The key is unique, and it is used to access the corresponding value.
+</li>
+<li>
+For example, in a hash map representing a phone book, the key could be a person’s name, and the value could be their phone number.
+</li>
+</ul>
+<p>
+<strong>Hash Function</strong>
+</p>
+<ul>
+<li>
+A hash function takes a key and computes an index (or hash code) in the underlying array where the value associated with that key will be stored.
+</li>
+<li>
+The hash function is crucial for performance. It should distribute keys uniformly across the array to minimize collisions (when two keys hash to the same index).
+</li>
+</ul>
+<p>
+<strong>Buckets</strong>
+</p>
+<ul>
+<li>
+The underlying structure of a hash map is typically an array, where each index can point to a bucket (which can be a linked list, another array, or another data structure).
+</li>
+<li>
+When a key is hashed, the resulting index points to a specific bucket in which the key-value pair is stored.
+</li>
+</ul>
+<h2 id="algo-hashing-operations">Operations</h2>
+<p>
+<strong>Insertion</strong>
+</p>
+<ul>
+<li>
+To insert a key-value pair, the hash map applies the hash function to the key to find the appropriate index. If there’s no collision, the pair is added directly. If there is a collision, the new key-value pair can be added to the corresponding bucket.
+</li>
+</ul>
+<p>
+<strong>Lookup</strong>
+</p>
+<ul>
+<li>
+To retrieve a value by its key, the hash map again applies the hash function to the key to find the index. If the key is present, the corresponding value is returned. If the key is not found, the operation returns a “not found” indication.
+</li>
+</ul>
+<p>
+<strong>Deletion</strong>
+</p>
+<ul>
+<li>
+To delete a key-value pair, the hash map finds the index using the hash function and removes the pair from the corresponding bucket.
+</li>
+</ul>
+<h2 id="algo-hashing-performance">Performance</h2>
+<p>
+<strong>Average Case</strong>
+</p>
+<ul>
+<li>
+<strong>Insertion</strong> · O(1)
+</li>
+<li>
+<strong>Lookup</strong> · O(1)
+</li>
+<li>
+<strong>Deletion</strong> · O(1)
+</li>
+</ul>
+<p>
+<strong>Worst Case</strong>
+</p>
+<ul>
+<li>
+If many keys hash to the same index (high collision), performance can degrade to O(n) for these operations, where n is the number of elements. However, a well-designed hash function and dynamic resizing can mitigate this issue.
+</li>
+</ul>
+<h2 id="algo-hashing-resizing">Resizing</h2>
+<ul>
+<li>
+As the number of elements in a hash map grows, its performance can decline due to increased collisions. To handle this, hash maps typically resize (rehash) when a certain load factor is exceeded (e.g., the number of elements divided by the size of the array).
+</li>
+<li>
+During resizing, the hash map creates a new larger array and rehashes all existing elements to new indices based on the new size.
+</li>
+</ul>
+<h2 id="algo-hashing-pros">Pros</h2>
+<ul>
+<li>
+<strong>Fast Access</strong> · Hash maps allow for average O(1) time complexity for insertions, deletions, and lookups.
+</li>
+<li>
+<strong>Flexible Key Types</strong> · You can use different data types as keys, provided that they can be hashed.
+</li>
+<li>
+<strong>Dynamic Size</strong> · Hash maps can dynamically resize to accommodate more elements.
+</li>
+</ul>
+<h2 id="algo-hashing-cons">Cons</h2>
+<ul>
+<li>
+<strong>Memory Overhead</strong> · Due to potential empty buckets and the need for resizing, hash maps may consume more memory compared to other data structures like arrays or linked lists.
+</li>
+<li>
+<strong>Collisions</strong> · Performance can degrade if many keys hash to the same index.
+</li>
+<li>
+<strong>Order</strong> · Hash maps do not maintain the order of elements (though some implementations, like map in C++, maintain the insertion order). If you want to maintain sorted order a tree map is a better datastructure.In c++ this is called map, it maintains the elements in a sorted order based on the keys. It is implemented as a balanced binary search tree (typically a Red-Black Tree). The time complexity for insertion, deletion, and lookup is O(log n) due to the tree structure.
+</li>
+</ul>
+<h2 id="algo-hashing-common-uses">Common Uses</h2>
+<ul>
+<li>
+<strong>Counting Frequencies</strong> · For instance, counting occurrences of elements in an array.
+</li>
+<li>
+<strong>Caching</strong> · Storing computed values to avoid recalculating them.
+</li>
+<li>
+<strong>Implementing Sets</strong> · Using keys to represent unique elements.
+</li>
+</ul>
+<h2 id="algo-hashing-conclusion">Conclusion</h2>
+<ul>
+<li>
+<strong>unordered_map</strong> · a Hash Map which allows fast access without guaranteed order. O(1)
+</li>
+<li>
+<strong>map</strong> · a Tree Map which maintains a sorted order of keys, with slightly slower access times. O(log n)
+</li>
+</ul>
+<h2 id="algo-hashing-hash-usage">Hash Usage</h2>
+<p>
+A common usage of hash maps is to generate a frequency count of the elements in an array.
+</p>
+<p>A single pass is enough.</p>
+<div class="sourceCode" id="algo-hashing-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-hashing-cb1-1">unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> getFrequencies<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-hashing-cb1-2">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> counter<span class="op">;</span></span>
+<span id="algo-hashing-cb1-3">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span> n <span class="op">:</span> nums<span class="op">)</span> counter<span class="op">[</span>n<span class="op">]++;</span></span>
+<span id="algo-hashing-cb1-4">    <span class="cf">return</span> counter<span class="op">;</span></span>
+<span id="algo-hashing-cb1-5"><span class="op">}</span></span></code></pre></div>
+<p>A lookup takes expected O(1) time. The map uses O(u) space for u distinct keys.</p>
+<h2 id="algo-hashing-hash-implementation">Hash Implementation</h2>
+<p><small class="extension">Study extension</small></p>
+<h2 id="algo-hashing-implementing-a-bucket">Implementing a bucket</h2>
+<p>Take keys 3 and 11 with eight buckets and an identity hash. Both land in bucket 3. I have to compare the original keys in that bucket before deciding whether to increment a count.</p>
+<div class="sourceCode" id="algo-hashing-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-hashing-cb2-1"><span class="kw">class</span> Counts <span class="op">{</span></span>
+<span id="algo-hashing-cb2-2">    array<span class="op">&lt;</span>vector<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;,</span> <span class="dv">8</span><span class="op">&gt;</span> buckets<span class="op">;</span></span>
+<span id="algo-hashing-cb2-3"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-hashing-cb2-4">    <span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> key<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-hashing-cb2-5">        <span class="kw">auto</span><span class="op">&amp;</span> bucket <span class="op">=</span> buckets<span class="op">[</span><span class="dt">unsigned</span><span class="op">(</span>key<span class="op">)</span> <span class="op">%</span> buckets<span class="op">.</span>size<span class="op">()];</span></span>
+<span id="algo-hashing-cb2-6">        <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>k<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> bucket<span class="op">)</span></span>
+<span id="algo-hashing-cb2-7">            <span class="cf">if</span> <span class="op">(</span>k <span class="op">==</span> key<span class="op">)</span> <span class="cf">return</span> <span class="op">++</span>count<span class="op">;</span></span>
+<span id="algo-hashing-cb2-8">        bucket<span class="op">.</span>push_back<span class="op">({</span>key<span class="op">,</span> <span class="dv">1</span><span class="op">});</span></span>
+<span id="algo-hashing-cb2-9">        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-hashing-cb2-10">    <span class="op">}</span></span>
+<span id="algo-hashing-cb2-11"><span class="op">};</span></span></code></pre></div>
+<p>After adding 3, 11, 3 the bucket holds (3, 2) and (11, 1). This tiny table has fixed capacity in buckets. A growing table would redistribute the entries when the load factor gets too high.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why can a lookup take linear time?
+</summary>
+<p>
+All keys can land in the same bucket. A chained implementation may have to inspect every entry.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 42 of 60</a><a href="/blog/algo-permutations/">← Previous · Permutations by swapping or counting</a><a href="/blog/algo-graphs/">Next · Three ways to represent a graph</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

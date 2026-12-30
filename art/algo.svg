@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+ <defs>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="16" height="16"><circle cx="4" cy="4" r="1" fill="#9587cf" opacity=".22"/></pattern>
+  <radialGradient id="bg"><stop stop-color="#39324d"/><stop offset="1" stop-color="#211d2e"/></radialGradient>
+  <circle id="vertex" r="16" fill="#282339" stroke="#9d8fce" stroke-width="1.6"/>
+  <circle id="route" r="16" fill="#3d2e34" stroke="#ff9c68" stroke-width="2"/>
+ </defs>
+ <path fill="url(#bg)" d="M0 0H400V220H0z"/><path fill="url(#dots)" d="M0 0H400V220H0z"/>
+ <g fill="none" stroke="#8f83bd" stroke-width="1.8"><path d="M200 39L290 88 338 137M290 88L242 137M110 88L62 137"/><path d="M200 39L110 88 158 137" stroke="#ff9c68" stroke-width="3"/></g>
+ <use href="#route" x="200" y="39"/><use href="#route" x="110" y="88"/><use href="#vertex" x="290" y="88"/>
+ <use href="#vertex" x="62" y="137"/><use href="#vertex" x="242" y="137"/><use href="#vertex" x="338" y="137"/>
+ <circle cx="158" cy="137" r="23" fill="#ff915b" opacity=".18"/><circle cx="158" cy="137" r="16" fill="#ffa471"/>
+ <g font-size="15" fill="#ede6fe" font-family="monospace" text-anchor="middle"><text x="200" y="44">8</text><text x="110" y="93">4</text><text x="290" y="93">12</text><text x="62" y="142">2</text><text x="158" y="142" fill="#211d2e" font-weight="bold">6</text><text x="242" y="142">10</text><text x="338" y="142">14</text></g>
+ <path d="M123 172h-10v22h10M193 172h10v22h-10" stroke="#ad9bdf" stroke-width="2" fill="none"/>
+ <text x="158" y="188" font-size="14" text-anchor="middle" fill="#ffc399" font-family="monospace">2 4 6</text>
+</svg>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Radix sort and bucket sort | Travis Ratnaharan</title>
+<meta name="description" content="Compare stable digit passes with grouping values into intervals.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-radix-bucket/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 21 of 60</a><h1>Radix sort and bucket sort</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Compare stable digit passes with grouping values into intervals.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-radix-bucket-radix-sort">Radix sort</a></li><li><a href="#algo-radix-bucket-bucket-sort">Bucket Sort</a></li></ol></details><div class="lesson"><p><small class="extension">Study extension</small></p>
+<h2 id="algo-radix-bucket-radix-sort">Radix sort</h2>
+<p>Take [31, 12, 21, 13]. First sort on the units digit, preserving ties. On the tens pass, 12 must still precede 13.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Pass
+</th>
+<th>
+Order
+</th>
+</tr>
+<tr>
+<td>
+Input
+</td>
+<td>
+31, 12, 21, 13
+</td>
+</tr>
+<tr>
+<td>
+Ones
+</td>
+<td>
+31, 21, 12, 13
+</td>
+</tr>
+<tr>
+<td>
+Tens
+</td>
+<td>
+12, 13, 21, 31
+</td>
+</tr>
+</table>
+</div>
+<div class="sourceCode" id="algo-radix-bucket-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-radix-bucket-cb1-1"><span class="dt">void</span> radixSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">unsigned</span><span class="op">&gt;&amp;</span> a<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-radix-bucket-cb1-2">    <span class="cf">if</span> <span class="op">(</span>a<span class="op">.</span>empty<span class="op">())</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-radix-bucket-cb1-3">    <span class="dt">unsigned</span> high <span class="op">=</span> <span class="op">*</span>max_element<span class="op">(</span>a<span class="op">.</span>begin<span class="op">(),</span> a<span class="op">.</span>end<span class="op">());</span></span>
+<span id="algo-radix-bucket-cb1-4">    <span class="cf">for</span> <span class="op">(</span><span class="dt">unsigned</span> place <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> high <span class="op">/</span> place <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;)</span> <span class="op">{</span></span>
+<span id="algo-radix-bucket-cb1-5">        array<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">unsigned</span><span class="op">&gt;,</span> <span class="dv">10</span><span class="op">&gt;</span> bins<span class="op">;</span></span>
+<span id="algo-radix-bucket-cb1-6">        <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> x <span class="op">:</span> a<span class="op">)</span> bins<span class="op">[(</span>x <span class="op">/</span> place<span class="op">)</span> <span class="op">%</span> <span class="dv">10</span><span class="op">].</span>push_back<span class="op">(</span>x<span class="op">);</span></span>
+<span id="algo-radix-bucket-cb1-7">        <span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-radix-bucket-cb1-8">        <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> bin <span class="op">:</span> bins<span class="op">)</span></span>
+<span id="algo-radix-bucket-cb1-9">            <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> x <span class="op">:</span> bin<span class="op">)</span> a<span class="op">[</span>i<span class="op">++]</span> <span class="op">=</span> x<span class="op">;</span></span>
+<span id="algo-radix-bucket-cb1-10">        <span class="cf">if</span> <span class="op">(</span>place <span class="op">&gt;</span> high <span class="op">/</span> <span class="dv">10</span><span class="op">)</span> <span class="cf">break</span><span class="op">;</span></span>
+<span id="algo-radix-bucket-cb1-11">        place <span class="op">*=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="algo-radix-bucket-cb1-12">    <span class="op">}</span></span>
+<span id="algo-radix-bucket-cb1-13"><span class="op">}</span></span></code></pre></div>
+<p>Appending in encounter order makes each pass stable. With d digits and b bins the cost is O(d(n + b)) time and O(n + b) space.</p>
+<h2 id="algo-radix-bucket-bucket-sort">Bucket Sort</h2>
+<p>For values in [0, 1), put 0.17 in the first quarter, 0.28 in the second, and 0.91 and 0.82 in the fourth. Each bucket covers a disjoint interval. Sort each locally, then concatenate in bucket order.</p>
+<div class="sourceCode" id="algo-radix-bucket-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-radix-bucket-cb2-1"><span class="dt">void</span> bucketSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;&amp;</span> a<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-radix-bucket-cb2-2">    vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;&gt;</span> bins<span class="op">(</span>a<span class="op">.</span>size<span class="op">());</span></span>
+<span id="algo-radix-bucket-cb2-3">    <span class="cf">for</span> <span class="op">(</span><span class="dt">double</span> x <span class="op">:</span> a<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-radix-bucket-cb2-4">        <span class="cf">if</span> <span class="op">(!(</span>x <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> x <span class="op">&lt;</span> <span class="dv">1</span><span class="op">))</span> <span class="cf">throw</span> invalid_argument<span class="op">(</span><span class="st">&quot;Outside [0,1)&quot;</span><span class="op">);</span></span>
+<span id="algo-radix-bucket-cb2-5">        <span class="dt">size_t</span> index <span class="op">=</span> min<span class="op">(</span><span class="dt">size_t</span><span class="op">(</span>x <span class="op">*</span> a<span class="op">.</span>size<span class="op">()),</span> a<span class="op">.</span>size<span class="op">()</span> <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-radix-bucket-cb2-6">        bins<span class="op">[</span>index<span class="op">].</span>push_back<span class="op">(</span>x<span class="op">);</span></span>
+<span id="algo-radix-bucket-cb2-7">    <span class="op">}</span></span>
+<span id="algo-radix-bucket-cb2-8">    <span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-radix-bucket-cb2-9">    <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> bin <span class="op">:</span> bins<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-radix-bucket-cb2-10">        sort<span class="op">(</span>bin<span class="op">.</span>begin<span class="op">(),</span> bin<span class="op">.</span>end<span class="op">());</span></span>
+<span id="algo-radix-bucket-cb2-11">        <span class="cf">for</span> <span class="op">(</span><span class="dt">double</span> x <span class="op">:</span> bin<span class="op">)</span> a<span class="op">[</span>i<span class="op">++]</span> <span class="op">=</span> x<span class="op">;</span></span>
+<span id="algo-radix-bucket-cb2-12">    <span class="op">}</span></span>
+<span id="algo-radix-bucket-cb2-13"><span class="op">}</span></span></code></pre></div>
+<p>For independent uniform samples and n bins, expected work is linear. If all keys fall into one bin, the local comparison sort can take O(n log n).</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why must each least-significant-digit pass be stable?
+</summary>
+<p>
+Equal higher digits must preserve the ordering already established on lower digits.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 21 of 60</a><a href="/blog/algo-counting-sort/">← Previous · Counting keys instead of comparing them</a><a href="/blog/algo-binary-search/">Next · Binary search without overflow</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

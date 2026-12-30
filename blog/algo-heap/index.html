@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — A priority queue in an array | Travis Ratnaharan</title>
+<meta name="description" content="Translate a complete binary tree into indices and follow push and pop through a min-heap.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-heap/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 35 of 60</a><h1>A priority queue in an array</h1><small><time datetime="2024-12">Dec 2024</time> · Heaps</small><p class="lead">Translate a complete binary tree into indices and follow push and pop through a min-heap.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-heap-heap-properties">Heap properties</a></li><li><a href="#algo-heap-push-insert">Push (Insert)</a></li><li><a href="#algo-heap-pop-extract-min-or-extract-max">Pop (Extract-Min or Extract-Max)</a></li></ol></details><div class="lesson"><h2 id="algo-heap-heap-properties">Heap properties</h2>
+<p>
+<strong>The following are some important terms to know</strong>
+</p>
+<ul>
+<li>
+<strong>complete binary tree</strong> · a binary tree in which all levels are completely filled except the last one. If the last level is filled partially, it should be filled from left to right
+</li>
+<li>
+<strong>max heap</strong> · every parent, including the root of the tree, should be greater than or equal to its child nodes, so the largest value becomes the root.
+</li>
+<li>
+<strong>min heap</strong> · every parent including the root of the tree, should be less than or equal to its child nodes, so the smallest value becomes the root.
+</li>
+</ul>
+<p>
+The heap structure takes the form of a complete binary tree which we can map to our input array to perform heap sort as shown below:
+</p>
+<figure class="note">
+<img src="/figures/37.webp" alt="Level order maps the unsorted array into a complete tree." loading="lazy" decoding="async">
+<figcaption>
+Level order maps the unsorted array into a complete tree.
+</figcaption>
+</figure>
+<p>To read the drawing, take nodes level by level, left to right. In a zero-based array, index i has children 2i + 1 and 2i + 2.</p>
+<p>
+The above tree is obviously not in heap form, so in order for the above array to be represented as a max heap it could be rearranged to look as follows:
+</p>
+<figure class="note">
+<img src="/figures/38.webp" alt="After heap construction the maximum, 16, is at the root." loading="lazy" decoding="async">
+<figcaption>
+After heap construction the maximum, 16, is at the root.
+</figcaption>
+</figure>
+<p>Here every parent is at least as large as each child. The drawing uses zero-based array positions. For the min-heap code I reserve slot zero, so the parent of i is floor(i/2) and its children are 2i and 2i + 1.</p>
+<p>
+The most common heap operations are push (insert), pop (remove), and heapify. All of these operations maintain the heap property.
+</p>
+<p>
+The following is the basic class structure implementation of a minHeap, we will fill out the push/pop &amp; heapify functions in the following section.
+</p>
+<div class="sourceCode" id="algo-heap-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heap-cb1-1"><span class="kw">class</span> MinHeap<span class="op">{</span></span>
+<span id="algo-heap-cb1-2"><span class="kw">private</span><span class="op">:</span></span>
+<span id="algo-heap-cb1-3">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> heap<span class="op">;</span></span>
+<span id="algo-heap-cb1-4">    <span class="dt">int</span> parent<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> i<span class="op">/</span><span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb1-5">    <span class="dt">int</span> left<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb1-6">    <span class="dt">int</span> right<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">*</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb1-7"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-heap-cb1-8">    MinHeap<span class="op">(){</span></span>
+<span id="algo-heap-cb1-9">        heap <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="algo-heap-cb1-10">    <span class="op">}</span></span>
+<span id="algo-heap-cb1-11"></span>
+<span id="algo-heap-cb1-12">    <span class="dt">void</span> push<span class="op">(</span><span class="dt">int</span> n<span class="op">);</span></span>
+<span id="algo-heap-cb1-13">    <span class="dt">int</span> pop<span class="op">();</span></span>
+<span id="algo-heap-cb1-14">    <span class="dt">void</span> heapify<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">);</span></span>
+<span id="algo-heap-cb1-15"><span class="op">};</span></span></code></pre></div>
+<p>
+Notice how we construct the heap vector with a dummy root node value of 0, this means our actual first node value will start at index 1, which is helpful to avoid edgecases when computing our parent, left, and right nodes using the formulas.
+</p>
+<h2 id="algo-heap-push-insert">Push (Insert)</h2>
+<ul>
+<li>
+Insert the element at the end of the heap (to maintain the completeness of the tree).
+</li>
+<li>
+Percolate up (also called “bubble up” or “heapify up”) the newly inserted element until the heap property is restored. This involves comparing the element with its parent and swapping if necessary.
+</li>
+<li>
+<strong>Time Complexity</strong> · O(log n), because in the worst case, the element might need to move from the leaf to the root.
+</li>
+</ul>
+<div class="sourceCode" id="algo-heap-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heap-cb2-1"><span class="kw">class</span> MinHeap<span class="op">{</span></span>
+<span id="algo-heap-cb2-2"><span class="kw">private</span><span class="op">:</span></span>
+<span id="algo-heap-cb2-3">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> heap<span class="op">;</span></span>
+<span id="algo-heap-cb2-4">    <span class="dt">int</span> parent<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> i<span class="op">/</span><span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb2-5">    <span class="dt">int</span> left<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb2-6">    <span class="dt">int</span> right<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">*</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb2-7"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-heap-cb2-8">    MinHeap<span class="op">(){</span></span>
+<span id="algo-heap-cb2-9">        heap <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="algo-heap-cb2-10">    <span class="op">}</span></span>
+<span id="algo-heap-cb2-11"></span>
+<span id="algo-heap-cb2-12">    <span class="dt">void</span> push<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-heap-cb2-13">        <span class="co">// insert at end</span></span>
+<span id="algo-heap-cb2-14">        heap<span class="op">.</span>push_back<span class="op">(</span>n<span class="op">);</span></span>
+<span id="algo-heap-cb2-15">        <span class="dt">int</span> i <span class="op">=</span> heap<span class="op">.</span>size<span class="op">()-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-heap-cb2-16">        <span class="co">// heapify up</span></span>
+<span id="algo-heap-cb2-17">        <span class="cf">while</span><span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">&amp;&amp;</span> heap<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> heap<span class="op">[</span>parent<span class="op">(</span>i<span class="op">)]){</span></span>
+<span id="algo-heap-cb2-18">            swap<span class="op">(</span>heap<span class="op">[</span>i<span class="op">],</span> heap<span class="op">[</span>parent<span class="op">(</span>i<span class="op">)]);</span></span>
+<span id="algo-heap-cb2-19">            i <span class="op">=</span> parent<span class="op">(</span>i<span class="op">);</span></span>
+<span id="algo-heap-cb2-20">        <span class="op">}</span></span>
+<span id="algo-heap-cb2-21">    <span class="op">}</span></span>
+<span id="algo-heap-cb2-22"><span class="op">};</span></span></code></pre></div>
+<h2 id="algo-heap-pop-extract-min-or-extract-max">Pop (Extract-Min or Extract-Max)</h2>
+<ul>
+<li>
+Remove the root element (since it’s the minimum in a min-heap or maximum in a max-heap).
+</li>
+<li>
+Replace the root with the last element in the heap and remove the last element to maintain the completeness of the tree.
+</li>
+<li>
+Percolate down (or “heapify down”) the new root element until the heap property is restored. This involves comparing the element with its children and swapping with the smaller (or larger, for max-heap) child if necessary.
+</li>
+<li>
+<strong>Time Complexity</strong> · O(log n), as the element might need to percolate down the height of the tree.
+</li>
+</ul>
+<div class="sourceCode" id="algo-heap-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heap-cb3-1"><span class="pp">#include </span><span class="im">&lt;stdexcept&gt;</span></span>
+<span id="algo-heap-cb3-2"><span class="kw">class</span> MinHeap<span class="op">{</span></span>
+<span id="algo-heap-cb3-3"><span class="kw">private</span><span class="op">:</span></span>
+<span id="algo-heap-cb3-4">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> heap<span class="op">;</span></span>
+<span id="algo-heap-cb3-5">    <span class="dt">int</span> parent<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> i<span class="op">/</span><span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb3-6">    <span class="dt">int</span> left<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb3-7">    <span class="dt">int</span> right<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">*</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-heap-cb3-8"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-heap-cb3-9">    MinHeap<span class="op">(){</span></span>
+<span id="algo-heap-cb3-10">        heap <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="algo-heap-cb3-11">    <span class="op">}</span></span>
+<span id="algo-heap-cb3-12"></span>
+<span id="algo-heap-cb3-13">    <span class="dt">int</span> pop<span class="op">(){</span></span>
+<span id="algo-heap-cb3-14">        <span class="co">// empty heap</span></span>
+<span id="algo-heap-cb3-15">        <span class="cf">if</span><span class="op">(</span>heap<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span></span>
+<span id="algo-heap-cb3-16">            <span class="cf">throw</span> <span class="bu">std::</span>out_of_range<span class="op">(</span><span class="st">&quot;Heap is empty&quot;</span><span class="op">);</span></span>
+<span id="algo-heap-cb3-17">        <span class="co">// swap last element with first</span></span>
+<span id="algo-heap-cb3-18">        <span class="dt">int</span> n <span class="op">=</span> heap<span class="op">.</span>size<span class="op">()-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-heap-cb3-19">        swap<span class="op">(</span>heap<span class="op">[</span><span class="dv">1</span><span class="op">],</span> heap<span class="op">[</span>n<span class="op">]);</span></span>
+<span id="algo-heap-cb3-20">        <span class="co">// remove the last element (previous first element)</span></span>
+<span id="algo-heap-cb3-21">        <span class="dt">int</span> res <span class="op">=</span> heap<span class="op">.</span>back<span class="op">();</span></span>
+<span id="algo-heap-cb3-22">        heap<span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="algo-heap-cb3-23">        <span class="co">// heapify down from root</span></span>
+<span id="algo-heap-cb3-24">        <span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-heap-cb3-25">        <span class="cf">while</span><span class="op">(</span>left<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;</span> heap<span class="op">.</span>size<span class="op">()){</span></span>
+<span id="algo-heap-cb3-26">            <span class="cf">if</span><span class="op">(</span>right<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;</span> heap<span class="op">.</span>size<span class="op">()</span> <span class="op">&amp;&amp;</span> heap<span class="op">[</span>right<span class="op">(</span>i<span class="op">)]</span> <span class="op">&lt;</span> heap<span class="op">[</span>left<span class="op">(</span>i<span class="op">)]</span></span>
+<span id="algo-heap-cb3-27">            <span class="op">&amp;&amp;</span> heap<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> heap<span class="op">[</span>right<span class="op">(</span>i<span class="op">)])</span> <span class="op">{</span></span>
+<span id="algo-heap-cb3-28">                <span class="co">// swap right child</span></span>
+<span id="algo-heap-cb3-29">                swap<span class="op">(</span>heap<span class="op">[</span>i<span class="op">],</span> heap<span class="op">[</span>right<span class="op">(</span>i<span class="op">)]);</span></span>
+<span id="algo-heap-cb3-30">                i <span class="op">=</span> right<span class="op">(</span>i<span class="op">);</span></span>
+<span id="algo-heap-cb3-31">            <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>heap<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> heap<span class="op">[</span>left<span class="op">(</span>i<span class="op">)]){</span></span>
+<span id="algo-heap-cb3-32">                <span class="co">// swap left child</span></span>
+<span id="algo-heap-cb3-33">                swap<span class="op">(</span>heap<span class="op">[</span>i<span class="op">],</span> heap<span class="op">[</span>left<span class="op">(</span>i<span class="op">)]);</span></span>
+<span id="algo-heap-cb3-34">                i <span class="op">=</span> left<span class="op">(</span>i<span class="op">);</span></span>
+<span id="algo-heap-cb3-35">            <span class="op">}</span> <span class="cf">else</span> <span class="co">// heap satisfied</span></span>
+<span id="algo-heap-cb3-36">            <span class="cf">break</span><span class="op">;</span></span>
+<span id="algo-heap-cb3-37">        <span class="op">}</span></span>
+<span id="algo-heap-cb3-38">        <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-heap-cb3-39">    <span class="op">}</span></span>
+<span id="algo-heap-cb3-40"><span class="op">};</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why swap with the smaller child on the way down?
+</summary>
+<p>
+Swapping with the larger one can leave the smaller one above its rightful parent in priority.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 35 of 60</a><a href="/blog/algo-lazy/">← Previous · Array storage and lazy propagation</a><a href="/blog/algo-heapify/">Next · Heapify and C++ priority queues</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

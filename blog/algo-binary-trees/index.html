@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — The shape of a binary tree | Travis Ratnaharan</title>
+<meta name="description" content="Distinguish full, perfect, complete and balanced trees with hand-drawn examples.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-binary-trees/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 25 of 60</a><h1>The shape of a binary tree</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Distinguish full, perfect, complete and balanced trees with hand-drawn examples.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-binary-trees-binary-tree">Binary Tree</a></li><li><a href="#algo-binary-trees-structure-of-a-binary-tree">Structure of a Binary Tree</a></li><li><a href="#algo-binary-trees-binary-tree-terminology">Binary Tree Terminology</a></li><li><a href="#algo-binary-trees-types-of-binary-trees">Types of Binary Trees</a></li><li><a href="#algo-binary-trees-implementation">Implementation</a></li></ol></details><div class="lesson"><h2 id="algo-binary-trees-binary-tree">Binary Tree</h2>
+<p>
+A binary tree is a hierarchical data structure in which each node has at most two children: a left child and a right child. It is one of the most fundamental data structures in computer science and is widely used in applications such as searching, sorting, and hierarchical data organization.
+</p>
+<h2 id="algo-binary-trees-structure-of-a-binary-tree">Structure of a Binary Tree</h2>
+<p>
+<strong>Node</strong> · The fundamental building block of a binary tree. Each node contains:
+</p>
+<ul>
+<li>
+<strong>Data</strong> · The value stored at that node.
+</li>
+<li>
+<strong>Left Child</strong> · A pointer/reference to the left child node (can be null/nullptr if it doesn’t exist).
+</li>
+<li>
+<strong>Right Child</strong> · A pointer/reference to the right child node (can be null/nullptr if it doesn’t exist).
+</li>
+<li>
+<strong>Root</strong> · The topmost node in the tree, from which all other nodes descend.
+</li>
+<li>
+<strong>Leaf</strong> · A node that has no children (both left and right children are null).
+</li>
+<li>
+<strong>Subtree</strong> · Any node along with its descendants forms a subtree of the tree.
+</li>
+<li>
+<strong>Internal Node</strong> · Any node that is neither a leaf or a root node.
+</li>
+</ul>
+<p>
+The following is an example of a binary tree
+</p>
+<figure class="note">
+<img src="/figures/45.webp" alt="A root of 10 with two subtrees and leaves 3, 7, 12 and 18." loading="lazy" decoding="async">
+<figcaption>
+A root of 10 with two subtrees and leaves 3, 7, 12 and 18.
+</figcaption>
+</figure>
+<p>
+As seen above, the tree is rooted at 10, with a left child of 5 and a right child of 15. Its left and right subtrees also start at 5 and 15 respectively. Additionally we can see the leaf nodes at the end of the tree with no child nodes.
+</p>
+<h2 id="algo-binary-trees-binary-tree-terminology">Binary Tree Terminology</h2>
+<ul>
+<li>
+<strong>Depth of a node</strong> · The number of edges from the root to the node.
+</li>
+<li>
+<strong>Height of a node</strong> · The number of edges on the longest path from the node to a leaf.
+</li>
+<li>
+<strong>Level of a node</strong> · The depth + 1. Root is at level 1, its children at level 2, and so on.
+</li>
+<li>
+<strong>Height of a tree</strong> · The height of the root node, i.e., the longest path from the root to a leaf.
+</li>
+</ul>
+<p>
+From the example above, we can see that the depth of node 5 is 1, since there is one edge between 5 and the root. The height of the node 5 is also 1, since there is 1 edge from 5 and the longest path to a leaf (i.e. node 3 or node 7). Additionally for node 5, we see that it is at level 2 since its depth is 1. The height of the tree is also 2 since there are 2 edges in the longest path from the root to a leaf.
+</p>
+<h2 id="algo-binary-trees-types-of-binary-trees">Types of Binary Trees</h2>
+<p>
+Perfect Binary Tree
+</p>
+<p>
+A tree where all internal nodes have two children, and all leaf nodes are at the same level.
+</p>
+<figure class="note">
+<img src="/figures/46.webp" alt="A perfect tree with all leaves at the same depth." loading="lazy" decoding="async">
+<figcaption>
+A perfect tree with all leaves at the same depth.
+</figcaption>
+</figure>
+<p>
+As seen from the example above, every node has two children or none, and the leaf nodes (4, 5, 6, 7) are on the same level.
+</p>
+<p>
+Full Binary Tree
+</p>
+<p>
+Every node has either 0 or 2 children. In other words, no node has only one child.
+</p>
+<figure class="note">
+<img src="/figures/47.webp" alt="A full tree with two or zero children at each node." loading="lazy" decoding="async">
+<figcaption>
+A full tree with two or zero children at each node.
+</figcaption>
+</figure>
+<p>
+As seen in the example above, just like the perfect binary tree, every node has either two children or none. However for a full binary tree not all leaf nodes need to be on the same level.
+</p>
+<p>
+Complete Binary Tree
+</p>
+<p>
+All levels are completely filled except possibly the last one, and the last level is filled from left to right.
+</p>
+<figure class="note">
+<img src="/figures/48.webp" alt="A complete tree fills its last level from left to right." loading="lazy" decoding="async">
+<figcaption>
+A complete tree fills its last level from left to right.
+</figcaption>
+</figure>
+<p>The first two levels are full. Nodes 4, 5 and 6 occupy the leftmost positions at the last level, so the tree is complete.</p>
+<p>
+Balanced Binary Tree
+</p>
+<p>
+A tree where the height difference between the left and right subtrees of any node is at most 1.
+</p>
+<figure class="note">
+<img src="/figures/49.webp" alt="The subtree heights differ by at most one at every node." loading="lazy" decoding="async">
+<figcaption>
+The subtree heights differ by at most one at every node.
+</figcaption>
+</figure>
+<p>
+We see from the example above that the height of the left subtree and right subtree starting from the root are both equal to 2. Moreover the height difference between left and right subtrees of every node is either 0 or 1, so the tree is balanced. Unlike the complete tree, the levels don’t have to be filled as long as the height difference remains within 1 for all nodes.
+</p>
+<h2 id="algo-binary-trees-implementation">Implementation</h2>
+<p>
+<strong>A binary tree can be implemented with the following node class</strong>
+</p>
+<div class="sourceCode" id="algo-binary-trees-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-binary-trees-cb1-1"><span class="kw">class</span> TreeNode <span class="op">{</span></span>
+<span id="algo-binary-trees-cb1-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-binary-trees-cb1-3">    <span class="dt">int</span> val<span class="op">;</span></span>
+<span id="algo-binary-trees-cb1-4">    TreeNode<span class="op">*</span> left<span class="op">;</span></span>
+<span id="algo-binary-trees-cb1-5">    TreeNode<span class="op">*</span> right<span class="op">;</span></span>
+<span id="algo-binary-trees-cb1-6"></span>
+<span id="algo-binary-trees-cb1-7">    TreeNode<span class="op">(</span><span class="dt">int</span> value<span class="op">){</span></span>
+<span id="algo-binary-trees-cb1-8">        val <span class="op">=</span> value<span class="op">;</span></span>
+<span id="algo-binary-trees-cb1-9">        left <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-binary-trees-cb1-10">        right <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-binary-trees-cb1-11">    <span class="op">}</span></span>
+<span id="algo-binary-trees-cb1-12"><span class="op">};</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Can a complete tree have a node with just one child?
+</summary>
+<p>
+Yes. The last internal node may have just a left child.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 25 of 60</a><a href="/blog/algo-search-range/">← Previous · Searching an answer space</a><a href="/blog/algo-bst/">Next · Search, insert and delete in a BST</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

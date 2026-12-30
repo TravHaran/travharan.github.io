@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Fast and slow pointers | Travis Ratnaharan</title>
+<meta name="description" content="Use Floyd’s tortoise and hare to find a midpoint, detect a cycle and locate its entry.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-floyd/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 12 of 60</a><h1>Fast and slow pointers</h1><small><time datetime="2024-10">Oct 2024</time> · Linked lists</small><p class="lead">Use Floyd’s tortoise and hare to find a midpoint, detect a cycle and locate its entry.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-floyd-find-middle-element">Find Middle Element</a></li><li><a href="#algo-floyd-cycle-detection">Cycle Detection</a></li><li><a href="#algo-floyd-cycle-head">Cycle Head</a></li></ol></details><div class="lesson"><h2 id="algo-floyd-find-middle-element">Find Middle Element</h2>
+<p>
+<strong>Suppose you were given the following problem</strong>
+</p>
+<p>
+Given a linked list, find the middle element.
+</p>
+<p>
+The easiest way to do this would be to count the length of the linked list, then find the midway point and start at the beginning again and traverse there. So this would be an O(n) algorithm.
+</p>
+<p>
+Floyd’s algorithm also solves this problem in linear time except we don’t need to traverse from the beginning again, so there is a constant improvement in time complexity. The idea here is to initialize a fast and a slow pointer at the head of the linked list. At each iteration we move the fast pointer two spots, and move the slow pointer by one spot. We would continue this process until the fast pointer reaches the end of the list (i.e. the fast pointer is equal to the tail or null).
+</p>
+<figure class="note">
+<img src="/figures/12.webp" alt="With five nodes, the fast pointer reaches the tail as the slow pointer reaches node 3." loading="lazy" decoding="async">
+<figcaption>
+With five nodes, the fast pointer reaches the tail as the slow pointer reaches node 3.
+</figcaption>
+</figure>
+<p>
+We can see above that by the time the Fast pointer has reached the end, the Slow pointer has reached the midpoint. So this works perfectly when the linked list has odd length and there is a middle element, but what happens for an even length list. Suppose we remove the last element of the list above, which leaves us with a list of length 4. We see in this case we have two possible middle elements (2 and 3), for now let’s set the middle element to be the rightmost of the two elements.
+</p>
+<figure class="note">
+<img src="/figures/13.webp" alt="Starting both pointers at the head gives the second middle node for an even length." loading="lazy" decoding="async">
+<figcaption>
+Starting both pointers at the head gives the second middle node for an even length.
+</figcaption>
+</figure>
+<p>The usual loop picks the second middle node. To get the first, start the fast pointer one step ahead when the list is nonempty.</p>
+<figure class="note">
+<img src="/figures/14.webp" alt="Starting fast one node ahead gives the first middle node instead." loading="lazy" decoding="async">
+<figcaption>
+Starting fast one node ahead gives the first middle node instead.
+</figcaption>
+</figure>
+<p>
+Now we can see it only takes two iterations to reach the end, so as a result the slow pointer lands at 2 as expected.
+</p>
+<p>
+The implementation of Floyd’s Tortoise &amp; Hare Algorithm to find the middle of a linked list is shown below:
+</p>
+<div class="sourceCode" id="algo-floyd-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-floyd-cb1-1"><span class="kw">class</span> ListNode <span class="op">{</span></span>
+<span id="algo-floyd-cb1-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-floyd-cb1-3">    <span class="dt">int</span> _val<span class="op">;</span></span>
+<span id="algo-floyd-cb1-4">    ListNode<span class="op">*</span> next<span class="op">;</span></span>
+<span id="algo-floyd-cb1-5">    ListNode<span class="op">(</span><span class="dt">int</span> val<span class="op">)</span> <span class="op">{</span>_val <span class="op">=</span> val<span class="op">;</span> next <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-floyd-cb1-6"><span class="op">};</span></span>
+<span id="algo-floyd-cb1-7"></span>
+<span id="algo-floyd-cb1-8"><span class="co">// Time: O(n), Space: O(1)</span></span>
+<span id="algo-floyd-cb1-9">ListNode<span class="op">*</span> middleOfList<span class="op">(</span>ListNode<span class="op">*</span> head<span class="op">){</span></span>
+<span id="algo-floyd-cb1-10">    ListNode<span class="op">*</span> slow <span class="op">=</span> head<span class="op">,</span> <span class="op">*</span>fast <span class="op">=</span> head<span class="op">;</span></span>
+<span id="algo-floyd-cb1-11">    <span class="cf">while</span><span class="op">(</span>fast <span class="op">&amp;&amp;</span> fast<span class="op">-&gt;</span>next<span class="op">){</span></span>
+<span id="algo-floyd-cb1-12">        slow <span class="op">=</span> slow<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb1-13">        fast <span class="op">=</span> fast<span class="op">-&gt;</span>next<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb1-14">    <span class="op">}</span></span>
+<span id="algo-floyd-cb1-15">    <span class="cf">return</span> slow<span class="op">;</span></span>
+<span id="algo-floyd-cb1-16"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-floyd-cycle-detection">Cycle Detection</h2>
+<p>
+What would happen if we ran Floyd’s algorithm on a linked list with a cycle? We would never reach the end and as a result the while loop from the above code wouldn’t break. However we can still use fast and slow pointers to detect if a cycle occurs. So consider the following problem:
+</p>
+<p>
+Determine if a linked list has a cycle.
+</p>
+<p>
+The idea here is that if a cycle exists, we will eventually see the same node twice. This can be done with a hash set where we keep track of the elements we encounter as we traverse through the linked list, and check if we find a duplicate, which in that case indicates we have a cycle. However, while this is an O(n) time algorithm, this still requires O(n) memory to keep track of the elements. We can solve this problem in linear time with constant memory using fast and slow pointers.
+</p>
+<p>
+The idea here is that if the fast and slow pointers intersect that means we have a cycle:
+</p>
+<figure class="note">
+<img src="/figures/15.webp" alt="Inside the cycle the distance between the two pointers changes by one link per step." loading="lazy" decoding="async">
+<figcaption>
+Inside the cycle the distance between the two pointers changes by one link per step.
+</figcaption>
+</figure>
+<p>
+We can see that from the above image that the fast and slow pointers intersect at element 5. Why does this algorithm work?
+</p>
+<p>
+This because we know that our fast pointer should always be ahead of our slow pointer, since it moves twice as fast, however the only way the slow pointer would be able to meet the fast pointer would be if there was a loop, which caused the fast pointer to lap the slow pointer. The fact that the fast pointer is going twice as fast also means that if there is a loop it is guaranteed that the fast and slow pointer will intersect. This is because for every jump that the slow pointer makes in a loop, the fast pointer moves two spots, therefore the distance between them decreases by 1, and this can be observed in the image above.
+</p>
+<p>
+We see that when the distance between them is zero is when we get the intersection between the fast and slow pointer.
+</p>
+<p>
+Additionally it is guaranteed that if there is a cycle, this intersection will happen in O(n) time, this is because the slow pointer won’t have to traverse longer than the length of the cycle for the intersection to occur. If a list has a cycle the Fast pointer will have to go through the length of the list twice to lap the slow pointer, which still leads to an overall time complexity of O(n).
+</p>
+<p>
+To reiterate, The fast pointer is guaranteed to catch up with the slow pointer within fewer steps than the total cycle length because, once they are both inside the cycle, the fast pointer closes the gap by 1 step per iteration. This difference in speed ensures that they meet before the slow pointer has traveled a full cycle.
+</p>
+<p>
+This is known as Floyd’s cycle detection algorithm and can be implemented as shown below:
+</p>
+<div class="sourceCode" id="algo-floyd-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-floyd-cb2-1"><span class="co">// Time: O(n), Space: O(1)</span></span>
+<span id="algo-floyd-cb2-2"><span class="dt">bool</span> hasCycle<span class="op">(</span>ListNode<span class="op">*</span> head<span class="op">){</span></span>
+<span id="algo-floyd-cb2-3">    ListNode<span class="op">*</span> slow <span class="op">=</span> head<span class="op">,</span> <span class="op">*</span>fast <span class="op">=</span> head<span class="op">;</span></span>
+<span id="algo-floyd-cb2-4">    <span class="cf">while</span><span class="op">(</span>fast <span class="op">&amp;&amp;</span> fast<span class="op">-&gt;</span>next<span class="op">){</span></span>
+<span id="algo-floyd-cb2-5">        slow <span class="op">=</span> slow<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb2-6">        fast <span class="op">=</span> fast<span class="op">-&gt;</span>next<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb2-7">        <span class="cf">if</span><span class="op">(</span>slow<span class="op">==</span>fast<span class="op">)</span> <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-floyd-cb2-8">    <span class="op">}</span></span>
+<span id="algo-floyd-cb2-9">    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-floyd-cb2-10"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-floyd-cycle-head">Cycle Head</h2>
+<p>
+<strong>Now suppose we’re given a similar problem</strong>
+</p>
+<p>
+Determine if a linked list has a cycle, and if so return it’s head.
+</p>
+<p>
+This problem can also be solved with a fast and slow pointer.
+</p>
+<figure class="note">
+<img src="/figures/16.webp" alt="The pointers meet at node 5. A fresh pointer starts at node 1." loading="lazy" decoding="async">
+<figcaption>
+The pointers meet at node 5. A fresh pointer starts at node 1.
+</figcaption>
+</figure>
+<p>
+Looking at our previous example for cycle detection, we know that the fast and slow pointers don’t necessarily intersect at the head of the cycle which is element 2. So in order to find the head of the cycle, we initialize a second slow pointer at the actual head of the linked list, and increment both the original slow pointer from its cycle detection point and the second slow pointer until they intersect. This point of intersection is guaranteed to be the head of the linked list cycle. Why is this the case?
+</p>
+<p>
+Let’s prove it mathematically…
+</p>
+<figure class="note">
+<img src="/figures/17.webp" alt="The distance to the entry is a, the remaining arc is b and a full lap has length c." loading="lazy" decoding="async">
+<figcaption>
+The distance to the entry is a, the remaining arc is b and a full lap has length c.
+</figcaption>
+</figure>
+<p>
+Let’s first establish what we know.
+</p>
+<p>
+Our fast pointer travels twice as fast as our slow pointer. So let S represent the distance traveled by our slow pointer and F represent the distance traveled by our fast pointer.
+</p>
+<p>Let a be the distance from the head to the cycle entry, b the forward distance from the meeting point back to the entry and c the cycle length. The slow pointer travels S links, the fast pointer travels F = 2S.</p>
+<p>When they meet, they are at the same position on the cycle. Their distances differ by some whole number of laps, so F − S = kc. The fast pointer might have made many laps before the slow pointer even entered.</p>
+<p>Substitute F = 2S. Then S = kc. Starting from the head, the slow pointer used a links to enter the cycle. Its offset from the entry is therefore S − a, taken modulo c.</p>
+<p>Walk another a links from that meeting point. The offset becomes S, a multiple of c, so we reach the entry. In the drawing a = b. In general a and b can differ by whole laps.</p>
+<p>Now put a second slow pointer at the head. Advance both by one link per step. After a steps they meet at the cycle entry, exactly where the second pointer first enters the loop.</p>
+<div class="sourceCode" id="algo-floyd-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-floyd-cb3-1">ListNode<span class="op">*</span> cycleStart<span class="op">(</span>ListNode<span class="op">*</span> head<span class="op">){</span></span>
+<span id="algo-floyd-cb3-2">    ListNode<span class="op">*</span> slow <span class="op">=</span> head<span class="op">,</span> <span class="op">*</span>fast <span class="op">=</span> head<span class="op">;</span></span>
+<span id="algo-floyd-cb3-3">    <span class="cf">while</span><span class="op">(</span>fast <span class="op">&amp;&amp;</span> fast<span class="op">-&gt;</span>next<span class="op">){</span></span>
+<span id="algo-floyd-cb3-4">        slow <span class="op">=</span> slow<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb3-5">        fast <span class="op">=</span> fast<span class="op">-&gt;</span>next<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb3-6">        <span class="cf">if</span><span class="op">(</span>slow <span class="op">==</span> fast<span class="op">)</span> <span class="cf">break</span><span class="op">;</span></span>
+<span id="algo-floyd-cb3-7">    <span class="op">}</span></span>
+<span id="algo-floyd-cb3-8">    <span class="co">// check if we reached end of list (i.e. no cycle)</span></span>
+<span id="algo-floyd-cb3-9">    <span class="cf">if</span><span class="op">(!</span>fast <span class="op">||</span> <span class="op">!</span>fast<span class="op">-&gt;</span>next<span class="op">)</span> <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-floyd-cb3-10">    <span class="co">// find head of cycle</span></span>
+<span id="algo-floyd-cb3-11">    ListNode<span class="op">*</span> slow2 <span class="op">=</span> head<span class="op">;</span></span>
+<span id="algo-floyd-cb3-12">    <span class="cf">while</span><span class="op">(</span>slow2 <span class="op">!=</span> slow<span class="op">){</span></span>
+<span id="algo-floyd-cb3-13">        slow <span class="op">=</span> slow<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb3-14">        slow2 <span class="op">=</span> slow2<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="algo-floyd-cb3-15">    <span class="op">}</span></span>
+<span id="algo-floyd-cb3-16">    <span class="cf">return</span> slow<span class="op">;</span></span>
+<span id="algo-floyd-cb3-17"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>What happens in a list with a one-node loop?
+</summary>
+<p>
+Both pointers meet on the first move once they are in the loop. Resetting one to the head still finds the entry.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 12 of 60</a><a href="/blog/algo-queues/">← Previous · A queue from two pointers</a><a href="/blog/algo-recursion/">Next · A base case is only the beginning</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

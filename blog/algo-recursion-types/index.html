@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Five shapes of recursion | Travis Ratnaharan</title>
+<meta name="description" content="Compare linear, tail, binary, multiple and indirect calls using the work left in each frame.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-recursion-types/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 15 of 60</a><h1>Five shapes of recursion</h1><small><time datetime="2024-10">Oct 2024</time> · Recursion</small><p class="lead">Compare linear, tail, binary, multiple and indirect calls using the work left in each frame.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-recursion-types-linear-recursion">Linear Recursion</a></li><li><a href="#algo-recursion-types-tail-recursion">Tail Recursion</a></li><li><a href="#algo-recursion-types-binary-recursion">Binary Recursion</a></li><li><a href="#algo-recursion-types-multiple-recursion">Multiple Recursion</a></li><li><a href="#algo-recursion-types-indirectfunctionalmulti-level-recursion">Indirect/Functional/Multi-level Recursion</a></li></ol></details><div class="lesson"><p>
+There are various types of recursion, each type serves a specific computational paradigm. The following is a high-level view of recursion types:
+</p>
+<figure class="note">
+<img src="/figures/22.webp" alt="Direct recursion can make one, two or many calls. Indirect recursion passes through another function." loading="lazy" decoding="async">
+<figcaption>
+Direct recursion can make one, two or many calls. Indirect recursion passes through another function.
+</figcaption>
+</figure>
+<h2 id="algo-recursion-types-linear-recursion">Linear Recursion</h2>
+<p>
+Linear recursion refers to when a function makes a single recursive call to itself. It is also known as single recursion. The simplest example of linear recursion can be a function that recursively prints from 1 to n.
+</p>
+<div class="sourceCode" id="algo-recursion-types-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-recursion-types-cb1-1"><span class="dt">void</span> printNumbers<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-recursion-types-cb1-2">    <span class="cf">if</span><span class="op">(</span>n<span class="op">&gt;</span><span class="dv">0</span><span class="op">){</span></span>
+<span id="algo-recursion-types-cb1-3">        printNumbers<span class="op">(</span>n<span class="op">-</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-recursion-types-cb1-4">        cout<span class="op">&lt;&lt;</span>n<span class="op">&lt;&lt;</span>endl<span class="op">;</span></span>
+<span id="algo-recursion-types-cb1-5">    <span class="op">}</span></span>
+<span id="algo-recursion-types-cb1-6"><span class="op">}</span></span></code></pre></div>
+<p>
+<strong>Here are some problems that can be solved with linear recursion</strong>
+</p>
+<ul>
+<li>
+<strong>Factorial computation</strong> · Compute the factorial of a number n by multiplying n with the factorial of n-1.
+</li>
+<li>
+<strong>Array summation</strong> · Find the sum of elements in an array by recursively adding the current element with the sum of remaining elements.
+</li>
+<li>
+<strong>String reversal</strong> · Reverse a string by concatenating the last character with the result of reversing the rest of the string.
+</li>
+<li>
+<strong>Linked list traversal</strong> · Traverse a linked list by visiting the current node and recursively visiting the rest of the list.
+</li>
+<li>
+<strong>Checking palindrome</strong> · Check whether a string is a palindrome by comparing the first and last characters and then recursively checking the remaining substring.
+</li>
+<li>
+<strong>Finding maximum in an array</strong> · Find the maximum element in an array by comparing the current element with the maximum of the remaining elements.
+</li>
+</ul>
+<h2 id="algo-recursion-types-tail-recursion">Tail Recursion</h2>
+<p>
+tail recursion is a subtype of linear recursion where the recursive call is the last operation in the function. In other words, a function with tail recursion has an empty epilogue. An example is shown below:
+</p>
+<div class="sourceCode" id="algo-recursion-types-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-recursion-types-cb2-1"><span class="dt">void</span> printNumbersTail<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-recursion-types-cb2-2">    <span class="cf">if</span><span class="op">(</span>n<span class="op">&gt;</span><span class="dv">0</span><span class="op">){</span></span>
+<span id="algo-recursion-types-cb2-3">        cout<span class="op">&lt;&lt;</span>n<span class="op">&lt;&lt;</span>endl<span class="op">;</span></span>
+<span id="algo-recursion-types-cb2-4">        printNumbersTail<span class="op">(</span>n<span class="op">-</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-recursion-types-cb2-5">    <span class="op">}</span></span>
+<span id="algo-recursion-types-cb2-6"><span class="op">}</span></span></code></pre></div>
+<p>
+Here, printNumbersTail is a tail recursive function. After the print operation, it directly calls itself.
+</p>
+<p>A compiler can sometimes reuse the current frame for a tail call. C++ gives no general guarantee. For a depth that could exhaust the stack, write the loop explicitly.</p>
+<h2 id="algo-recursion-types-binary-recursion">Binary Recursion</h2>
+<p>
+A function exhibits binary recursion when it makes two recursive calls to itself. It is as if the function splits into two at each level, thus the name “binary” recursion.
+</p>
+<p>
+For example, the following image shows a recursion tree for a binary recursive function assuming that the n is the size for the problem. Additionally, it further assumes that each recursive call divides the n by half.
+</p>
+<figure class="note">
+<img src="/figures/23.webp" alt="A binary call tree splits a size-n problem into two half-size problems at each level." loading="lazy" decoding="async">
+<figcaption>
+A binary call tree splits a size-n problem into two half-size problems at each level.
+</figcaption>
+</figure>
+<p>
+The above illustration is an ideal case for binary recursion. However, there can be cases where each recursive call, depending on the base case, can reduce/ increase the problem size in any manner. For example, let’s have a look at the following fibonacci() recursive function:
+</p>
+<div class="sourceCode" id="algo-recursion-types-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-recursion-types-cb3-1"><span class="dt">int</span> fibonacci<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-recursion-types-cb3-2">    <span class="cf">if</span><span class="op">(</span> n <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span></span>
+<span id="algo-recursion-types-cb3-3">        <span class="cf">return</span> n<span class="op">;</span></span>
+<span id="algo-recursion-types-cb3-4">    <span class="cf">else</span></span>
+<span id="algo-recursion-types-cb3-5">        <span class="cf">return</span> fibonacci<span class="op">(</span>n<span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="op">+</span> fibonacci<span class="op">(</span>n<span class="op">-</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="algo-recursion-types-cb3-6"><span class="op">}</span></span></code></pre></div>
+<p>Fibonacci makes two calls for every input greater than 1. Unlike the equal split in the sketch, these children have sizes n − 1 and n − 2. Many calls repeat identical work.</p>
+<p>
+Many classical problems naturally map to this type of recursion. Some of the prominent ones are as follows:
+</p>
+<ul>
+<li>
+<strong>Merge Sort</strong> · Divide an array into two halves, sort each half independently, and merge them back together.
+</li>
+<li>
+<strong>Quick Sort</strong> · Partition an array around a pivot, then sort both partitions independently.
+</li>
+<li>
+Binary Tree Traversals (In-Order, Pre-Order, Post-Order): Each node requires visiting the left and right children independently.
+</li>
+<li>
+<strong>Height of Binary Tree</strong> · Determine the height of a binary tree by finding the maximum height of the left and right subtrees.
+</li>
+<li>
+<strong>Maximal Subarray Sum</strong> · Divide the array into two equal halves, and find the maximum sum in each half, then merge the results considering the case when the maximal sum subarray crosses the middle of the array
+</li>
+<li>
+<strong>Karatsuba Algorithm for Fast Multiplication</strong> · Split the digits of the numbers into two halves, and perform multiplications on the halves.
+</li>
+</ul>
+<h2 id="algo-recursion-types-multiple-recursion">Multiple Recursion</h2>
+<p>
+Also known as “multi-way recursion”, it is a technique where a function makes more than two recursive calls. This tactic typically applies to more complex problems that need to be broken down into a larger number of simpler, similar problems.
+</p>
+<p>
+A classic problem that naturally lends itself to multiple recursion is traversing a ternary (3-child) tree. A ternary tree is a type of multiway tree where each node can have up to three children: left, middle, and right. To traverse this tree (say, in a pre-order fashion), you’d visit the root node first, then recursively traverse the left subtree, the middle subtree, and the right subtree.
+</p>
+<p>
+<strong>Here is the implementation of the approach described above</strong>
+</p>
+<div class="sourceCode" id="algo-recursion-types-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-recursion-types-cb4-1"><span class="kw">struct</span> Node <span class="op">{</span> <span class="dt">int</span> val<span class="op">;</span> Node <span class="op">*</span>left<span class="op">,</span> <span class="op">*</span>middle<span class="op">,</span> <span class="op">*</span>right<span class="op">;</span> <span class="op">};</span></span>
+<span id="algo-recursion-types-cb4-2"><span class="dt">void</span> traverse<span class="op">(</span>Node<span class="op">*</span> node<span class="op">){</span></span>
+<span id="algo-recursion-types-cb4-3">    <span class="cf">if</span><span class="op">(</span>node<span class="op">){</span></span>
+<span id="algo-recursion-types-cb4-4">        cout<span class="op">&lt;&lt;</span>node<span class="op">-&gt;</span>val<span class="op">&lt;&lt;</span>endl<span class="op">;</span> <span class="co">// visit node</span></span>
+<span id="algo-recursion-types-cb4-5">        traverse<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">);</span> <span class="co">// go left</span></span>
+<span id="algo-recursion-types-cb4-6">        traverse<span class="op">(</span>node<span class="op">-&gt;</span>middle<span class="op">);</span> <span class="co">// go middle</span></span>
+<span id="algo-recursion-types-cb4-7">        traverse<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">);</span> <span class="co">// go right</span></span>
+<span id="algo-recursion-types-cb4-8">    <span class="op">}</span></span>
+<span id="algo-recursion-types-cb4-9"><span class="op">}</span></span></code></pre></div>
+<p>
+Here, the recursive traverse() function is called three times, once for each subtree. The recursion occurs multiple times within the same function context, which is why it’s an example of multiple recursion.
+</p>
+<p>
+Multiple recursion often leads to elegant solutions for complex problems, but it can also result in high computational costs due to overlapping subproblems. This trait motivated the creation of Dynamic Programming, which optimizes recursion by storing and reusing the results of subproblems.
+</p>
+<p>
+Here are a few examples that naturally require a solution following the multiple recursion type:
+</p>
+<ul>
+<li>
+<strong>Fractal Tree</strong> · Drawing a tree with multiple branches leads to multiple recursive calls - one for each branch.
+</li>
+<li>
+<strong>Trémaux’s algorithm</strong> · Trémaux’s algorithm leverages up to four recursive calls to explore all possible directions (North, South, East, West) from each cell in a maze, marking a successful path, and backtracking when a dead-end is encountered.
+</li>
+<li>
+<strong>Flood Fill algorithm</strong> · Given a screen, a point on the screen and a color, the Flood Fill algorithm colors the selected pixel and all adjacent (vertically and horizontally) pixels of the original color with the new color. It employs up to four recursive calls to fill a pixel and its adjacent pixels on a screen with a new color, replicating the fill tool in graphics editors.
+</li>
+</ul>
+<h2 id="algo-recursion-types-indirectfunctionalmulti-level-recursion">Indirect/Functional/Multi-level Recursion</h2>
+<p>
+Indirect recursion, also known as multi-level or functional recursion, occurs when a function is called not directly by itself but by another function that it calls, resulting in a cycle of function calls.
+</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Call
+</th>
+<th>
+Next frame
+</th>
+</tr>
+<tr>
+<td>
+A(3)
+</td>
+<td>
+B(2)
+</td>
+</tr>
+<tr>
+<td>
+B(2)
+</td>
+<td>
+C(1)
+</td>
+</tr>
+<tr>
+<td>
+C(1)
+</td>
+<td>
+A(0)
+</td>
+</tr>
+<tr>
+<td>
+A(0)
+</td>
+<td>
+Stop and unwind
+</td>
+</tr>
+</table>
+</div>
+<p>
+Consider an analogy of two friends, Alice and Bob, playing a game where Alice initiates a game move, then Bob makes his move in response, then Alice responds to that, and so on, until the game ends. The game moves of Alice and Bob can be thought of as functions Alice() and Bob() that indirectly call each other until a termination condition is met.
+</p>
+<p>
+<strong>To summarize all the recursion types refer to the table below</strong>
+</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Type
+</th>
+<th>
+Calls
+</th>
+<th>
+Key Feature
+</th>
+<th>
+Pros
+</th>
+<th>
+Cons
+</th>
+</tr>
+<tr>
+<td>
+linear
+</td>
+<td>
+single
+</td>
+<td>
+one branch
+</td>
+<td>
+least computational, low memory usage
+</td>
+<td>
+limited to linear problems
+</td>
+</tr>
+<tr>
+<td>
+tail
+</td>
+<td>
+single
+</td>
+<td>
+last action
+</td>
+<td>
+can easily be translated to iterative approach
+</td>
+<td>
+less intuitive than other forms of recursion
+</td>
+</tr>
+<tr>
+<td>
+binary
+</td>
+<td>
+two
+</td>
+<td>
+split in half
+</td>
+<td>
+suits problems that naturally partition into halves
+</td>
+<td>
+potential for excessive recursive calls, can be memory intensive
+</td>
+</tr>
+<tr>
+<td>
+multiple
+</td>
+<td>
+multiple
+</td>
+<td>
+complex splits
+</td>
+<td>
+can solve complex problems
+</td>
+<td>
+high time complexity, hard to manage
+</td>
+</tr>
+<tr>
+<td>
+multi-level
+</td>
+<td>
+multiple (via different functions)
+</td>
+<td>
+cross-function calling
+</td>
+<td>
+can solve complex multi-functional problems
+</td>
+<td>
+increased complexity, hard to debug
+</td>
+</tr>
+</table>
+</div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Is every linear recursion tail recursive?
+</summary>
+<p>
+No. In n × factorial(n − 1), multiplication still waits for the result.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 15 of 60</a><a href="/blog/algo-call-stack/">← Previous · Reading a recursion tree and a call stack</a><a href="/blog/algo-insertion-sort/">Next · Stability and insertion sort</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

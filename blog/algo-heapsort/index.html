@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Building a heap to sort in place | Travis Ratnaharan</title>
+<meta name="description" content="Map a tree onto an array, repair subtrees and move each maximum into a sorted suffix.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-heapsort/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 19 of 60</a><h1>Building a heap to sort in place</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Map a tree onto an array, repair subtrees and move each maximum into a sorted suffix.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-heapsort-heap-structure">Heap Structure</a></li><li><a href="#algo-heapsort-heapify">Heapify</a></li><li><a href="#algo-heapsort-build-heap">Build Heap</a></li><li><a href="#algo-heapsort-heapsort-algorithm">HeapSort Algorithm</a></li><li><a href="#algo-heapsort-putting-the-pieces-together">Putting the pieces together</a></li><li><a href="#algo-heapsort-time-complexity">Time Complexity</a></li><li><a href="#algo-heapsort-phase-1-building-the-max-heap">Phase 1: Building the Max-Heap</a></li><li><a href="#algo-heapsort-phase-2-extracting-elements-and-maintaining-the-heap">Phase 2: Extracting Elements and Maintaining the Heap</a></li><li><a href="#algo-heapsort-the-cost-of-repeated-extraction">The cost of repeated extraction</a></li><li><a href="#algo-heapsort-overall-time-complexity-of-heap-sort">Overall Time Complexity of Heap Sort</a></li><li><a href="#algo-heapsort-space-complexity">Space Complexity</a></li></ol></details><div class="lesson"><p>If heap indexing is new, see <a href="/blog/algo-heap/">the priority queue chapter</a> for a second walkthrough.</p>
+<p>Heap Sort is a comparison-based sorting algorithm that leverages the properties of a binary heap data structure. Heap sort can be implemented with either a max heap or a min heap, but here we will take the max heap approach.</p>
+<h2 id="algo-heapsort-heap-structure">Heap Structure</h2>
+<p>
+<strong>The following are some important terms to know</strong>
+</p>
+<ul>
+<li>
+<strong>complete binary tree</strong> · a binary tree in which all levels are completely filled except the last one. If the last level is filled partially, it should be filled from left to right
+</li>
+<li>
+<strong>max heap</strong> · every parent, including the root of the tree, should be greater than or equal to its child nodes, so the largest value becomes the root.
+</li>
+<li>
+<strong>min heap</strong> · every parent including the root of the tree, should be less than or equal to its child nodes, so the smallest value becomes the root.
+</li>
+</ul>
+<p>
+The heap structure takes the form of a complete binary tree which we can map to our input array to perform heap sort as shown below:
+</p>
+<figure class="note">
+<img src="/figures/37.webp" alt="Level order maps the unsorted array into a complete tree." loading="lazy" decoding="async">
+<figcaption>
+Level order maps the unsorted array into a complete tree.
+</figcaption>
+</figure>
+<p>Using zero-based indices, a node at i has children at 2i + 1 and 2i + 2. For a non-root node, its parent is at floor((i − 1)/2).</p>
+<p>
+The above tree is obviously not in heap form, so in order for the above array to be represented as a max heap it could be rearranged to look as follows:
+</p>
+<figure class="note">
+<img src="/figures/38.webp" alt="After heap construction the maximum, 16, is at the root." loading="lazy" decoding="async">
+<figcaption>
+After heap construction the maximum, 16, is at the root.
+</figcaption>
+</figure>
+<p>In a max heap, a parent is at least as large as either child. Siblings need not be ordered.</p>
+<h2 id="algo-heapsort-heapify">Heapify</h2>
+<p>
+The process of converting a tree/array into a max heap is known as heapify. It is also essential to understand that once the root node is popped off the heap, the tree structure may no longer satisfy the heap property. Therefore the heapify function will need to be called to restore the max heap property.
+</p>
+<p>
+To represent removing the top element of our heap we can simply swap the root node with the last element in the heap. This process is depicted below:
+</p>
+<figure class="note">
+<img src="/figures/39.webp" alt="Swap 31 to the end and shrink the active heap by one." loading="lazy" decoding="async">
+<figcaption>
+Swap 31 to the end and shrink the active heap by one.
+</figcaption>
+</figure>
+<p>
+As seen from the image above, the last element, 31, is no longer considered to be part of our heap since it’s now in its correctly sorted position, so we omit it from our heap. So the idea here is to keep placing the largest value at the end of our heap and omit it such that after each iteration the heap is left with one less element. Now after each swap we will have to heapify our max heap as mentioned before.
+</p>
+<p>
+Heapify works in a bottom up manner. Starting from a node, it checks whether the node satisfies the heap property:
+</p>
+<ul>
+<li>
+compare the node with its children
+</li>
+<li>
+if the node violates the heap property (i.e. in a max heap a violation would occur if the node is less than the children), swap the node with the larger child.
+</li>
+<li>
+recursively apply the same operation on the swapped child to ensure the heap property is maintained throughout the subtree
+</li>
+</ul>
+<p>
+Essentially if an element in the array violates the max heap property, heapify will correct it by trickling the element down the tree, until the subtree rooted at index i is a max heap and the violation is corrected.
+</p>
+<p>
+The heapify implementation is shown below, where heapify takes three inputs, the array, the heap size, and the index at which we need to heapify.
+</p>
+<div class="sourceCode" id="algo-heapsort-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heapsort-cb1-1"><span class="dt">void</span> heapify<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> i<span class="op">){</span></span>
+<span id="algo-heapsort-cb1-2">    <span class="dt">int</span> largest <span class="op">=</span> i<span class="op">;</span></span>
+<span id="algo-heapsort-cb1-3">    <span class="dt">int</span> left <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">+</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-heapsort-cb1-4">    <span class="dt">int</span> right <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">+</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-heapsort-cb1-5">    <span class="cf">if</span><span class="op">(</span>left <span class="op">&lt;</span> n <span class="op">&amp;&amp;</span> nums<span class="op">[</span>largest<span class="op">]</span> <span class="op">&lt;</span> nums<span class="op">[</span>left<span class="op">])</span> largest <span class="op">=</span> left<span class="op">;</span></span>
+<span id="algo-heapsort-cb1-6">    <span class="cf">if</span><span class="op">(</span>right <span class="op">&lt;</span> n <span class="op">&amp;&amp;</span> nums<span class="op">[</span>largest<span class="op">]</span> <span class="op">&lt;</span> nums<span class="op">[</span>right<span class="op">])</span> largest <span class="op">=</span> right<span class="op">;</span></span>
+<span id="algo-heapsort-cb1-7">    <span class="co">// check for violation</span></span>
+<span id="algo-heapsort-cb1-8">    <span class="cf">if</span><span class="op">(</span>largest <span class="op">!=</span> i<span class="op">){</span></span>
+<span id="algo-heapsort-cb1-9">        swap<span class="op">(</span>nums<span class="op">[</span>largest<span class="op">],</span> nums<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-heapsort-cb1-10">        heapify<span class="op">(</span>nums<span class="op">,</span> n<span class="op">,</span> largest<span class="op">);</span> <span class="co">// percolate down</span></span>
+<span id="algo-heapsort-cb1-11">    <span class="op">}</span></span>
+<span id="algo-heapsort-cb1-12"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-heapsort-build-heap">Build Heap</h2>
+<p>
+The next key component for heapsort is understanding how to build a max heap from an unsorted input array. The idea here is to apply heapify in a bottom up manner, starting from the last non-leaf node and moving up to the root. This ensures that every subtree satisfies the heap property by the time the process is finished.
+</p>
+<p>
+The intuition behind starting the heapification from the last non-leaf node and working up to the root is as follows:
+</p>
+<ul>
+<li>
+Leaf nodes are already heaps
+</li>
+<li>
+Leaf nodes are nodes without children, and as such they trivially satisfy the heap property.
+</li>
+<li>
+So there is no need to run heapify on these leaf nodes.
+</li>
+<li>
+Heapify fixes local violations
+</li>
+<li>
+Heapify corrects the heap property for a subtree rooted at a given node.
+</li>
+<li>
+It therefore assumes that the subtree rooted at the node’s children are already heaps.
+</li>
+<li>
+Therefore we must apply a bottom up approach starting from the last non-leaf node and working upwards.
+</li>
+<li>
+By doing so we can ensure that when we heapify a node, its children are already heaps.
+</li>
+</ul>
+<p>
+In a binary heap represented as an array, the last non-leaf node is at index (n/2)-1. This is because in a complete binary tree, the leaf nodes make up half of the total nodes of the tree, so any index greater than or equal to n/2 is a leaf node. So to implement build-heap we call heapify on every node from (n/2)-1 to 0.
+</p>
+<div class="sourceCode" id="algo-heapsort-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heapsort-cb2-1"><span class="dt">void</span> buildHeap<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-heapsort-cb2-2">    <span class="dt">int</span> n <span class="op">=</span> nums<span class="op">.</span>size<span class="op">();</span> <span class="co">// heap size</span></span>
+<span id="algo-heapsort-cb2-3">    <span class="dt">int</span> start <span class="op">=</span> <span class="op">(</span>n<span class="op">/</span><span class="dv">2</span><span class="op">)-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// last non-leaf node</span></span>
+<span id="algo-heapsort-cb2-4">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> start<span class="op">;</span> i <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--){</span></span>
+<span id="algo-heapsort-cb2-5">        heapify<span class="op">(</span>nums<span class="op">,</span> n<span class="op">,</span> i<span class="op">);</span> <span class="co">// heapify each node</span></span>
+<span id="algo-heapsort-cb2-6">    <span class="op">}</span></span>
+<span id="algo-heapsort-cb2-7"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-heapsort-heapsort-algorithm">HeapSort Algorithm</h2>
+<p>
+Putting everything together, the heapsort algorithm sorts a heap array, nums, as follows:
+</p>
+<ul>
+<li>
+build a max heap from an unsorted array
+</li>
+<li>
+find the maximum element, which is located at nums[0]
+</li>
+<li>
+swap elements nums[n] and nums[0] so that the maximum element is at the end of the array where it belongs.
+</li>
+<li>
+decrement the heap size by one (this omits the node we just moved to the bottom of the heap, which was the largest element)
+</li>
+<li>
+now run heapify on the heap in case the new root violates the max heap property
+</li>
+<li>
+return to step 2
+</li>
+</ul>
+<p>
+Essentially the idea here is to start at the last element and iterate to the first element, where at each iteration we swap the front of the heap with the end to omit it. Then we need to reduce the heap size and run heapify from the front of the heap in case a violation occurs from the swap. So overall the sorted portion of the array grows from the end, while the heap shrinks.
+</p>
+<div class="sourceCode" id="algo-heapsort-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heapsort-cb3-1"><span class="dt">void</span> heapSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-heapsort-cb3-2">    <span class="dt">int</span> n <span class="op">=</span> nums<span class="op">.</span>size<span class="op">();</span> <span class="co">// heap size();</span></span>
+<span id="algo-heapsort-cb3-3">    buildHeap<span class="op">(</span>nums<span class="op">);</span> <span class="co">// build max heap from unsorted array</span></span>
+<span id="algo-heapsort-cb3-4">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> n<span class="op">-</span><span class="dv">1</span><span class="op">;</span> i<span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--){</span></span>
+<span id="algo-heapsort-cb3-5">        swap<span class="op">(</span>nums<span class="op">[</span><span class="dv">0</span><span class="op">],</span> nums<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-heapsort-cb3-6">        heapify<span class="op">(</span>nums<span class="op">,</span> <span class="op">--</span>n<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-heapsort-cb3-7">    <span class="op">}</span></span>
+<span id="algo-heapsort-cb3-8"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-heapsort-putting-the-pieces-together">Putting the pieces together</h2>
+<div class="sourceCode" id="algo-heapsort-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-heapsort-cb4-1"><span class="dt">void</span> heapify<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> i<span class="op">){</span></span>
+<span id="algo-heapsort-cb4-2">    <span class="dt">int</span> largest <span class="op">=</span> i<span class="op">;</span></span>
+<span id="algo-heapsort-cb4-3">    <span class="dt">int</span> left <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">+</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-heapsort-cb4-4">    <span class="dt">int</span> right <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>i<span class="op">+</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-heapsort-cb4-5">    <span class="cf">if</span><span class="op">(</span>left <span class="op">&lt;</span> n <span class="op">&amp;&amp;</span> nums<span class="op">[</span>largest<span class="op">]</span> <span class="op">&lt;</span> nums<span class="op">[</span>left<span class="op">])</span> largest <span class="op">=</span> left<span class="op">;</span></span>
+<span id="algo-heapsort-cb4-6">    <span class="cf">if</span><span class="op">(</span>right <span class="op">&lt;</span> n <span class="op">&amp;&amp;</span> nums<span class="op">[</span>largest<span class="op">]</span> <span class="op">&lt;</span> nums<span class="op">[</span>right<span class="op">])</span> largest <span class="op">=</span> right<span class="op">;</span></span>
+<span id="algo-heapsort-cb4-7">    <span class="co">// check for violation</span></span>
+<span id="algo-heapsort-cb4-8">    <span class="cf">if</span><span class="op">(</span>largest <span class="op">!=</span> i<span class="op">){</span></span>
+<span id="algo-heapsort-cb4-9">        swap<span class="op">(</span>nums<span class="op">[</span>largest<span class="op">],</span> nums<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-heapsort-cb4-10">        heapify<span class="op">(</span>nums<span class="op">,</span> n<span class="op">,</span> largest<span class="op">);</span> <span class="co">// percolate down</span></span>
+<span id="algo-heapsort-cb4-11">    <span class="op">}</span></span>
+<span id="algo-heapsort-cb4-12"><span class="op">}</span></span>
+<span id="algo-heapsort-cb4-13"></span>
+<span id="algo-heapsort-cb4-14"><span class="dt">void</span> buildHeap<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-heapsort-cb4-15">    <span class="dt">int</span> n <span class="op">=</span> nums<span class="op">.</span>size<span class="op">();</span> <span class="co">// heap size</span></span>
+<span id="algo-heapsort-cb4-16">    <span class="dt">int</span> start <span class="op">=</span> <span class="op">(</span>n<span class="op">/</span><span class="dv">2</span><span class="op">)-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// last non-leaf node</span></span>
+<span id="algo-heapsort-cb4-17">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> start<span class="op">;</span> i <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--){</span></span>
+<span id="algo-heapsort-cb4-18">        heapify<span class="op">(</span>nums<span class="op">,</span> n<span class="op">,</span> i<span class="op">);</span> <span class="co">// heapify each node</span></span>
+<span id="algo-heapsort-cb4-19">    <span class="op">}</span></span>
+<span id="algo-heapsort-cb4-20"><span class="op">}</span></span>
+<span id="algo-heapsort-cb4-21"></span>
+<span id="algo-heapsort-cb4-22"><span class="dt">void</span> heapSort<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-heapsort-cb4-23">    <span class="dt">int</span> n <span class="op">=</span> nums<span class="op">.</span>size<span class="op">();</span> <span class="co">// heap size();</span></span>
+<span id="algo-heapsort-cb4-24">    buildHeap<span class="op">(</span>nums<span class="op">);</span> <span class="co">// build max heap from unsorted array</span></span>
+<span id="algo-heapsort-cb4-25">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> n<span class="op">-</span><span class="dv">1</span><span class="op">;</span> i<span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--){</span></span>
+<span id="algo-heapsort-cb4-26">        swap<span class="op">(</span>nums<span class="op">[</span><span class="dv">0</span><span class="op">],</span> nums<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-heapsort-cb4-27">        heapify<span class="op">(</span>nums<span class="op">,</span> <span class="op">--</span>n<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-heapsort-cb4-28">    <span class="op">}</span></span>
+<span id="algo-heapsort-cb4-29"><span class="op">}</span></span></code></pre></div>
+<p>
+A key thing to note here is that heapsort is not stable. Heap sort rearranges elements based on the heap property. During the heapification process, when elements are swapped to maintain the heap, their relative order might change, even if they have equal values. This happens because heap sort treats elements based solely on their values and does not preserve their original order when equal values are encountered.
+</p>
+<h2 id="algo-heapsort-time-complexity">Time Complexity</h2>
+<p>
+<strong>Heap sort consists of two main phases</strong>
+</p>
+<ul>
+<li>
+Building a max-heap (or min-heap depending on sorting order).
+</li>
+<li>
+Extracting the maximum (or minimum) element from the heap repeatedly and placing it in the correct position in the sorted array.
+</li>
+</ul>
+<h2 id="algo-heapsort-phase-1-building-the-max-heap">Phase 1: Building the Max-Heap</h2>
+<p>
+We build a max-heap from an unsorted array, and this step ensures that the largest element is at the root of the heap. This phase uses the heapify function, which “bubbles down” a node to restore the heap property.
+</p>
+<p>
+<strong>Time complexity for building the heap</strong>
+</p>
+<ul>
+<li>
+We start heapification from the last non-leaf node and move upwards to the root. Each call to heapify for a node takes O(log n) time since the node may have to move down to the leaf level in the worst case.
+</li>
+<li>
+However, not all nodes require O(log n) operations. Nodes at the bottom of the tree (closer to leaves) require fewer operations.
+</li>
+<li>
+The time complexity for heapifying a single node is proportional to the height of the node in the tree. Thus, the overall time complexity for building the heap from an unsorted array is O(n).
+</li>
+<li>
+A more precise analysis uses the fact that half of the nodes are near the leaves, and the cost to heapify them is much lower than for nodes higher up. This amortized analysis shows that building the heap takes linear time, O(n), not O(n log n).
+</li>
+</ul>
+<h2 id="algo-heapsort-phase-2-extracting-elements-and-maintaining-the-heap">Phase 2: Extracting Elements and Maintaining the Heap</h2>
+<p>
+After building the heap, the next phase repeatedly extracts the maximum element (the root of the heap) and swaps it with the last element in the heap. Then, we reduce the heap size by one and call heapify on the new root to restore the heap property. This is repeated until the heap is empty.
+</p>
+<h2 id="algo-heapsort-the-cost-of-repeated-extraction">The cost of repeated extraction</h2>
+<ul>
+<li>
+We perform n extractions, and each extraction requires a call to heapify, which takes O(log n) time because the height of the heap is log n.
+</li>
+<li>
+Thus, the time complexity for this phase is O(n log n).
+</li>
+</ul>
+<h2 id="algo-heapsort-overall-time-complexity-of-heap-sort">Overall Time Complexity of Heap Sort</h2>
+<p>
+<strong>The two phases have the following time complexities</strong>
+</p>
+<ul>
+<li>
+<strong>Building the heap</strong> · O(n).
+</li>
+<li>
+<strong>Extracting elements (n times)</strong> · O(n log n)
+</li>
+</ul>
+<p>Together these two phases take O(n log n).</p>
+<p>
+This is similar to other comparison-based sorting algorithms like merge sort and quicksort in the average case.
+</p>
+<p>Heapsort takes O(n log n) time in the worst case. Its array holds both the remaining heap and the growing sorted suffix.</p>
+<p>Quicksort often has lower overhead on typical inputs, but a poor sequence of pivots can make it quadratic.</p>
+<p>Heapsort keeps its O(n log n) upper bound regardless of the initial ordering.</p>
+<h2 id="algo-heapsort-space-complexity">Space Complexity</h2>
+<p>The recursive heapify above needs O(log n) stack space in the worst case. A loop that updates i to the selected child instead of making a recursive call reduces auxiliary storage to O(1).</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why is building the heap linear?
+</summary>
+<p>
+Most nodes are near the leaves. Summing heights gives n/4 + 2n/8 + 3n/16 + …, bounded by a constant times n.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 19 of 60</a><a href="/blog/algo-quicksort/">← Previous · Quicksort and the pivot</a><a href="/blog/algo-counting-sort/">Next · Counting keys instead of comparing them</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

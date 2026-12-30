@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Array storage and lazy propagation | Travis Ratnaharan</title>
+<meta name="description" content="Store interval sums without pointers and defer work on fully covered ranges.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-lazy/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 34 of 60</a><h1>Array storage and lazy propagation</h1><small><time datetime="2024-11">Nov 2024</time> · Tries and range queries</small><p class="lead">Store interval sums without pointers and defer work on fully covered ranges.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-lazy-a-tree-in-a-vector">A tree in a vector</a></li><li><a href="#algo-lazy-range-updates-lazy-propagation">Range Updates (Lazy Propagation)</a></li><li><a href="#algo-lazy-d">2D</a></li></ol></details><div class="lesson"><p><small class="extension">Study extension</small></p>
+<h2 id="algo-lazy-a-tree-in-a-vector">A tree in a vector</h2>
+<p>Take the five values [1, 3, −2, 8, −7] from the previous chapter. Round the number of leaves up to eight and pad with zeros, the identity for addition. With the root at index 1, children of i live at 2i and 2i + 1.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Indices
+</th>
+<th>
+Values
+</th>
+</tr>
+<tr>
+<td>
+1
+</td>
+<td>
+3
+</td>
+</tr>
+<tr>
+<td>
+2–3
+</td>
+<td>
+10, −7
+</td>
+</tr>
+<tr>
+<td>
+4–7
+</td>
+<td>
+4, 6, −7, 0
+</td>
+</tr>
+<tr>
+<td>
+8–15
+</td>
+<td>
+1, 3, −2, 8, −7, 0, 0, 0
+</td>
+</tr>
+</table>
+</div>
+<p>A query uses the half-open interval [l, r). An odd left endpoint is a right child whose sibling lies outside the query. Take that node before moving up. An odd right endpoint means the last included node is a left child. Move the boundary back and take it too.</p>
+<div class="sourceCode" id="algo-lazy-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lazy-cb1-1"><span class="dt">int</span> rangeSum<span class="op">(</span><span class="at">const</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> tree<span class="op">,</span> <span class="dt">int</span> base<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-lazy-cb1-2">    <span class="dt">int</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-lazy-cb1-3">    <span class="cf">for</span> <span class="op">(</span>l <span class="op">+=</span> base<span class="op">,</span> r <span class="op">+=</span> base<span class="op">;</span> l <span class="op">&lt;</span> r<span class="op">;</span> l <span class="op">/=</span> <span class="dv">2</span><span class="op">,</span> r <span class="op">/=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-lazy-cb1-4">        <span class="cf">if</span> <span class="op">(</span>l <span class="op">%</span> <span class="dv">2</span><span class="op">)</span> sum <span class="op">+=</span> tree<span class="op">[</span>l<span class="op">++];</span></span>
+<span id="algo-lazy-cb1-5">        <span class="cf">if</span> <span class="op">(</span>r <span class="op">%</span> <span class="dv">2</span><span class="op">)</span> sum <span class="op">+=</span> tree<span class="op">[--</span>r<span class="op">];</span></span>
+<span id="algo-lazy-cb1-6">    <span class="op">}</span></span>
+<span id="algo-lazy-cb1-7">    <span class="cf">return</span> sum<span class="op">;</span></span>
+<span id="algo-lazy-cb1-8"><span class="op">}</span></span></code></pre></div>
+<p>For [2, 5), take leaf 12 for −7, then parent 5 for 6. The result is −1, the same as the inclusive query [2, 4] in the previous chapter.</p>
+<h2 id="algo-lazy-range-updates-lazy-propagation">Range Updates (Lazy Propagation)</h2>
+<p>Add 3 to every element of [0, 4). The sum at index 2 rises from 10 to 22. Record a pending increment of 3 there. A full-cover query can return 22 immediately.</p>
+<div class="sourceCode" id="algo-lazy-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lazy-cb2-1"><span class="kw">struct</span> LazySums <span class="op">{</span></span>
+<span id="algo-lazy-cb2-2">    vector<span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;</span> sum<span class="op">,</span> pending<span class="op">;</span></span>
+<span id="algo-lazy-cb2-3">    <span class="kw">explicit</span> LazySums<span class="op">(</span><span class="dt">int</span> base<span class="op">)</span> <span class="op">:</span> sum<span class="op">(</span><span class="dv">2</span> <span class="op">*</span> base<span class="op">),</span> pending<span class="op">(</span><span class="dv">2</span> <span class="op">*</span> base<span class="op">)</span> <span class="op">{}</span></span>
+<span id="algo-lazy-cb2-4">    <span class="dt">void</span> apply<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> <span class="dt">int</span> length<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> delta<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-lazy-cb2-5">        sum<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> delta <span class="op">*</span> length<span class="op">;</span></span>
+<span id="algo-lazy-cb2-6">        pending<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> delta<span class="op">;</span></span>
+<span id="algo-lazy-cb2-7">    <span class="op">}</span></span>
+<span id="algo-lazy-cb2-8">    <span class="dt">void</span> push<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> <span class="dt">int</span> length<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-lazy-cb2-9">        <span class="cf">if</span> <span class="op">(</span>length <span class="op">&lt;=</span> <span class="dv">1</span> <span class="op">||</span> <span class="op">!</span>pending<span class="op">[</span>i<span class="op">])</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-lazy-cb2-10">        apply<span class="op">(</span><span class="dv">2</span><span class="op">*</span>i<span class="op">,</span> length<span class="op">/</span><span class="dv">2</span><span class="op">,</span> pending<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-lazy-cb2-11">        apply<span class="op">(</span><span class="dv">2</span><span class="op">*</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> length<span class="op">/</span><span class="dv">2</span><span class="op">,</span> pending<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-lazy-cb2-12">        pending<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-lazy-cb2-13">    <span class="op">}</span></span>
+<span id="algo-lazy-cb2-14"><span class="op">};</span></span></code></pre></div>
+<p>These helpers assume a power-of-two base. Initialize leaves and pull sums up to the root. For partial overlap, push before recursing and recompute the parent sum after an update. Stop at disjoint segments. For the example, pushing adds 6 to each child. A contiguous range update or sum takes O(log n).</p>
+<h2 id="algo-lazy-d">2D</h2>
+<p>For a grid, build an outer tree over rows and a column tree at each outer node. To sum a rectangle, split its row interval into O(log R) nodes and run a column query in each. Both a rectangle sum and a point change take O(log R × log C) time with O(RC) storage for a dense grid.</p>
+<p><a href="https://cp-algorithms.com/data_structures/segment_tree.html">Further reading on segment trees</a></p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why push a pending addition before descending?
+</summary>
+<p>
+The parent sum includes it already. Its children must inherit it before they can answer a partial query.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 34 of 60</a><a href="/blog/algo-segment-tree/">← Previous · A segment tree for changing sums</a><a href="/blog/algo-heap/">Next · A priority queue in an array</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

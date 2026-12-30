@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — First, last and lower bound | Travis Ratnaharan</title>
+<meta name="description" content="Adapt one binary search to three questions about duplicate values.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-boundaries/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 23 of 60</a><h1>First, last and lower bound</h1><small><time datetime="2024-10">Oct 2024</time> · Binary search</small><p class="lead">Adapt one binary search to three questions about duplicate values.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-boundaries-find-first-occurrence">Find First Occurrence</a></li><li><a href="#algo-boundaries-intuition">Intuition</a></li><li><a href="#algo-boundaries-implementation">Implementation</a></li><li><a href="#algo-boundaries-find-last-occurrence">Find Last Occurrence</a></li><li><a href="#algo-boundaries-intuition-1">Intuition</a></li><li><a href="#algo-boundaries-implementation-1">Implementation</a></li><li><a href="#algo-boundaries-find-smallest-element-greater-than-or-equal-to-value">Find Smallest Element Greater than or equal to value</a></li><li><a href="#algo-boundaries-intuition-2">Intuition</a></li><li><a href="#algo-boundaries-implementation-2">Implementation</a></li></ol></details><div class="lesson"><h2 id="algo-boundaries-find-first-occurrence">Find First Occurrence</h2>
+<p>
+In this problem, we need to find the first occurrence of a target element in a sorted array. The key difference is that even after finding the target, you have to continue searching in the left half to ensure that there isn’t an earlier occurrence.
+</p>
+<h2 id="algo-boundaries-intuition">Intuition</h2>
+<p>When arr[mid] equals the target, remember mid as a candidate.</p>
+<p>If mid is zero or arr[mid − 1] differs, this is already the first occurrence. The implementation also works without a special neighbor check.</p>
+<p>Keep searching on the left by setting high to mid − 1. Return the last saved candidate.</p>
+<h2 id="algo-boundaries-implementation">Implementation</h2>
+<div class="sourceCode" id="algo-boundaries-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-boundaries-cb1-1"><span class="dt">int</span> binarySearchFirst<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> target<span class="op">){</span></span>
+<span id="algo-boundaries-cb1-2">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb1-3">    <span class="dt">int</span> first <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb1-4">    <span class="cf">while</span><span class="op">(</span>l <span class="op">&lt;=</span> r<span class="op">){</span></span>
+<span id="algo-boundaries-cb1-5">        <span class="dt">int</span> mid <span class="op">=</span> l<span class="op">+(</span>r<span class="op">-</span>l<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb1-6">        <span class="cf">if</span><span class="op">(</span>target <span class="op">&lt;</span> nums<span class="op">[</span>mid<span class="op">])</span> <span class="co">// search left half</span></span>
+<span id="algo-boundaries-cb1-7">            r <span class="op">=</span> mid<span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb1-8">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>target <span class="op">&gt;</span> nums<span class="op">[</span>mid<span class="op">])</span> <span class="co">// search right half</span></span>
+<span id="algo-boundaries-cb1-9">            l <span class="op">=</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb1-10">        <span class="cf">else</span> <span class="op">{</span> <span class="co">// target found</span></span>
+<span id="algo-boundaries-cb1-11">            first <span class="op">=</span> mid<span class="op">;</span> <span class="co">// potential first occurrence</span></span>
+<span id="algo-boundaries-cb1-12">            <span class="co">// continue search in left half</span></span>
+<span id="algo-boundaries-cb1-13">            r <span class="op">=</span> mid<span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb1-14">        <span class="op">}</span></span>
+<span id="algo-boundaries-cb1-15">    <span class="op">}</span></span>
+<span id="algo-boundaries-cb1-16">    <span class="cf">return</span> first<span class="op">;</span></span>
+<span id="algo-boundaries-cb1-17"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-boundaries-find-last-occurrence">Find Last Occurrence</h2>
+<p>
+In this variation, we need to find the last occurrence of a target element in a sorted array. The key difference is that even after finding the target, you have to continue searching in the right half to ensure that there isn’t an earlier occurrence.
+</p>
+<h2 id="algo-boundaries-intuition-1">Intuition</h2>
+<p>When arr[mid] equals the target, save the index and check for a later match.</p>
+<p>The current match is the last one if mid is the final index or arr[mid + 1] differs from the target.</p>
+<p>The code keeps searching on the right by setting low to mid + 1. A later match replaces the saved index.</p>
+<h2 id="algo-boundaries-implementation-1">Implementation</h2>
+<div class="sourceCode" id="algo-boundaries-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-boundaries-cb2-1"><span class="dt">int</span> binarySearchLast<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> target<span class="op">){</span></span>
+<span id="algo-boundaries-cb2-2">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb2-3">    <span class="dt">int</span> last <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb2-4">    <span class="cf">while</span><span class="op">(</span>l <span class="op">&lt;=</span> r<span class="op">){</span></span>
+<span id="algo-boundaries-cb2-5">        <span class="dt">int</span> mid <span class="op">=</span> l<span class="op">+(</span>r<span class="op">-</span>l<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb2-6">        <span class="cf">if</span><span class="op">(</span>target <span class="op">&lt;</span> nums<span class="op">[</span>mid<span class="op">])</span> <span class="co">// search left half</span></span>
+<span id="algo-boundaries-cb2-7">            r <span class="op">=</span> mid<span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb2-8">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>target <span class="op">&gt;</span> nums<span class="op">[</span>mid<span class="op">])</span> <span class="co">// search right half</span></span>
+<span id="algo-boundaries-cb2-9">            l <span class="op">=</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb2-10">        <span class="cf">else</span> <span class="op">{</span> <span class="co">// target found</span></span>
+<span id="algo-boundaries-cb2-11">            last <span class="op">=</span> mid<span class="op">;</span> <span class="co">// potential last occurrence</span></span>
+<span id="algo-boundaries-cb2-12">            <span class="co">// continue search in right half</span></span>
+<span id="algo-boundaries-cb2-13">            l <span class="op">=</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb2-14">        <span class="op">}</span></span>
+<span id="algo-boundaries-cb2-15">    <span class="op">}</span></span>
+<span id="algo-boundaries-cb2-16">    <span class="cf">return</span> last<span class="op">;</span></span>
+<span id="algo-boundaries-cb2-17"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-boundaries-find-smallest-element-greater-than-or-equal-to-value">Find Smallest Element Greater than or equal to value</h2>
+<p>
+In this problem, we want to find the smallest element that is greater than or equal to a given target. The idea is to keep track of any candidate element that satisfies this condition while still trying to find a smaller valid element. This variation of binary search is very useful for cases where we need to find the insertion position in a sorted array.
+</p>
+<h2 id="algo-boundaries-intuition-2">Intuition</h2>
+<ul>
+<li>
+When arr[mid] &gt;= target, store mid as a candidate because it satisfies the condition.
+</li>
+<li>
+Then, continue searching the left half (move high to mid - 1) to see if there’s an even smaller valid element.
+</li>
+<li>
+If arr[mid] &lt; target, move to the right half.
+</li>
+</ul>
+<h2 id="algo-boundaries-implementation-2">Implementation</h2>
+<div class="sourceCode" id="algo-boundaries-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-boundaries-cb3-1"><span class="dt">int</span> binarySearchInsert<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> target<span class="op">){</span></span>
+<span id="algo-boundaries-cb3-2">    <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb3-3">    <span class="dt">int</span> res <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb3-4">    <span class="cf">while</span><span class="op">(</span>l <span class="op">&lt;=</span> r<span class="op">){</span></span>
+<span id="algo-boundaries-cb3-5">        <span class="dt">int</span> mid <span class="op">=</span> l<span class="op">+(</span>r<span class="op">-</span>l<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-boundaries-cb3-6">        <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>mid<span class="op">]</span> <span class="op">&gt;=</span> target<span class="op">){</span></span>
+<span id="algo-boundaries-cb3-7">            res <span class="op">=</span> mid<span class="op">;</span> <span class="co">// current smallest valid element</span></span>
+<span id="algo-boundaries-cb3-8">            r <span class="op">=</span> mid<span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// continue search left</span></span>
+<span id="algo-boundaries-cb3-9">        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="algo-boundaries-cb3-10">            l <span class="op">=</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">;</span> <span class="co">// search right</span></span>
+<span id="algo-boundaries-cb3-11">        <span class="op">}</span></span>
+<span id="algo-boundaries-cb3-12">    <span class="op">}</span></span>
+<span id="algo-boundaries-cb3-13">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-boundaries-cb3-14"><span class="op">}</span></span></code></pre></div>
+<p>This version returns −1 if no element qualifies. For a general insertion position, return the array length in that case, as std::lower_bound does.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>In [1, 3, 3, 7], what does lower bound return for 4?
+</summary>
+<p>
+Index 3, the position of 7. A search for exact equality would fail.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 23 of 60</a><a href="/blog/algo-binary-search/">← Previous · Binary search without overflow</a><a href="/blog/algo-search-range/">Next · Searching an answer space</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

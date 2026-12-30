@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Searching an answer space | Travis Ratnaharan</title>
+<meta name="description" content="Find a hidden number using a comparison function instead of an array.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-search-range/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 24 of 60</a><h1>Searching an answer space</h1><small><time datetime="2024-11">Nov 2024</time> · Binary search</small><p class="lead">Find a hidden number using a comparison function instead of an array.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-search-range-steps">Steps</a></li><li><a href="#algo-search-range-implementation">Implementation</a></li></ol></details><div class="lesson"><p>Imagine a guessing game. I’m given an inclusive interval of nonnegative integers and a function that tells me whether a guess is too high, too low or correct.</p>
+<p>Let the hidden value be 10. Starting with [1, 16], I guess 8, then 12, then 10. There is no need to store sixteen values in an array.</p>
+<h2 id="algo-search-range-steps">Steps</h2>
+<p>
+<strong>Initialize low and high</strong>
+</p>
+<ul>
+<li>
+Instead of setting low to 0 and high to n-1, where n is the size of the array, set them to the start and end of your desired range.
+</li>
+</ul>
+<p>Return the matching value. If the bounds cross first, return −1.</p>
+<p>
+<strong>Custom Search Helper Function</strong>
+</p>
+<ul>
+<li>
+We will use a custom function that will help us locate the value 10.
+</li>
+</ul>
+<h2 id="algo-search-range-implementation">Implementation</h2>
+<div class="sourceCode" id="algo-search-range-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-search-range-cb1-1"><span class="dt">int</span> isCorrect<span class="op">(</span><span class="dt">int</span> n<span class="op">);</span></span>
+<span id="algo-search-range-cb1-2"><span class="dt">int</span> binarySearchRange<span class="op">(</span><span class="dt">int</span> low<span class="op">,</span> <span class="dt">int</span> high<span class="op">){</span></span>
+<span id="algo-search-range-cb1-3">    <span class="cf">while</span><span class="op">(</span>low <span class="op">&lt;=</span> high<span class="op">){</span></span>
+<span id="algo-search-range-cb1-4">        <span class="dt">int</span> mid <span class="op">=</span> low <span class="op">+</span> <span class="op">(</span>high <span class="op">-</span> low<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-search-range-cb1-5">        <span class="cf">if</span><span class="op">(</span>isCorrect<span class="op">(</span>mid<span class="op">)</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="algo-search-range-cb1-6">            high <span class="op">=</span> mid<span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// search left</span></span>
+<span id="algo-search-range-cb1-7">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>isCorrect<span class="op">(</span>mid<span class="op">)</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="algo-search-range-cb1-8">            low <span class="op">=</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">;</span> <span class="co">// search right</span></span>
+<span id="algo-search-range-cb1-9">        <span class="cf">else</span> <span class="co">// target found</span></span>
+<span id="algo-search-range-cb1-10">            <span class="cf">return</span> mid<span class="op">;</span></span>
+<span id="algo-search-range-cb1-11">    <span class="op">}</span></span>
+<span id="algo-search-range-cb1-12">    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-search-range-cb1-13"><span class="op">}</span></span>
+<span id="algo-search-range-cb1-14"></span>
+<span id="algo-search-range-cb1-15"><span class="dt">int</span> isCorrect<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-search-range-cb1-16">    <span class="cf">if</span><span class="op">(</span>n <span class="op">&gt;</span> <span class="dv">10</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="co">// too big</span></span>
+<span id="algo-search-range-cb1-17">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>n <span class="op">&lt;</span> <span class="dv">10</span><span class="op">)</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// too small</span></span>
+<span id="algo-search-range-cb1-18">    <span class="cf">else</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// correct value</span></span>
+<span id="algo-search-range-cb1-19"><span class="op">}</span></span></code></pre></div>
+<p>
+Note that the helper function is a black box here, and can be used with custom logic to fit the application of the problem we’re trying to solve with binary search. So this approach can be used as a template.
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What must the comparison tell me?
+</summary>
+<p>
+It must consistently rule out one side. An arbitrary yes or no test with no monotonicity cannot do that.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 24 of 60</a><a href="/blog/algo-boundaries/">← Previous · First, last and lower bound</a><a href="/blog/algo-binary-trees/">Next · The shape of a binary tree</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

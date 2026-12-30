@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Answering range sums in constant time | Travis Ratnaharan</title>
+<meta name="description" content="Precompute running totals and use one subtraction per query.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-prefix-sums/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 8 of 60</a><h1>Answering range sums in constant time</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Precompute running totals and use one subtraction per query.</p><div class="lesson"><p>A prefix starts at index zero. If I know the total through each index, I can reuse those totals across queries.</p>
+<p>
+So the idea here is that given an array, compute the prefix sum at each index. Let’s explore this with an example:
+</p>
+<figure class="note">
+<img src="/figures/7.webp" alt="The running totals for [2, −1, 3, −3, 4] are [2, 1, 4, 1, 5]." loading="lazy" decoding="async">
+<figcaption>
+The running totals for [2, −1, 3, −3, 4] are [2, 1, 4, 1, 5].
+</figcaption>
+</figure>
+<p>
+As we can see from the above example we can simply compute the running sum starting from the first index, giving us the prefix sum value at each index which we can use for our prefix sum array.
+</p>
+<p>
+The prefix sum is extremely useful for eliminating repeated work for certain problems such as the following:
+</p>
+<p>
+Given an array of values, design a data structure that can query the sum of elements between indices left and right inclusive where left &lt;= right.
+</p>
+<p>The right prefix includes everything from index zero through right. To keep the value at left, subtract only the prefix ending at left − 1.</p>
+<p>For the example, sumRange(1, 3) = prefix[3] − prefix[0] = 1 − 2 = −1. If the range starts at 0, subtract zero. Building the table takes O(n) time and space. Each inclusive query then costs O(1).</p>
+<div class="sourceCode" id="algo-prefix-sums-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-prefix-sums-cb1-1"><span class="kw">class</span> NumArray <span class="op">{</span></span>
+<span id="algo-prefix-sums-cb1-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-prefix-sums-cb1-3">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> prefix<span class="op">;</span></span>
+<span id="algo-prefix-sums-cb1-4">    NumArray<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-prefix-sums-cb1-5">        <span class="dt">int</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-prefix-sums-cb1-6">        prefix <span class="op">=</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>nums<span class="op">.</span>size<span class="op">());</span></span>
+<span id="algo-prefix-sums-cb1-7">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> nums<span class="op">.</span>size<span class="op">();</span> i<span class="op">++){</span></span>
+<span id="algo-prefix-sums-cb1-8">            sum <span class="op">+=</span> nums<span class="op">[</span>i<span class="op">];</span></span>
+<span id="algo-prefix-sums-cb1-9">            prefix<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> sum<span class="op">;</span></span>
+<span id="algo-prefix-sums-cb1-10">        <span class="op">}</span></span>
+<span id="algo-prefix-sums-cb1-11">    <span class="op">}</span></span>
+<span id="algo-prefix-sums-cb1-12"></span>
+<span id="algo-prefix-sums-cb1-13">    <span class="dt">int</span> sumRange<span class="op">(</span><span class="dt">int</span> left<span class="op">,</span> <span class="dt">int</span> right<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-prefix-sums-cb1-14">        <span class="dt">int</span> sum_to_left <span class="op">=</span> <span class="op">(</span>left<span class="op">==</span><span class="dv">0</span><span class="op">)?</span> <span class="dv">0</span> <span class="op">:</span> prefix<span class="op">[</span>left<span class="op">-</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="algo-prefix-sums-cb1-15">        <span class="dt">int</span> sum_to_right <span class="op">=</span> prefix<span class="op">[</span>right<span class="op">];</span></span>
+<span id="algo-prefix-sums-cb1-16">        <span class="cf">return</span> sum_to_right<span class="op">-</span>sum_to_left<span class="op">;</span></span>
+<span id="algo-prefix-sums-cb1-17">    <span class="op">}</span></span>
+<span id="algo-prefix-sums-cb1-18"><span class="op">};</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Which prefix do I subtract for [2, 4]?
+</summary>
+<p>
+Subtract the prefix through index 1 from the prefix through index 4. With inclusive prefixes the left boundary itself belongs in the answer.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 8 of 60</a><a href="/blog/algo-two-pointers/">← Previous · Two pointers moving inward</a><a href="/blog/algo-singly-linked/">Next · Following a singly linked list</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

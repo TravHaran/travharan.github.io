@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — A segment tree for changing sums | Travis Ratnaharan</title>
+<meta name="description" content="Build a tree over five numbers and follow a query and a point update down different branches.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-segment-tree/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 33 of 60</a><h1>A segment tree for changing sums</h1><small><time datetime="2024-11">Nov 2024</time> · Tries and range queries</small><p class="lead">Build a tree over five numbers and follow a query and a point update down different branches.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-segment-tree-construction">Construction</a></li><li><a href="#algo-segment-tree-sum-queries">Sum queries</a></li><li><a href="#algo-segment-tree-update-queries">Update queries</a></li><li><a href="#algo-segment-tree-putting-the-pieces-together">Putting the pieces together</a></li></ol></details><div class="lesson"><p>
+Suppose you are given the following problem.
+</p>
+<p>
+Given an integer array nums, handle multiple queries of the following types:
+</p>
+<ul>
+<li>
+Update the value of an element in nums.
+</li>
+<li>
+Calculate the sum of the elements of nums between indices left and right inclusive where left &lt;= right. (rangeSum)
+</li>
+</ul>
+<p>
+Typically if we didn’t have to worry about updating the values in the array, we can actually handle the range sum queries in constant time by computing the prefix sum array, and using that to handle each query. However every time we need to update the array we would need to compute the prefix sum array, which would require O(n) time. So we can see that this approach requires O(n) for update and O(1) for rangeSum operations. What if we could reduce the time complexity of the update function by making a tradeoff in time complexity for rangeSum operations.
+</p>
+<p>
+Segment Trees are a data structure that allow for the update and rangeSum operations to both occur in O(log n) time. A segment tree divides the array into segments (subarrays) and organizes these segments in a binary tree structure. Each node in the segment tree represents a range (or segment) of the array and holds aggregate information (like sum, min, max) about that range. Leaf nodes represent individual elements of the array, while each internal node represents the aggregate of a larger segment composed of its children.
+</p>
+<p>
+The following is a visual representation of a segment tree over the array: a = [1, 3, -2, 8, -7]
+</p>
+<figure class="note">
+<img loading="lazy" decoding="async" src="/figures/70.svg" alt="Each interval stores the sum of its children. The root holds 3.">
+<figcaption>
+Each interval stores the sum of its children. The root holds 3.
+</figcaption>
+</figure>
+<p>
+The height of the Segment Tree is O(log n), because when going down from the root to the leaves the size of the segments decreases approximately by half.
+</p>
+<h2 id="algo-segment-tree-construction">Construction</h2>
+<p>
+<strong>Before constructing the segment tree, we need to decide</strong>
+</p>
+<ul>
+<li>
+the value that gets stored at each node of the segment tree. For example, in a sum segment tree, a node would store the sum of the elements in its range [l, r].
+</li>
+<li>
+the merge operation that merges two siblings in a segment tree. For example in a sum segment tree, the two nodes corresponding to ranges a[l1…r1] and a[l2…r2] would be merged into a node corresponding to the range a[l1…r2] by adding the values of the two nodes.
+</li>
+</ul>
+<p>
+Note that a vertex is a leaf vertex, if its corresponding segment covers only one value in the original array. It is present at the lowermost level of a segment tree. It;s value would be equal to the corresponding element a[i].
+</p>
+<p>
+Now, for construction of the segment tree, we start at the bottom level (the leaf vertices) and assign them their respective values. On the basis of these values, we can compute the values of the previous level, using the merge function. On the basis of those we can compute the values of the previous, and repeat the procedure working our way up the tree until we reach the root.
+</p>
+<p>
+It is convenient to describe this operation recursively, in the other direction, i.e. from the root to the leaf nodes. The construction procedure, if called on a non-leaf node does the following:
+</p>
+<ul>
+<li>
+recursively construct the values of the two child nodes
+</li>
+<li>
+merge the computed values of these children
+</li>
+</ul>
+<p>We start the construction at the root vertex, and hence, we are able to compute the entire segment tree.</p>
+<p>
+The time complexity of this construction is O(n), assuming that the merge operation is constant time (the merge operation gets called n times, which is equal to the number of internal nodes in the segment tree).
+</p>
+<div class="sourceCode" id="algo-segment-tree-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-segment-tree-cb1-1"><span class="kw">class</span> SegTreeNode<span class="op">{</span></span>
+<span id="algo-segment-tree-cb1-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-segment-tree-cb1-3">    <span class="dt">int</span> sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-4">    <span class="dt">int</span> L<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-5">    <span class="dt">int</span> R<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-6">    SegTreeNode<span class="op">*</span> left <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-7">    SegTreeNode<span class="op">*</span> right <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-8">    SegTreeNode<span class="op">(</span><span class="dt">int</span> s<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb1-9">        sum <span class="op">=</span> s<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-10">        L <span class="op">=</span> l<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-11">        R <span class="op">=</span> r<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-12">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb1-13"><span class="op">};</span></span>
+<span id="algo-segment-tree-cb1-14"></span>
+<span id="algo-segment-tree-cb1-15"><span class="kw">class</span> SumSegTree <span class="op">{</span></span>
+<span id="algo-segment-tree-cb1-16"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-segment-tree-cb1-17">    SegTreeNode<span class="op">*</span> root<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-18">    SumSegTree<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-segment-tree-cb1-19">        <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-20">        root <span class="op">=</span> build<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb1-21">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb1-22"></span>
+<span id="algo-segment-tree-cb1-23">    SegTreeNode<span class="op">*</span> build<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb1-24">        <span class="cf">if</span><span class="op">(</span>l<span class="op">==</span>r<span class="op">)</span> <span class="cf">return</span> <span class="kw">new</span> SegTreeNode<span class="op">(</span>nums<span class="op">[</span>l<span class="op">],</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb1-25">        <span class="dt">int</span> mid <span class="op">=</span> l <span class="op">+</span> <span class="op">(</span>r <span class="op">-</span> l<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-26">        SegTreeNode<span class="op">*</span> node <span class="op">=</span> <span class="kw">new</span> SegTreeNode<span class="op">(</span><span class="dv">0</span><span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb1-27">        node<span class="op">-&gt;</span>left <span class="op">=</span> build<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> mid<span class="op">);</span></span>
+<span id="algo-segment-tree-cb1-28">        node<span class="op">-&gt;</span>right <span class="op">=</span> build<span class="op">(</span>nums<span class="op">,</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb1-29">        node<span class="op">-&gt;</span>sum <span class="op">=</span> node<span class="op">-&gt;</span>left<span class="op">-&gt;</span>sum <span class="op">+</span> node<span class="op">-&gt;</span>right<span class="op">-&gt;</span>sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-30">        <span class="cf">return</span> node<span class="op">;</span></span>
+<span id="algo-segment-tree-cb1-31">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb1-32"><span class="op">};</span></span></code></pre></div>
+<h2 id="algo-segment-tree-sum-queries">Sum queries</h2>
+<p>
+For now we are going to answer sum queries. As an input we receive two input integers l and r, and we have to compute the sum of the segment a[l…r] in O(log n) time.
+</p>
+<p>
+To do this we will traverse the segment tree and use the precomputed sums of the segments. Let’s assume that we are currently at the vertex that covers the segment a[tl…tr]. There are three possible cases.
+</p>
+<p>
+The easiest case is when the segment a[l…r] is equal to the corresponding segment of the current vertex (i.e tl = l and tr = r), then we are finished and can return the precomputed sum that is stored in the vertex.
+</p>
+<p>
+Alternatively the segment of the query can fall completely in the domain of either the left or the right child. Recall that the left child covers the segment a[tl…tm] and the right vertex covers the segment a[tm+1…tr] with tm = (tl + tr)/2. In this case we can simply go to the child vertex, whose corresponding segment covers the query segment, and execute the algorithm described here with that vertex.
+</p>
+<p>
+The last case is when the query segment intersects both children. In this case we have no other option as to make two recursive calls, one for each child. First we go to the left child, compute a partial answer for this vertex (i.e. the sum of values of the intersection between the segment of the query and the segment of the left child), then go to the right child, compute the partial answer using that vertex, and then combine the answers adding them up. In other words, since the left child represents the segment a[tl…tm] and the right child represents the segment a[tm+1…tr], we compute the sum query a[l…tm] using the left child, and the sum query a[tm+1…tr] using the right child.
+</p>
+<p>
+So processing a sum query is a function that recursively calls itself once with either the left or the right child (without changing the query boundaries), or twice, once for the left and once for the right child (by splitting the query into two subqueries). The recursion ends whenever the boundaries of the current query segment coincide with the boundaries of the segment of the current vertex. In that case the answer will be the precomputed value of the sum of this segment, which is stored in the tree.
+</p>
+<p>
+In other words, the calculation of the query is a traversal of the tree, which spreads through all necessary branches of the tree, and uses the precomputed sum values of the segments in the tree.
+</p>
+<p>
+Obviously we will start the traversal from the root vertex of the Segment Tree.
+</p>
+<p>
+The procedure is illustrated in the following image. Again the array a = [1, 3, -2, 8, -7] is used, and here we want to compute the sum from index 2 to 4. The colored vertices will be visited, and we will use the precomputed values of the green vertices. This gives us the result of -2 + 1 = -1.
+</p>
+<figure class="note">
+<img loading="lazy" decoding="async" src="/figures/71.svg" alt="Add the two teal segments. The sum on [2, 4] is −2 + 1 = −1.">
+<figcaption>
+Add the two teal segments. The sum on [2, 4] is −2 + 1 = −1.
+</figcaption>
+</figure>
+<p>Why O(log n)? At each level only the leftmost and rightmost partially covered segments can split again. The interior segments are fully covered and return immediately. That gives at most four children to visit at the next level, over O(log n) levels.</p>
+<p>
+We can show that this proposition (at most four vertices each level) is true by induction. At the first level, we only visit one vertex, the root vertex, so here we visit less than four vertices. Now let’s look at an arbitrary level. By induction hypothesis, we visit at most four vertices. If we only visit at most two vertices, the next level has at most four vertices. That is trivial, because each vertex can only cause at most two recursive calls. So let’s assume that we visit three or four vertices in the current level. From those vertices, we will analyze the vertices in the middle more carefully. Since the sum query asks for the sum of a continuous subarray, we know that segments corresponding to the visited vertices in the middle will be completely covered by the segment of the sum query. Therefore these vertices will not make any recursive calls. So only the most left, and the most right vertex will have the potential to make recursive calls. And those will only create at most four recursive calls, so also the next level will satisfy the assertion. We can say that one branch approaches the left boundary of the query, and the second branch approaches the right one.
+</p>
+<p>
+Therefore we visit at most 4 log n vertices in total, and that is equal to a running time of O(log n).
+</p>
+<p>
+In conclusion the query works by dividing the input segment into several sub-segments for which all the sums are already precomputed and stored in the tree. And if we stop partitioning whenever the query segment coincides with the vertex segment, then we only need O(log n) such segments, which gives the effectiveness of the Segment Tree.
+</p>
+<p>
+The implementation of this segment tree sum query operation is shown below as the rangeSum function:
+</p>
+<div class="sourceCode" id="algo-segment-tree-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-segment-tree-cb2-1"><span class="dt">int</span> _rangeSum<span class="op">(</span>SegTreeNode<span class="op">*</span> node<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb2-2">    <span class="cf">if</span><span class="op">(</span>node<span class="op">-&gt;</span>L <span class="op">==</span> l <span class="op">&amp;&amp;</span> node<span class="op">-&gt;</span>R <span class="op">==</span> r<span class="op">)</span> <span class="cf">return</span> node<span class="op">-&gt;</span>sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb2-3">    <span class="dt">int</span> mid <span class="op">=</span> node<span class="op">-&gt;</span>L <span class="op">+</span> <span class="op">(</span>node<span class="op">-&gt;</span>R <span class="op">-</span> node<span class="op">-&gt;</span>L<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb2-4">    <span class="cf">if</span><span class="op">(</span>l <span class="op">&gt;</span> mid<span class="op">)</span> <span class="cf">return</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb2-5">    <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>r <span class="op">&lt;=</span> mid<span class="op">)</span> <span class="cf">return</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb2-6">    <span class="cf">else</span> <span class="op">{</span></span>
+<span id="algo-segment-tree-cb2-7">        <span class="dt">int</span> leftSide <span class="op">=</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> l<span class="op">,</span> mid<span class="op">);</span></span>
+<span id="algo-segment-tree-cb2-8">        <span class="dt">int</span> rightSide <span class="op">=</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb2-9">        <span class="cf">return</span> leftSide <span class="op">+</span> rightSide<span class="op">;</span></span>
+<span id="algo-segment-tree-cb2-10">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb2-11"><span class="op">}</span></span>
+<span id="algo-segment-tree-cb2-12"></span>
+<span id="algo-segment-tree-cb2-13"><span class="dt">int</span> rangeSum<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb2-14">    <span class="cf">return</span> _rangeSum<span class="op">(</span>root<span class="op">,</span> l <span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb2-15"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-segment-tree-update-queries">Update queries</h2>
+<p>
+Now we want to modify a specific element in the array, let’s say we want to do the assignment a[i] = x. So we have to rebuild the segment tree such that it corresponds to the new, modified array.
+</p>
+<p>
+This query is easier than the sum query. Each level of the segment tree forms a partition of the array, therefore an element a[i] only contributes to one segment from each level. Thus only O(log n) vertices need to be updated.
+</p>
+<p>
+It is easy to see that the update request can be implemented using a recursive function. The function gets passed the current tree vertex, and it recursively calls itself with one of the two child vertices (the one that contains a[i] in its segment) and after that recomputes its sum value, similar to how it is done in the build method (that is as the sum of its two children).
+</p>
+<p>
+Again here is a visualization using the same array. Here we perform the update a[2] = 3. The green vertices are the vertices that we visit and update.
+</p>
+<figure class="note">
+<img loading="lazy" decoding="async" src="/figures/72.svg" alt="Updating index 2 to 3 increases every teal sum by 5. The root now holds 8.">
+<figcaption>
+Updating index 2 to 3 increases every teal sum by 5. The root now holds 8.
+</figcaption>
+</figure>
+<div class="sourceCode" id="algo-segment-tree-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-segment-tree-cb3-1"><span class="dt">void</span> _update<span class="op">(</span>SegTreeNode<span class="op">*</span> node<span class="op">,</span> <span class="dt">int</span> idx<span class="op">,</span> <span class="dt">int</span> val<span class="op">){</span></span>
+<span id="algo-segment-tree-cb3-2">    <span class="cf">if</span><span class="op">(</span>node<span class="op">-&gt;</span>L<span class="op">==</span>node<span class="op">-&gt;</span>R<span class="op">){</span></span>
+<span id="algo-segment-tree-cb3-3">        node<span class="op">-&gt;</span>sum <span class="op">=</span> val<span class="op">;</span></span>
+<span id="algo-segment-tree-cb3-4">        <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb3-5">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb3-6">    <span class="dt">int</span> mid <span class="op">=</span> node<span class="op">-&gt;</span>L <span class="op">+</span> <span class="op">(</span>node<span class="op">-&gt;</span>R <span class="op">-</span> node<span class="op">-&gt;</span>L<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb3-7">    <span class="cf">if</span><span class="op">(</span>idx <span class="op">&lt;=</span> mid<span class="op">)</span> _update<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> idx<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-segment-tree-cb3-8">    <span class="cf">else</span> _update<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> idx<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-segment-tree-cb3-9">    node<span class="op">-&gt;</span>sum <span class="op">=</span> node<span class="op">-&gt;</span>left<span class="op">-&gt;</span>sum <span class="op">+</span> node<span class="op">-&gt;</span>right<span class="op">-&gt;</span>sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb3-10"><span class="op">}</span></span>
+<span id="algo-segment-tree-cb3-11"></span>
+<span id="algo-segment-tree-cb3-12"><span class="dt">void</span> update<span class="op">(</span><span class="dt">int</span> index<span class="op">,</span> <span class="dt">int</span> val<span class="op">){</span></span>
+<span id="algo-segment-tree-cb3-13">    <span class="cf">return</span> _update<span class="op">(</span>root<span class="op">,</span> index<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-segment-tree-cb3-14"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-segment-tree-putting-the-pieces-together">Putting the pieces together</h2>
+<div class="sourceCode" id="algo-segment-tree-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-segment-tree-cb4-1"><span class="kw">class</span> SegTreeNode<span class="op">{</span></span>
+<span id="algo-segment-tree-cb4-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-segment-tree-cb4-3">    <span class="dt">int</span> sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-4">    <span class="dt">int</span> L<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-5">    <span class="dt">int</span> R<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-6">    SegTreeNode<span class="op">*</span> left <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-7">    SegTreeNode<span class="op">*</span> right <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-8">    SegTreeNode<span class="op">(</span><span class="dt">int</span> s<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-9">        sum <span class="op">=</span> s<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-10">        L <span class="op">=</span> l<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-11">        R <span class="op">=</span> r<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-12">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-13"><span class="op">};</span></span>
+<span id="algo-segment-tree-cb4-14"></span>
+<span id="algo-segment-tree-cb4-15"><span class="kw">class</span> SumSegTree <span class="op">{</span></span>
+<span id="algo-segment-tree-cb4-16"><span class="kw">private</span><span class="op">:</span></span>
+<span id="algo-segment-tree-cb4-17">    vector<span class="op">&lt;</span>unique_ptr<span class="op">&lt;</span>SegTreeNode<span class="op">&gt;&gt;</span> nodes<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-18">    SegTreeNode<span class="op">*</span> makeNode<span class="op">(</span><span class="dt">int</span> s<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-segment-tree-cb4-19">        nodes<span class="op">.</span>push_back<span class="op">(</span>make_unique<span class="op">&lt;</span>SegTreeNode<span class="op">&gt;(</span>s<span class="op">,</span> l<span class="op">,</span> r<span class="op">));</span></span>
+<span id="algo-segment-tree-cb4-20">        <span class="cf">return</span> nodes<span class="op">.</span>back<span class="op">().</span>get<span class="op">();</span></span>
+<span id="algo-segment-tree-cb4-21">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-22">    SegTreeNode<span class="op">*</span> build<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-23">        <span class="cf">if</span><span class="op">(</span>l<span class="op">==</span>r<span class="op">)</span> <span class="cf">return</span> makeNode<span class="op">(</span>nums<span class="op">[</span>l<span class="op">],</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-24">        <span class="dt">int</span> mid <span class="op">=</span> l <span class="op">+</span> <span class="op">(</span>r <span class="op">-</span> l<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-25">        SegTreeNode<span class="op">*</span> node <span class="op">=</span> makeNode<span class="op">(</span><span class="dv">0</span><span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-26">        node<span class="op">-&gt;</span>left <span class="op">=</span> build<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> mid<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-27">        node<span class="op">-&gt;</span>right <span class="op">=</span> build<span class="op">(</span>nums<span class="op">,</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-28">        node<span class="op">-&gt;</span>sum <span class="op">=</span> node<span class="op">-&gt;</span>left<span class="op">-&gt;</span>sum <span class="op">+</span> node<span class="op">-&gt;</span>right<span class="op">-&gt;</span>sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-29">        <span class="cf">return</span> node<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-30">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-31">    <span class="dt">int</span> _rangeSum<span class="op">(</span>SegTreeNode<span class="op">*</span> node<span class="op">,</span> <span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-32">        <span class="cf">if</span><span class="op">(</span>node<span class="op">-&gt;</span>L <span class="op">==</span> l <span class="op">&amp;&amp;</span> node<span class="op">-&gt;</span>R <span class="op">==</span> r<span class="op">)</span> <span class="cf">return</span> node<span class="op">-&gt;</span>sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-33">        <span class="dt">int</span> mid <span class="op">=</span> node<span class="op">-&gt;</span>L <span class="op">+</span> <span class="op">(</span>node<span class="op">-&gt;</span>R <span class="op">-</span> node<span class="op">-&gt;</span>L<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-34">        <span class="cf">if</span><span class="op">(</span>l <span class="op">&gt;</span> mid<span class="op">)</span> <span class="cf">return</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-35">        <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>r <span class="op">&lt;=</span> mid<span class="op">)</span> <span class="cf">return</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-36">        <span class="cf">else</span> <span class="op">{</span></span>
+<span id="algo-segment-tree-cb4-37">            <span class="dt">int</span> leftSide <span class="op">=</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> l<span class="op">,</span> mid<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-38">            <span class="dt">int</span> rightSide <span class="op">=</span> _rangeSum<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> mid<span class="op">+</span><span class="dv">1</span><span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-39">            <span class="cf">return</span> leftSide <span class="op">+</span> rightSide<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-40">        <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-41">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-42"></span>
+<span id="algo-segment-tree-cb4-43">    <span class="dt">void</span> _update<span class="op">(</span>SegTreeNode<span class="op">*</span> node<span class="op">,</span> <span class="dt">int</span> idx<span class="op">,</span> <span class="dt">int</span> val<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-44">        <span class="cf">if</span><span class="op">(</span>node<span class="op">-&gt;</span>L<span class="op">==</span>node<span class="op">-&gt;</span>R<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-45">            node<span class="op">-&gt;</span>sum <span class="op">=</span> val<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-46">            <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-47">        <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-48">        <span class="dt">int</span> mid <span class="op">=</span> node<span class="op">-&gt;</span>L <span class="op">+</span> <span class="op">(</span>node<span class="op">-&gt;</span>R <span class="op">-</span> node<span class="op">-&gt;</span>L<span class="op">)/</span><span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-49">        <span class="cf">if</span><span class="op">(</span>idx <span class="op">&lt;=</span> mid<span class="op">)</span> _update<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> idx<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-50">        <span class="cf">else</span> _update<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> idx<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-51">        node<span class="op">-&gt;</span>sum <span class="op">=</span> node<span class="op">-&gt;</span>left<span class="op">-&gt;</span>sum <span class="op">+</span> node<span class="op">-&gt;</span>right<span class="op">-&gt;</span>sum<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-52">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-53"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-segment-tree-cb4-54">    SegTreeNode<span class="op">*</span> root<span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-55">    SumSegTree<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-56">        <span class="dt">int</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> r <span class="op">=</span> <span class="dt">int</span><span class="op">(</span>nums<span class="op">.</span>size<span class="op">())-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-segment-tree-cb4-57">        <span class="cf">if</span> <span class="op">(</span>nums<span class="op">.</span>empty<span class="op">())</span> <span class="cf">throw</span> invalid_argument<span class="op">(</span><span class="st">&quot;Empty input&quot;</span><span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-58">        root <span class="op">=</span> build<span class="op">(</span>nums<span class="op">,</span> l<span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-59">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-60"></span>
+<span id="algo-segment-tree-cb4-61">    <span class="dt">int</span> rangeSum<span class="op">(</span><span class="dt">int</span> l<span class="op">,</span> <span class="dt">int</span> r<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-62">        <span class="cf">return</span> _rangeSum<span class="op">(</span>root<span class="op">,</span> l <span class="op">,</span> r<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-63">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-64"></span>
+<span id="algo-segment-tree-cb4-65">    <span class="dt">void</span> update<span class="op">(</span><span class="dt">int</span> index<span class="op">,</span> <span class="dt">int</span> val<span class="op">){</span></span>
+<span id="algo-segment-tree-cb4-66">        <span class="cf">return</span> _update<span class="op">(</span>root<span class="op">,</span> index<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-segment-tree-cb4-67">    <span class="op">}</span></span>
+<span id="algo-segment-tree-cb4-68"></span>
+<span id="algo-segment-tree-cb4-69"><span class="op">};</span></span></code></pre></div>
+<p>The complete class expects a nonempty input, valid inclusive intervals and valid update indices. The node pool owns the allocated nodes.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What changes when −2 becomes 3?
+</summary>
+<p>
+The leaf and each ancestor gain 5. Every disjoint interval keeps its old sum.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 33 of 60</a><a href="/blog/algo-dsu/">← Previous · Union-find and path compression</a><a href="/blog/algo-lazy/">Next · Array storage and lazy propagation</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>
