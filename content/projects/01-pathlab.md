@@ -22,3 +22,9 @@ Run BFS, Dijkstra and A* without moving the endpoints. Compare the path lengths,
 I want to add a rapidly exploring random tree (RRT). The interesting interface question is how to show the tree growing toward samples alongside the existing playback of searches on a fixed graph.
 
 [Read the design note →](/blog/replaying-rrt/)
+
+## From the theory notebook
+
+1. [Do these two segments cross?](/blog/pathlab-crossings/)
+2. [Can a path touch an obstacle?](/blog/pathlab-visibility/)
+3. [Which route is shorter?](/blog/pathlab-routes/)

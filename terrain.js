@@ -3,10 +3,10 @@ const canvas = document.querySelector('.intro canvas');
 const ctx = canvas.getContext('2d');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const shape = document.querySelector('#shape');
-const motion = document.querySelector('#motion');
+const interval = 5000;
 const cols = 49, rows = 25;
 const pointer = {x: -200, y: -200};
-let logo = false, blend = 0, paused = false, visible = false;
+let logo = true, blend = 1, visible = false, deadline = 0;
 let frame, previous = 0, time = 0;
 
 function mark(i) {
@@ -69,8 +69,10 @@ function draw() {
 }
 
 function animate(now) {
-  frame = null;
-  if (!visible || paused || reduced.matches) return;
+  if (now >= deadline) {
+    logo = !logo;
+    deadline = now + interval;
+  }
   if (now - previous >= 32) {
     const dt = Math.min(now-previous,60)/1000;
     time += dt*.52;
@@ -80,25 +82,26 @@ function animate(now) {
   }
   frame = requestAnimationFrame(animate);
 }
+
 function refresh() {
   cancelAnimationFrame(frame);
-  motion.hidden = reduced.matches;
-  if (reduced.matches || paused) blend = Number(logo);
+  previous = performance.now();
+  deadline = previous + interval;
+  if (reduced.matches) blend = Number(logo);
+  shape.setAttribute('aria-label', reduced.matches && !logo ? 'Show TR monogram' : 'Show particle wave');
   draw();
-  if (visible && !paused && !reduced.matches) frame = requestAnimationFrame(animate);
+  if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(animate);
 }
+
+// Activating the illustration always gives the wave a fresh five seconds.
+// With reduced motion, each activation changes the still image manually.
 shape.onclick = () => {
-  logo = !logo;
-  shape.textContent = logo ? 'Form wave' : 'Form monogram';
+  logo = reduced.matches ? !logo : false;
   refresh();
 };
-motion.onclick = () => {
-  paused = !paused;
-  motion.textContent = paused ? 'Play' : 'Pause';
-  refresh();
-};
+document.addEventListener('visibilitychange', refresh);
 canvas.onpointermove = event => {
-  if (reduced.matches || paused) return;
+  if (reduced.matches) return;
   const rect=canvas.getBoundingClientRect();
   pointer.x=(event.clientX-rect.left)*640/rect.width;
   pointer.y=(event.clientY-rect.top)*430/rect.height;

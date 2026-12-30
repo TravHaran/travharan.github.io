@@ -35,7 +35,7 @@ nav {height: 82px}
   opacity: .77;
 }
 .intro {display: grid; grid-template-columns: 49% 51%; align-items: center; min-height: 485px; padding-block: 34px}
-small, .stack, button {font: .76rem/1.5 ui-monospace, "Courier New", monospace}
+small, .stack {font: .76rem/1.5 ui-monospace, "Courier New", monospace}
 small {color: var(--accent); text-transform: uppercase; letter-spacing: .105em; font-weight: bold}
 .intro small::before {content: ""; display: inline-block; width: 30px; height: 2px; background: currentColor; margin: 0 12px 4px 0}
 h1, h2, h3 {letter-spacing: -.045em; line-height: 1.12}
@@ -47,9 +47,6 @@ p {color: var(--muted)}
 .button:hover {color: #111; background: #ffac85}
 .intro figure {position: relative}
 canvas {display: block; width: 110%; margin: 0 -5%}
-.intro figcaption {position: absolute; bottom: 4%; right: 0}
-button {cursor: pointer; color: #e6c4b7; background: none; border: none; padding: 10px}
-button:hover {color: white}
 .block {padding: 58px 0 66px; border-bottom: 1px solid var(--line)}
 .heading {justify-content: space-between; gap: 8px; margin-bottom: 30px}
 .heading a {color: var(--accent); font-size: .93rem; white-space: nowrap}
@@ -88,7 +85,6 @@ pre {padding: 20px; overflow: auto}
   h3 {font-size: 1.24rem}
   .intro {min-height: 420px}
   .actions {gap: 18px}
-  .intro figcaption {bottom: -10%}
 }
 @media(max-width: 760px) {
   .wrap {width: 89%}
@@ -104,7 +100,6 @@ pre {padding: 20px; overflow: auto}
   .actions {font-size: .88rem; margin-top: 24px}
   .button {padding: 11px 14px}
   .intro figure {width: min(100%,470px); margin: 10px auto 0}
-  .intro figcaption {bottom: -6%; right: -3%}
   .block, .blog, article {padding-block: 40px}
   .heading {margin-bottom: 22px}
   .heading a {font-size: .8rem}
@@ -124,14 +119,19 @@ pre {padding: 20px; overflow: auto}
 article figcaption {font-size: .92rem; color: var(--muted)}
 article figure {margin: 30px auto}
 .arrow {width: .9em; height: .9em; vertical-align: -.06em; stroke: currentColor; stroke-width: 1.6; fill: none}
-.intro figcaption {bottom: 0; display: flex; right: 4%; gap: 6px}
-.intro button {border: 1px solid #ffffff30; border-radius: 18px; padding: 7px 13px; background: #191618b0}
-.intro button:hover {border-color: var(--accent)}
 article table {width: 100%; border-collapse: collapse; margin: 24px 0; font-size: .95em}
 article td, article th {border-bottom: 1px solid var(--line); padding: 8px; text-align: left}
 article th, article strong {color: #ffae80}
 article sup {line-height: 0}
 @media(max-width: 950px) {
-  .intro figcaption {position: static; justify-content: center}
   .intro p {font-size: 1rem}
+}
+#shape {display: block; width: 100%; padding: 0; background: transparent; border: 0; cursor: pointer}
+.demo {display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; margin-top: 26px; background: #1a1a1d}
+article {overflow-wrap: anywhere}
+article figure img {display: block; width: 100%}
+article figcaption {margin-top: 10px}
+@media(max-width: 540px) {
+  article table {font-size: .82rem}
+  article td, article th {padding: 6px 3px}
 }

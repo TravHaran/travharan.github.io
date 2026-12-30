@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a path touch an obstacle? | Travis Ratnaharan</title>
+<meta name="description" content="Why a collision test and a visibility test can disagree about the same line.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/pathlab-visibility/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>Can a path touch an obstacle?</h1><small>Dec 30, 2026 · PathLab · Part 2</small><p>Draw a square. Pick two adjacent corners and connect them. Now
+connect two opposite corners.</p>
+<p>Neither segment crosses through the middle of a square edge. But one
+lies along the boundary and the other cuts straight through the
+obstacle.</p>
+<figure>
+<img src="/art/visibility.svg"
+alt="A segment along the top edge stays on the boundary. A diagonal through opposite corners enters the square." />
+<figcaption aria-hidden="true">A segment along the top edge stays on the
+boundary. A diagonal through opposite corners enters the
+square.</figcaption>
+</figure>
+<p>This is the example I’d use to explain why PathLab has two different
+rules for contact.</p>
+<h2 id="the-collision-rule">The collision rule</h2>
+<p>In the first phase of PathLab, I treated touching the boundary as a
+collision. An ordinary segment intersection test catches that contact.
+There’s still one case it misses. A short segment can sit entirely
+inside a polygon and never touch an edge.</p>
+<p>That’s where the point-in-polygon test comes in. I check the boundary
+separately, then use the <strong>winding number</strong>. Imagine
+tracing the polygon once while watching how it wraps around the test
+point. For a simple polygon, a point strictly inside gets one full turn
+in either direction. A point outside gets zero.</p>
+<h2 id="the-visibility-rule">The visibility rule</h2>
+<p>For a visibility graph, I’m modelling the robot as a point. I want to
+use the corners of obstacles as places where the route can change
+direction. If touching a corner were always forbidden, I couldn’t
+connect the graph to any of those corners.</p>
+<p>Instead I ask whether any part of the open segment enters the
+<strong>strict interior</strong> of an obstacle. Under that rule the top
+edge of the square is valid. The diagonal is still blocked.</p>
+<h2 id="looking-just-past-a-corner">Looking just past a corner</h2>
+<p>Let the square run from (0, 0) to (2, 2). Starting at (0, 0), we can
+describe both candidate moves with a parameter t that runs from 0 to
+1.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Move</th>
+<th>Position at t</th>
+<th>At t = 0.01</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Along an edge</td>
+<td>(2t, 0)</td>
+<td>(0.02, 0)</td>
+</tr>
+<tr class="even">
+<td>Diagonally</td>
+<td>(2t, 2t)</td>
+<td>(0.02, 0.02)</td>
+</tr>
+</tbody>
+</table>
+<p>The first point is still on the boundary. The second is already
+inside.</p>
+<p>PathLab first rejects proper crossings. When a candidate passes
+through a vertex, it also samples just before and after that vertex
+along the segment. At an endpoint, only one side is available. The value
+0.01 here is for illustration. The sample spacing matters because a
+large step can skip a very thin region.</p>
+<h2 id="building-the-graph">Building the graph</h2>
+<p>I add the start, goal and obstacle corners as nodes. I test each pair
+once and add an undirected edge for each visible pair. The edge weight
+is its Euclidean length.</p>
+<p>At this stage, a route along an edge has zero clearance. A physical
+robot has a footprint, so I’d need to account for its size before
+treating that route as safe to execute.</p>
+<p><a href="/blog/pathlab-crossings/">Previous · Segment
+intersection</a> · <a href="/blog/pathlab-routes/">Next · Which route is
+shorter? →</a></p>
+<p><a
+href="https://github.com/TravHaran/pathlab/blob/main/theory/sections/visibility_graphs.tex">PathLab
+theory notes · Visibility graphs</a></p>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

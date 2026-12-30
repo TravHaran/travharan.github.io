@@ -1,6 +1,7 @@
 """Generate the public GitHub Pages site from Markdown using Pandoc."""
 from datetime import date
 from html import escape
+import re
 from pathlib import Path
 import subprocess
 
@@ -63,10 +64,12 @@ for file in sorted((root / 'content/projects').glob('*.md')):
 {body}</article>""")
 
 posts = []
-for file in sorted((root / 'content/posts').glob('*.md'), reverse=True):
+# Group posts by date, keeping the reading order of same-day series.
+post_files = sorted((root / 'content/posts').glob('*.md'))
+for file in sorted(post_files, key=lambda f: f.name[:10], reverse=True):
     (name, topic, summary), body = read(file)
     stamp = date.fromisoformat(file.stem[:10])
-    path = 'blog/' + file.stem[11:]
+    path = 'blog/' + re.sub(r'^\d{2}-', '', file.stem[11:])
     meta = f'<small>{stamp:%b %d, %Y} · {topic}</small>'
     posts.append(f"""<a class="entry" href="/{path}/">{meta}
 <h3>{name} <span>→</span></h3><p>{summary}</p></a>""")
@@ -84,8 +87,9 @@ page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, com
 <p>I enjoy solving hard problems in robotics.</p>
 <div class="actions"><a class="button" href="#projects">View projects ↓</a>
 <a href="/blog/">Read the blog →</a></div></div>
-<figure><canvas width="1280" height="860" role="img" aria-label="A wave of connected particles that can form my TR monogram"></canvas>
-<figcaption><button id="shape">Form monogram</button> <button id="motion" hidden>Pause</button></figcaption></figure>
+<figure><button id="shape" type="button" aria-label="Show particle wave">
+<canvas width="1280" height="860" aria-hidden="true"></canvas>
+</button></figure>
 </div></section>
 <script defer src="/terrain.js"></script>
 <section class="wrap block" id="projects">
@@ -96,4 +100,5 @@ page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, com
 <img src="/Images/profile.png" width="190" height="190" loading="lazy" alt="Travis Ratnaharan">
 <div><h2>About me<span>.</span></h2>
 <p>I hold a B.Eng. in Engineering Physics from McMaster University. I’m pursuing a Bachelor of Computer Science at the University of Windsor and expect to graduate in 2027.</p>
-<p>I enjoy tackling challenging engineering problems, especially those that bring together physics, mathematics and computer science.</p></div></section>""")
+<p>I enjoy tackling challenging engineering problems, especially those that bring together physics, mathematics and computer science.</p>
+<p><a href="{email}">Get in touch ↗</a></p></div></section>""")

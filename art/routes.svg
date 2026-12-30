@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+<defs><pattern id="grid" width="50" height="50" x="70" y="60" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" stroke="#789398" stroke-opacity=".32" fill="none"/></pattern></defs>
+<rect width="640" height="420" rx="16" fill="#14232a"/>
+<rect width="640" height="420" fill="url(#grid)"/>
+<path d="M220 360L320 60 420 360Z" stroke="#74979b" stroke-width="2" fill="#28444b"/>
+<g fill="none" stroke-width="5"><path d="M70 310L320 60 570 310" stroke="#ff965d"/><path d="M70 310L220 360H420L570 310" stroke="#85dbcb"/></g>
+<g fill="#fff" font-family="sans-serif" font-size="23" text-anchor="middle"><text x="66" y="283">Start</text><text x="573" y="283">Goal</text><text x="320" y="37">(5, 5)</text><text x="220" y="397">(3, −1)</text><text x="420" y="397">(7, −1)</text><circle cx="70" cy="310" r="7"/><circle cx="570" cy="310" r="7"/><circle cx="320" cy="60" r="7"/><circle cx="220" cy="360" r="7"/><circle cx="420" cy="360" r="7"/></g>
+</svg>

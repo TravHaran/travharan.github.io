@@ -9,6 +9,10 @@ When I open an unfamiliar repository, I often know what I’m looking for long b
 
 We built CodeSense to bridge that gap. It pairs a natural-language answer with relevant source files so I can check the explanation against the implementation.
 
+<iframe class="demo" src="https://www.youtube-nocookie.com/embed/_bPMY-AagAM" title="CodeSense project demo" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+
+[Watch the CodeSense demo on YouTube ↗](https://www.youtube.com/watch?v=_bPMY-AagAM)
+
 ## Giving a directory tree meaning
 
 We model the repository as a tree with files at its leaves. The analysis pipeline uses function calls and summaries to describe what a file does. Keywords extracted from those descriptions give the search a vocabulary beyond filenames.
