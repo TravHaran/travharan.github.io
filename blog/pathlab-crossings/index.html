@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLab — Do these two segments cross? | Travis Ratnaharan</title>
+<meta name="description" content="A left turn, a right turn and the four tests behind segment intersection.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/pathlab-crossings/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/pathlab/">← Playlist · Part 1 of 6</a><h1>PathLab — Do these two segments cross?</h1><small><time datetime="2026-08-28">Aug 28, 2026</time> · PathLab · Part 1</small><p>Suppose I draw a line from the robot to its goal. There’s a wall
+somewhere in between. How do I tell whether the line actually crosses
+the wall?</p>
+<p>In PathLab, the proposed move and the wall are both line segments.
+I’ll call them AB and CD. Let’s start with a simpler question. If I
+stand at A facing B, which side of me is C on?</p>
+<figure>
+<img src="/art/crossings.svg"
+alt="C and D lie on opposite sides of the horizontal segment AB. Only the first wall crosses the proposed move." />
+<figcaption aria-hidden="true">C and D lie on opposite sides of the
+horizontal segment AB. Only the first wall crosses the proposed
+move.</figcaption>
+</figure>
+<h2 id="left-right-or-straight-ahead">Left, right or straight
+ahead?</h2>
+<p>Take A = (0, 0) and B = (4, 0). If C = (2, 2), it’s on my left. If D
+= (2, −2), it’s on my right. This is easy to see when I’m facing along
+the positive x-axis. What happens when AB is tilted?</p>
+<p>I use the signed 2D cross product of the vectors AB and AC.</p>
+<pre><code>orient(A, B, C) =
+    (Bx − Ax)(Cy − Ay) − (By − Ay)(Cx − Ax)</code></pre>
+<p>With y increasing upward, a positive result means left, a negative
+result means right, and zero means the points are collinear. For our two
+points, the results are 4 × 2 = <strong>8</strong> and 4 × (−2) =
+<strong>−8</strong>.</p>
+<p>There’s a nice geometric interpretation here. The magnitude is the
+area of the parallelogram spanned by AB and AC. Half of it gives the
+area of triangle ABC. In our example, that’s 4 square units.</p>
+<h2 id="why-do-the-test-twice">Why do the test twice?</h2>
+<p>Move the wall from x = 2 to x = 6. Its endpoints are still on
+opposite sides of the line through AB. Yet the robot stops at x = 4, two
+units short of the wall.</p>
+<p>The first test only tells me that CD crosses the infinite line
+through AB. So I turn around and ask the same question from the wall’s
+perspective.</p>
+<ol type="1">
+<li>Are C and D on strictly opposite sides of the line through AB?</li>
+<li>Are A and B on strictly opposite sides of the line through CD?</li>
+</ol>
+<p>If both answers are yes, the two segments cross through their
+interiors. That’s a <strong>proper intersection</strong>, and it takes
+four orientation tests regardless of how long the segments are.</p>
+<h2 id="what-happens-when-the-answer-is-zero">What happens when the
+answer is zero?</h2>
+<p>A point can lie on the line through AB and still be beyond B. For a
+collinear point, I also check that both coordinates lie within the
+segment’s bounds. This lets me detect an endpoint touching the segment
+or two collinear segments overlapping.</p>
+<p>PathLab uses a small tolerance in some collinearity checks because
+the coordinates are floating-point values. That helps in interactive
+scenes, though a fixed tolerance won’t work equally well at every
+scale.</p>
+<p>Now suppose the robot’s path touches the very tip of a wall. Should
+the planner reject it? The answer depends on what I’m building with this
+test.</p>
+<p><a
+href="https://github.com/TravHaran/pathlab/tree/main/theory/sections">PathLab
+theory notes · Orientation and segment intersection</a></p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/pathlab/">View playlist · 1 of 6</a><a href="/blog/pathlab-winding/">Next · Is the robot inside the polygon?</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

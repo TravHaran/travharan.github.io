@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder — Make 09 become 10 | Travis Ratnaharan</title>
+<meta name="description" content="Wire the decimal counters and seven-segment displays. Test every connection with a slow pushbutton clock.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/rangefinder-digits/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/rangefinder/">← Playlist · Part 2 of 7</a><h1>Ultrasonic Rangefinder — Make 09 become 10</h1><small><time datetime="2020-12-12">Est. Dec 12, 2020</time> · Electronics · Build 2 of 7</small><p>If the display reads 08, the next two pulses should produce 09 and
+10. That second pulse is the one I care about. It tests both digits, the
+carry connection and the choice of counter all at once.</p>
+<figure>
+<img src="/art/rf-count.svg"
+alt="The units counter reaches nine, enabling the tens counter on the following shared clock edge." />
+<figcaption aria-hidden="true">The units counter reaches nine, enabling
+the tens counter on the following shared clock edge.</figcaption>
+</figure>
+<h2 id="why-four-wires-can-mean-two-different-things">Why four wires can
+mean two different things</h2>
+<p>Four bits represent 16 possible values. A decimal digit only needs
+ten of them. <strong>Binary-coded decimal</strong>, or BCD, gives each
+digit its own four bits. At 42 the tens wires carry 0100 and the units
+wires carry 0010, most significant bit first.</p>
+<p>Figure 9 on page 16 of my report labels the counters 74HC161. Those
+are binary counters. Left to themselves they advance from nine to ten on
+the same four wires, where a decimal decoder expects a new digit. For
+this revision use two <a
+href="https://assets.nexperia.com/documents/data-sheet/74HC160.pdf">74HC160
+decade counters</a>. Both see the same clock. A carry enables the next
+digit.</p>
+<h2 id="build-a-clock-you-can-press">Build a clock you can press</h2>
+<p>Use U1, the <a href="https://www.ti.com/product/SN74HC14">74HC14</a>.
+A button can bounce between open and closed several times during one
+press. A capacitor smooths the voltage, and the Schmitt inverter
+switches at different thresholds on the way up and down.</p>
+<ol type="1">
+<li>Connect U1.1 to +5 V through 100 kΩ and to ground through 100 nF.
+Connect the normally open button from U1.1 through 1 kΩ to ground.</li>
+<li>Wire U1.2 to U1.3. Call U1.2 <strong>HELD</strong> and U1.4
+<strong>READY</strong>. With the button pressed, HELD is high. On
+release, READY rises after a short delay.</li>
+<li>Temporarily ground unused U1 inputs 5, 9, 11 and 13. Remove each
+temporary link before driving that input later.</li>
+</ol>
+<h2 id="wire-the-two-digits">Wire the two digits</h2>
+<p>U10 and U12 form the right digit. U11 and U13 form the left. Use the
+power table in Part 1 for every IC. For <strong>both counters</strong>,
+ground pins 3–6, take pin 9 high to disable parallel loading and join
+the two pin 2 clock inputs.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Connection</th>
+<th>Units U10</th>
+<th>Tens U11</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Clock, pin 2</td>
+<td>READY for test</td>
+<td>Same clock</td>
+</tr>
+<tr class="even">
+<td>Reset, pin 1</td>
+<td>Shared reset</td>
+<td>Shared reset</td>
+</tr>
+<tr class="odd">
+<td>Enable P, pin 7</td>
+<td>High for test</td>
+<td>High for test</td>
+</tr>
+<tr class="even">
+<td>Enable T, pin 10</td>
+<td>High</td>
+<td>U10.15</td>
+</tr>
+<tr class="odd">
+<td>Terminal count, pin 15</td>
+<td>To U11.10</td>
+<td>Leave open for now</td>
+</tr>
+</tbody>
+</table>
+<p>Pull the shared reset up with 10 kΩ. Briefly jumper it to ground to
+clear both digits. The four output wires from each counter go to the
+matching <a
+href="https://www.ti.com/lit/ds/symlink/cd4511b.pdf">CD4511B</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>Counter pin</th>
+<th>Decoder pin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>14</td>
+<td>7 (A)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>13</td>
+<td>1 (B)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>12</td>
+<td>2 (C)</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>11</td>
+<td>6 (D)</td>
+</tr>
+</tbody>
+</table>
+<p>Take decoder pins 3 and 4 high to disable lamp test and blanking.
+Ground pin 5 so the display follows the inputs. Connect outputs
+<strong>13, 12, 11, 10, 9, 15, 14</strong> to segments <strong>a, b, c,
+d, e, f, g</strong>, respectively. Each wire needs its <strong>own 1.5
+kΩ resistor</strong>. Ground the common cathodes. Leave the decimal
+point unconnected. Use your display’s pin diagram because the package
+pin numbers vary.</p>
+<figure>
+<img src="/art/rf-segments.svg"
+alt="Seven-segment labels viewed from the front. Repeat the resistor connection for each segment of both digits." />
+<figcaption aria-hidden="true">Seven-segment labels viewed from the
+front. Repeat the resistor connection for each segment of both
+digits.</figcaption>
+</figure>
+<h2 id="the-first-useful-test">The first useful test</h2>
+<p>Clear both digits. Release the button once per count. At 09, U10.15
+should be high. On the next rising edge the units return to zero and the
+tens advance. Keep going to 20.</p>
+<ul>
+<li><strong>The display skips numbers.</strong> Probe U1.4 for extra
+rising edges and check that the button really opens across its two
+chosen legs.</li>
+<li><strong>A digit goes dark after nine.</strong> Read the part marking
+and look for a binary counter. Check decoder blanking pin 4.</li>
+<li><strong>The digits count together.</strong> Check that U11.10 goes
+to U10.15 rather than the supply.</li>
+</ul>
+<p>Don’t move on until 09 becomes 10 reliably. We’re about to replace
+your finger with 17,150 pulses per second.</p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/rangefinder/">View playlist · 2 of 7</a><a href="/blog/rangefinder-bench/">← Previous · How long is a centimetre?</a><a href="/blog/rangefinder-clock/">Next · Give the 555 two jobs</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

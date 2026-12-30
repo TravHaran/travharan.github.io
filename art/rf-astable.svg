@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 340">
+<rect width="440" height="340" rx="14" fill="#13262e"/>
+<rect x="180" y="78" width="148" height="174" rx="8" fill="#203d45" stroke="#81daca"/>
+<text x="255" y="65" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="17">TLC555</text>
+<path d="M42 35H396M82 35V56M216 35V78M294 35V78" stroke="#ff985e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="52" y="24" fill="#ff985e" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">+5 V</text>
+<circle cx="82" cy="35" r="3" fill="#ff985e"/>
+<circle cx="216" cy="35" r="3" fill="#ff985e"/>
+<circle cx="294" cy="35" r="3" fill="#ff985e"/>
+<g transform="translate(82 56) rotate(90)">
+<path d="M0 0H6L10 -6 17 6 24 -6 31 6 38 -6 42 0H48" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="50" y="85" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">RA</text>
+<path d="M82 104V135M82 119H180" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="82" cy="119" r="4" fill="#85dec9"/>
+<g transform="translate(82 135) rotate(90)">
+<path d="M0 0H6L10 -6 17 6 24 -6 31 6 38 -6 42 0H48" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="50" y="166" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">RB</text>
+<path d="M82 183V241M82 205H150V165H180M150 205V222H180" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="82" cy="205" r="4" fill="#85dec9"/>
+<circle cx="150" cy="205" r="4" fill="#85dec9"/>
+<path d="M82 241v12m-14 0h28m-28 7h28m-14 0v15" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="51" y="264" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">C</text>
+<path d="M82 275V304M216 252V304M294 252V264M294 298V304M328 158H402" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M294 264v12m-14 0h28m-28 7h28m-14 0v15" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M70 304h24m-19 5h14m-10 5h6" stroke="#77949d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M204 304h24m-19 5h14m-10 5h6" stroke="#77949d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M282 304h24m-19 5h14m-10 5h6" stroke="#77949d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="346" y="287" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">10 nF</text>
+<text x="216" y="100" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">8</text>
+<text x="294" y="100" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">4</text>
+<text x="196" y="125" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">7</text>
+<text x="196" y="171" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">6</text>
+<text x="196" y="228" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">2</text>
+<text x="216" y="244" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">1</text>
+<text x="294" y="244" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">5</text>
+<text x="312" y="164" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">3</text>
+<text x="371" y="145" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">OUT</text>
+</svg>

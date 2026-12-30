@@ -1,408 +1,65 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-
+<!doctype html>
+<html lang="en">
 <head>
-  <title>Travis Ratnaharan | Leader, Autodidact, Engineer</title>
-  <!-- Normal meta tags -->
-  <meta name="description" content="Engineering Physics student at McMaster University Passion for combining multidisciplinary technical skills for engineering design projects." />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <meta name="theme-color" content="#e47c4e">
-  <meta name="msapplication-TileColor" content="#da532c">
-  <!-- <meta name="theme-color" content="#ffffff"> -->
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- OpenGraph meta tags -->
-  <meta property="og:title" content="Travis Ratnaharan | Leader, Autodidact, Engineer">
-  <meta property="og:description" content="Engineering Physics student at McMaster University Passion for combining multidisciplinary technical skills to solve real world problems.">
-  <meta property="og:image" content="https://i.ibb.co/74MRvxv/logo.png">
-  <meta property="og:url" content="https://travharan.com">
-  <meta property="og:type" content="website" />
-
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="mybulma/css/bulma.min.css">
-  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.min.css" />
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="apple-touch-icon" sizes="180x180" href="Images/apple-touch-icon.png?">
-  <link rel="icon" type="image/png" sizes="32x32" href="Images/favicon-32x32.png?">
-  <link rel="icon" type="image/png" sizes="16x16" href="Images/favicon-16x16.png?">
-  <link rel="manifest" href="Images/site.webmanifest?">
-  <link rel="mask-icon" href="Images/safari-pinned-tab.svg?" color="#e47c4e">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotics &amp; Software | Travis Ratnaharan</title>
+<meta name="description" content="Travis Ratnaharan’s projects in robotics, computational geometry and software engineering.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
 </head>
-
 <body>
-  <div id="preloader">
-    <div id="loader">
-      <div class="spinner-box" id="loader">
-        <div class="pulse-container" id="loader1">
-          <div class="pulse-bubble pulse-bubble-1" id="loader2"></div>
-          <div class="pulse-bubble pulse-bubble-2" id="loader3"></div>
-          <div class="pulse-bubble pulse-bubble-3" id="loader4"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Hero -->
-  <section class="hero heroTop is-primary is-fullheight">
-    <!--ParticleJS Element-->
-    <div id="particles-js"></div>
-    <!-- Hero head: will stick at the top -->
-    <div class="hero-head">
-      <header class="navbar navBg is-fixed-top">
-        <div class="container">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="#section-hero">
-              <img src="Images/myLogoWhite.png" alt="Logo">
-            </a>
-            <span class="navbar-burger burger has-text-white" data-target="navbarMenuHeroC">
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
-          </div>
-
-          <div id="navbarMenuHeroC" class="navbar-menu">
-            <div class="navbar-start">
-              <a class="navbar-item " href="#section-intro">
-                Introduction
-              </a>
-              <a class="navbar-item" href="#section-projects">
-                Projects
-              </a>
-              <a class="navbar-item" href="#section-education">
-                Education
-              </a>
-              <a class="navbar-item" href="#section-skills">
-                Skills
-              </a>
-            </div>
-            <div class="navbar-end field is-grouped">
-              <a rel="noreferrer" class="navbar-item" target='_blank' href="https://github.com/TravHaran">
-                <i class="fab fa-github fa-fw"></i>
-              </a>
-              <a rel="noreferrer" class="navbar-item" target='_blank' href="https://www.linkedin.com/in/travis-ratnaharan/">
-                <i class="fab fa-linkedin-in fa-fw "></i>
-              </a>
-              <a rel="noreferrer" class="navbar-item" target='_blank' href="https://drive.google.com/file/d/1_MPnq4FlPr59RCi5DR4SAR7ckpJGRY3p/view?usp=sharing">
-                <i class="fas fa-file fa-fw fa-pull-left"></i>Resumé
-              </a>
-            </div>
-          </div>
-        </div>
-      </header>
-    </div>
-
-    <!-- Hero content: will be in the middle -->
-    <div class="hero-body" id="section-hero">
-      <div class="container has-text-centered section">
-        <figure class="image is-inline-block animated delay-2s jackInTheBox">
-          <img class="image hero-image" src="Images/myLogoFinal.png" alt="">
-        </figure>
-        <h1 class="title has-text-dark">
-          Hi, I'm Travis.
-        </h1>
-        <!-- <div class="container"> -->
-        <h1 class="title has-text-dark has-text-weight-light has-text-centered is-size-4">
-          <span class="typed-text"></span><span class="cursor">&nbsp;</span>
-        </h1>
-        <a aria-label="Scroll to intro" href="#section-intro">
-          <i class="fas fa-caret-down fa-5x has-text-dark arrowMargin animated infinite flash slower delay-5s"></i>
-        </a>
-      </div>
-    </div>
-  </section>
-  <!-- background animation -->
-  <div class="animation-area">
-    <ul class="box-area">
-      <li></li>
-      <li></li>
-      <li></li>
-      <li></li>
-      <li></li>
-      <li></li>
-    </ul>
-  </div>
-
-  <section class="myBody" id="myBody">
-    <!-- Introduction -->
-    <div class="section" id="section-intro">
-      <div class="container">
-        <h1 class="title is-size-3 has-text-primary">Introduction</h1>
-        <h2 class="subtitle has-text-grey-light is-size-4">A little bit about myself.</h2>
-        <div class="box">
-          <div class="content" id="content1">
-            <div>
-              <p class="is-size-5 has-text-grey-lighter">I'm a student at McMaster University studying Engineering Physics with a background in Electronics and Machine Learning. I'm currently a Deep Learning Software Engineer Intern
-                at Montreal based AI Startup, <a class="has-text-primary" href="https://www.deeplite.ai/" target='_blank'>Deeplite</a>.</p>
-                <hr>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter"> I've got a passion for Space Exploration, Robotics and AI. In my free time I enjoy playing chess, basketball, guitar, and working on side projects in the software and hardware domain!
-              </p>
-              <hr>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">I'm currently looking for Summer 2022 co-op/internship opportunities. Feel free to contact me at <a class="has-text-primary" href="mailto:ratnahat@mcmaster.ca?subject=Business%20Inquiry"
-                  target='_blank'>ratnahat@mcmaster.ca</a>
-                for business inquiries or just to chat.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- background animation -->
-    <div class="animation-area">
-      <ul class="box-area">
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-      </ul>
-    </div>
-    <!-- Projects -->
-    <div class="section" id="section-projects">
-      <div class="container">
-        <h1 class="title is-size-3 has-text-primary">Projects</h1>
-        <h2 class="subtitle has-text-grey-light is-size-4">A few projects I've worked on over the years. Check them out at <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://github.com/TravHaran">GitHub</a>.</h2>
-        <div class="box">
-          <div class="content" id="content2">
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Im.Primo: Wireless 3D Scanning & 3D Printing at your fingertips</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">Im.Primo allows users to scan objects with their phone and 3D Print it with the click of a button. The application leverages the Lidar scanner in an iPhone coupled with SLAM algorithms to scan an object and grenerate a mesh file.
-                This mesh file is then sent to a backend server which filters it and converts it into a 3D Printable STL file.
-                This STL file is then sent to a 3D printer running Octoprint on a Raspberry Pi to enable wireless printing.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Built using Python, Swift, Django, StandardCyborg API, & OctoPrint API</p>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Check it out: <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://www.youtube.com/watch?v=HLnXVU77FOM">Youtube</a>,
-                <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://devpost.com/software/imprimo">DevPost</a>, <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://github.com/TravHaran/Im.Primo">GitHub</a>
-              </p>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Print.ology: Interactive 3D Print Previews in Augmented Reality</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">Print.ology allows users to preview 3D models they'd like to print in AR to get insights into how their print would turn out.
-                The application starts off with the user uploading thier desired 3D models onto a server. The backend of the server processes the uploaded STL file and converts it into a USDZ file to enable compatibility with AR view.
-                Then the mobile app connects to the server to browse a catalogue of the models which they have uploaded.
-                From here users can select their model and view it in AR and then send it to the server to 3D print it wirelessly. This application was built during my first hackathon and actually placed in the top 3 out of over 600 contestants.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Built using Node.js, Swift, ARKit, & OctoPrint API</p>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Check it out: <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://github.com/TravHaran/Print.ology">GitHub</a>,
-                <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://devpost.com/software/print-ology">DevPost</a>
-              </p>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">SmartDrone: Autonomous Mini-Quadcopter</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">Programmed a DJI Tello drone to recognize the user’s face and autonomously track them while maintaining a set distance.
-                This project gave me an introduction to applied computer vision and was also presented at McMaster’s IBM design showcase.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Built using Python, OpenCV, and DJI Tello</p>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Check it out: <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://github.com/TravHaran/Smart_TelloDrone">GitHub</a>
-              </p>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Ultrasonic Rangefinder</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">Designed and built a breadboard prototype of an instrument to provide a readout of the distance
-                of an object from an ultrasonic sensor with a maximum range of 1 meter.
-                This was done without the aid of any micrcontroller or microprocessor, and it was designed from scratch incorporating all my knowledge from digital and analog electronics.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter"> Built using NI Multisim, 400PT160 40kHz Ultrasonic Transducers,
-                SN74HC112N J-K Flip-Flops, TLC555 Timers, Op Amps, and more.</p>
-              <br>
-              <p class="is-size-5 has-text-grey-lighter">Check out the full detailed report: <a class="has-text-primary" rel="noreferrer" target="_blank" href="https://drive.google.com/file/d/1mmmh4bmEjyC9Awng-f1uzRyN3NbLK76b/view?usp=sharing">Report</a>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- background animation -->
-    <div class="animation-area">
-      <ul class="box-area">
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-      </ul>
-    </div>
-    <!-- Education -->
-    <div class="section" id="section-education">
-      <div class="container">
-        <h1 class="title is-size-3 has-text-primary">Education</h1>
-        <h2 class="subtitle has-text-grey-light is-size-4">A brief summery of my academic journey with notable courses I've gained valuable knowlegde from.</h2>
-        <div class="box">
-          <div class="content" id="content3">
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">iB Diploma Programme: Father Michael McGivney Catholic Highschool</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter"> My highschool education
-                helped me prepare for the STEM field by taking post-secondary level
-                courses including HL Chemistry, SL Math, and SL Physics, and SL French.
-                I finished and obtained the iB diploma with 38/42 points and graduated
-                with honours and early acceptance to engineering at McMaster.</p>
-              <div class="is-hidden-desktop"><br></div>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Engineering Physics Co-op, B.Eng, Minor in CS: McMaster University</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter"> My undergraduate programme
-                has helped me to learn how to work under pressure by taking some of the most rigorous courses offered by my university.
-                The Engineering Physics program has allowed me to gain applicable knowledge in the engineering domain
-                by giving me the freedom to take courses ranging from the Software Engineering field to the Electrical Engineering field
-                with an additional fundamental knowledge in the underlying Physics used in Engineering Systems.</p>
-              <p class="is-size-5 has-text-grey-lighter">From: 2019-2024</p>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Machine Learning & Data Science Bootcamp: Zero to Mastery Academy</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">This was an extensive bootcamp I took out of interest to learn the basic concepts of Machine Learning Alogrithms and also
-                the applied theory through projects involving Pandas, Numpy, Matplotlib, Scikit-learn, and Tensorflow 2.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">From: 2020</p>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Tensorflow 2 and Keras Deep Learning Bootcamp: Pierian Data</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">This bootcamp covered
-                the fundamentals of Neural Networks in Deep Learning applications including ANNs, CNNs, RNNs, NLP, AutoEncoders, and GANs. This involved creating projects using
-              Pandas, Numpy, Matplotlib, Keras API, and Tensorflow 2.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">From: 2019</p>
-            </div>
-            <hr>
-            <div>
-              <p class="is-size-4 has-text-grey-lighter">Pytorch for Deep Learning and Computer Vision: Udemy</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">This course was the next step for me to further specialize in my interest of applying machine learning to computer vision.
-              From this course I was able to build neural networks from scratch using Pytorch for applications such as Image Recognition, Transfer Learning, and Style Transfer.</p>
-              <div class="is-hidden-desktop"><br></div>
-              <p class="is-size-5 has-text-grey-lighter">From: 2021</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- background animation -->
-    <div class="animation-area">
-      <ul class="box-area">
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-      </ul>
-    </div>
-    <!-- Skills -->
-    <div class="section" id="section-skills">
-      <div class="container">
-        <h1 class="title is-size-3 has-text-primary">Skills</h1>
-        <h2 class="subtitle has-text-grey-light is-size-4">Some notable technical skills I've acquired over the years.</h2>
-        <div class="box">
-          <div class="content" id="content4">
-            <div class="skill1">
-              <p class="is-size-4 has-text-grey-lighter">Programming</p>
-              <p class="is-size-5 has-text-grey-lighter">The languages and tools that I'm most familiar with:
-                <ul class="is-size-6 has-text-grey-lighter">
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Git/GitHub:</p> I use GitHub extensively in my software projects and doing so has allowed me to leverage Git version control to enable me to work efficiently in development teams.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Python:</p> As the first programming language I learned, I've thoroughly enjoyed using Python across multiple domains and find it very useful for rapid prototyping.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Java:</p> This programming language was used in my data structures and algorithms course and was very helpful in helping me understand advanced algorithmic concepts.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">C:</p> As a firmware engineer I use C heavily when working with embedded systems such as FPGAs, Microprocessors, and Microcontrollers.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Matlab:</p> I've learned to become comfortable with using Matlab for scientific programming through undergraduate courses such as Engineering Numerical Methods and extracurricular clubs such as Formula SAE.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">HTML/CSS:</p> I picked up this skill to enable me to learn web development, and I had so much fun that I used it to build this website!</li>
-                </ul>
-              </p>
-            </div>
-            <hr>
-            <div class="skill2">
-              <p class="is-size-4 has-text-grey-lighter">Machine Learning</p>
-              <p class="is-size-5 has-text-grey-lighter">The frameworks and libraries I use the most in my Machine Learning workflow:
-                <ul class="is-size-6 has-text-grey-lighter">
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Numpy:</p> A fundamental and powerful tool for scientific calculations that I use on datasets.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Matplotlib:</p> An excellent library I use frequently for data visualisation</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Pandas:</p> This is an essenital tool I use for preparing data for a variety of models.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Scikit-Learn:</p> Due to its compatibility with common ML libraries such as Pandas, I've found Scikit-Learn to be an excellent tool for deploying standard ML algorithms.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Tensorflow:</p> An extremely powerful tool I use to build and implement Deep Learning models.</li>
-                </ul>
-              </p>
-            </div>
-            <hr>
-            <div class="skill3">
-              <p class="is-size-4 has-text-grey-lighter">Hardware</p>
-              <p class="is-size-5 has-text-grey-lighter">The skills and tools that help me the most for projects in the hardware domain:
-                <ul class="is-size-6 has-text-grey-lighter">
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Analog & Digital Ciruit Components:</p> I've enjoyed using a variety of anolog components and IC chips
-                    to apply theory from the classroom to my breadboarding projects.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">Oscilloscopes & Multimeters:</p> I've spent countless hours in labs debugging and I've learned that these are essential tools for ensuring the functionality of any electronics project.</li>
-                  <li><p class="is-size-6 has-text-weight-bold has-text-primary">FPGAs, Micrprocessors, Microcontrollers:</p> I've worked heavily on the FPGA and softcore Microprocessor
-                    on board the NEUDOSE Cube Satellite's Payload, and I continue to gain an understanding of microcontrollers through electronics projects and coursework.</li>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    </secion>
-
-    <!-- Contact Disclaimer -->
-    <section class="hero is-dark is-bold" id="footer">
-      <div class="hero-body">
-        <div class="container">
-          <div class="level">
-            <div class="level-left">
-              <h1>
-                Built by Travis Ratnaharan using HTML, CSS, and JavaScript.
-              </h1>
-            </div>
-            <div class="level-right">
-              <h1>
-                I'm always available for a chat.
-                <br>
-                Say hi at <a class="has-text-primary" href="mailto:ratnahat@mcmaster.ca?Subject=Let's%20Talk" target="_top">ratnahat@mcmaster.ca</a>!
-              </h1>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script>
-      particlesJS.load('particles-js',
-        'particles.json',
-        function() {
-          console.log('particles.json loaded...');
-        });
-    </script>
-
-    <script src="js/csi.min.js"></script>
-    <script defer src="https://use.fontawesome.com/releases/v5.3.1/js/all.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    <script src="js/script.js"></script>
-    <script src="js/typewriter.js"></script>
-    <script>
-      new WOW().init();
-    </script>
-</body>
-
-</html>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main">
+<section class="hero"><div class="wrap intro">
+<div><small>Robotics &amp; Engineering</small>
+<h1>Hi, I’m Travis<span>.</span></h1>
+<p>I enjoy solving hard problems in robotics.</p>
+<div class="actions"><a class="button" href="#projects">View projects ↓</a>
+<a href="/blog/">Read the blog →</a></div></div>
+<figure><button id="shape" type="button" aria-label="Show particle wave">
+<canvas width="1280" height="860" aria-hidden="true"></canvas>
+</button></figure>
+</div></section>
+<script defer src="/terrain.js"></script>
+<section class="wrap block" id="projects">
+<div class="heading"><h2>Selected projects<span>.</span></h2><a href="https://github.com/TravHaran?tab=repositories">All on GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></div>
+<div class="cards"><a class="card" href="/projects/pathlab/">
+<img loading="lazy" src="/art/pathlab.svg" width="400" height="220" alt="">
+<div><small>Motion planning</small><h3>PathLab <span><svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></span></h3>
+<p>Compare how three search algorithms navigate the same field of polygonal obstacles.</p><div class="stack">C++ · SFML</div></div></a><a class="card" href="/projects/rangefinder/">
+<img loading="lazy" src="/art/echo.svg" width="400" height="220" alt="">
+<div><small>Electronics</small><h3>Ultrasonic Rangefinder <span><svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></span></h3>
+<p>Measure distance with a burst of ultrasound, a pair of transducers and a breadboard full of logic.</p><div class="stack">Analog circuits · Digital logic</div></div></a><a class="card" href="/projects/codesense/">
+<img loading="lazy" src="/art/search.svg" width="400" height="220" alt="">
+<div><small>Developer tools</small><h3>CodeSense <span><svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></span></h3>
+<p>Ask a question across repositories and find the files behind the answer.</p><div class="stack">Python · FastAPI · RAG</div></div></a><a class="card" href="/projects/arm/">
+<img loading="lazy" src="/art/arm.svg" width="400" height="220" alt="">
+<div><small>Robotics</small><h3>Robot Arm Simulator <span><svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></span></h3>
+<p>Explore forward and inverse kinematics by moving the joints of a simulated robot arm.</p><div class="stack">C++ · OpenGL · Eigen</div></div></a><a class="card" href="/projects/imprimo/">
+<img loading="lazy" src="/art/primo.svg" width="400" height="220" alt="">
+<div><small>3D scanning</small><h3>Im.Primo <span><svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></span></h3>
+<p>Turn a phone scan into a 3D model you can preview and prepare for printing.</p><div class="stack">Swift · Python · Meshmixer</div></div></a><a class="card" href="/projects/tracker/">
+<img loading="lazy" src="/art/tracker.svg" width="400" height="220" alt="">
+<div><small>Software engineering</small><h3>Source Line Tracker <span><svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></span></h3>
+<p>Trace a line of code across revisions, even when a method moves and its contents change.</p><div class="stack">Python · Git</div></div></a></div></section>
+<section class="wrap block"><div class="heading"><h2>From the blog<span>.</span></h2><a href="/blog/">All posts →</a></div><a class="entry" href="/blog/replaying-rrt/"><small><time datetime="2026-12-30">Dec 30, 2026</time> · Motion planning</small>
+<h3>PathLab — How should we replay a growing tree? <span>→</span></h3><p>A design note on adding RRT to a visualizer built around graph search.</p></a><a class="entry" href="/blog/line-identity/"><small><time datetime="2026-12-20">Dec 20, 2026</time> · Software engineering</small>
+<h3>Source Line Tracker — Which closing brace is which? <span>→</span></h3><p>Why identical text can be weak evidence when tracking code through a refactor.</p></a><a class="entry" href="/blog/pathlab-clearance/"><small><time datetime="2026-10-14">Oct 14, 2026</time> · PathLab · Part 6</small>
+<h3>PathLab — Will the robot fit through the gap? <span>→</span></h3><p>What changes when the robot has a radius, and why two safe waypoints can still make an unsafe move.</p></a></section>
+<section class="wrap block about" id="about">
+<img src="/Images/profile.png" width="190" height="190" loading="lazy" alt="Travis Ratnaharan">
+<div><h2>About me<span>.</span></h2>
+<p>I hold a B.Eng. in Engineering Physics from McMaster University. I’m pursuing a Bachelor of Computer Science at the University of Windsor and expect to graduate in 2027.</p>
+<p>I enjoy tackling challenging engineering problems, especially those that bring together physics, mathematics and computer science.</p>
+<p><a href="mailto:travharan@gmail.com">Get in touch <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></p></div></section></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

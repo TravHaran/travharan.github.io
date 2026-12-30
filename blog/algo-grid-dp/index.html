@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Counting paths with two coordinates | Travis Ratnaharan</title>
+<meta name="description" content="Work backward through a grid where every move goes right or down.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-grid-dp/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 53 of 60</a><h1>Counting paths with two coordinates</h1><small><time datetime="2025-01">Jan 2025</time> · Dynamic programming</small><p class="lead">Work backward through a grid where every move goes right or down.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-grid-dp-brute-force">Brute Force</a></li><li><a href="#algo-grid-dp-top-down-with-memoization">Top Down with Memoization</a></li><li><a href="#algo-grid-dp-bottom-up-with-tabulation">Bottom Up with Tabulation</a></li></ol></details><div class="lesson"><p>
+<strong>Consider the following problem statement</strong>
+</p>
+<p>
+You are given a grid of n rows and m columns, count the number of unique paths from the top left to the bottom right. You are only allowed to move down or to the right.
+</p>
+<figure class="note">
+<img src="/figures/104.webp" alt="Count routes from the top left to the bottom right using only right and down moves." loading="lazy" decoding="async">
+<figcaption>
+Count routes from the top left to the bottom right using only right and down moves.
+</figcaption>
+</figure>
+<p>
+Note that since we can only move down or right, every single path will be of the same length.
+</p>
+<h2 id="algo-grid-dp-brute-force">Brute Force</h2>
+<p>
+The brute force approach is to think of this as a graph problem and apply dfs to traverse this grid in a recursive fashion as follows:
+</p>
+<div class="sourceCode" id="algo-grid-dp-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-grid-dp-cb1-1"><span class="co">// Time: O(2^(n+m)), Space: O(n+m)</span></span>
+<span id="algo-grid-dp-cb1-2"><span class="dt">int</span> bruteForce<span class="op">(</span><span class="dt">int</span> r<span class="op">,</span> <span class="dt">int</span> c<span class="op">,</span> <span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> cols<span class="op">){</span></span>
+<span id="algo-grid-dp-cb1-3">    <span class="cf">if</span><span class="op">(</span>r<span class="op">==</span>rows <span class="op">||</span> c<span class="op">==</span>cols<span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// out of bounds</span></span>
+<span id="algo-grid-dp-cb1-4">    <span class="cf">if</span><span class="op">(</span>r<span class="op">==</span>rows<span class="op">-</span><span class="dv">1</span> <span class="op">||</span> c<span class="op">==</span>cols<span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="co">// reached target</span></span>
+<span id="algo-grid-dp-cb1-5">    <span class="cf">return</span> <span class="op">(</span>bruteForce<span class="op">(</span>r<span class="op">+</span><span class="dv">1</span><span class="op">,</span> c<span class="op">,</span> rows<span class="op">,</span> cols<span class="op">)</span> <span class="op">+</span> bruteForce<span class="op">(</span>r<span class="op">,</span> c<span class="op">+</span><span class="dv">1</span><span class="op">,</span> rows<span class="op">,</span> cols<span class="op">));</span></span>
+<span id="algo-grid-dp-cb1-6"><span class="op">}</span></span>
+<span id="algo-grid-dp-cb1-7"></span>
+<span id="algo-grid-dp-cb1-8"><span class="dt">int</span> countPaths<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> cols<span class="op">){</span></span>
+<span id="algo-grid-dp-cb1-9">    <span class="cf">return</span> bruteForce<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> rows<span class="op">,</span> cols<span class="op">);</span></span>
+<span id="algo-grid-dp-cb1-10"><span class="op">}</span></span></code></pre></div>
+<p>The recursion has at most rows + cols levels. With two branches per call, O(2^(rows + cols)) is a loose bound on time. The stack holds only one path at a time.</p>
+<h2 id="algo-grid-dp-top-down-with-memoization">Top Down with Memoization</h2>
+<p>Different routes arrive at the same coordinates. The number of ways to finish from (r, c) depends only on those coordinates. Cache that count once per cell for O(rows × cols) time.</p>
+<div class="sourceCode" id="algo-grid-dp-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-grid-dp-cb2-1"><span class="co">// Time &amp; Space: O(n*m)</span></span>
+<span id="algo-grid-dp-cb2-2"><span class="dt">int</span> memo<span class="op">(</span><span class="dt">int</span> r<span class="op">,</span> <span class="dt">int</span> c<span class="op">,</span> <span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> cols<span class="op">,</span> vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> cache<span class="op">){</span></span>
+<span id="algo-grid-dp-cb2-3">    <span class="cf">if</span><span class="op">(</span>r<span class="op">==</span>rows <span class="op">||</span> c<span class="op">==</span>cols<span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// out of bounds</span></span>
+<span id="algo-grid-dp-cb2-4">    <span class="cf">if</span><span class="op">(</span>cache<span class="op">[</span>r<span class="op">][</span>c<span class="op">]</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">return</span> cache<span class="op">[</span>r<span class="op">][</span>c<span class="op">];</span> <span class="co">// return cached result</span></span>
+<span id="algo-grid-dp-cb2-5">    <span class="cf">if</span><span class="op">(</span>r<span class="op">==</span>rows<span class="op">-</span><span class="dv">1</span> <span class="op">||</span> c<span class="op">==</span>cols<span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="co">// reached target</span></span>
+<span id="algo-grid-dp-cb2-6">    cache<span class="op">[</span>r<span class="op">][</span>c<span class="op">]=(</span>memo<span class="op">(</span>r<span class="op">+</span><span class="dv">1</span><span class="op">,</span> c<span class="op">,</span> rows<span class="op">,</span> cols<span class="op">,</span> cache<span class="op">)</span> <span class="op">+</span> memo<span class="op">(</span>r<span class="op">,</span> c<span class="op">+</span><span class="dv">1</span><span class="op">,</span> rows<span class="op">,</span> cols<span class="op">,</span> cache<span class="op">));</span></span>
+<span id="algo-grid-dp-cb2-7">    <span class="cf">return</span> cache<span class="op">[</span>r<span class="op">][</span>c<span class="op">];</span></span>
+<span id="algo-grid-dp-cb2-8"><span class="op">}</span></span>
+<span id="algo-grid-dp-cb2-9"></span>
+<span id="algo-grid-dp-cb2-10"><span class="dt">int</span> countPaths<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> cols<span class="op">){</span></span>
+<span id="algo-grid-dp-cb2-11">    vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> cache<span class="op">(</span>rows<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>cols<span class="op">,</span> <span class="dv">0</span><span class="op">));</span></span>
+<span id="algo-grid-dp-cb2-12">    <span class="cf">return</span> memo<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> rows<span class="op">,</span> cols<span class="op">,</span> cache<span class="op">);</span></span>
+<span id="algo-grid-dp-cb2-13"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-grid-dp-bottom-up-with-tabulation">Bottom Up with Tabulation</h2>
+<p>
+let’s take a closer look at what our top down memoization solution is doing:
+</p>
+<figure class="note">
+<img src="/figures/105.webp" alt="Each cell sums the counts immediately below and to its right." loading="lazy" decoding="async">
+<figcaption>
+Each cell sums the counts immediately below and to its right.
+</figcaption>
+</figure>
+<p>
+We see that in the last columns and last row the number of unique paths can only be 1 since we can either only move down or only move right. Then taking a look at the other cells in the grid we see that the count of the number of unique paths from that cell is equal to the count of the cell below it plus the count of the cell to the right.
+</p>
+<p>Fill the table from the bottom right toward the top left. The answer lives at [0, 0]. The full table takes O(rows × cols) time and space.</p>
+<p>
+However notice that at any cell we only ever need the current row and the row below it. Therefore instead of storing a 2D grid we can solve this problem by only storing the current row for which we are trying to compute the count and the previous row for which we have already computed the count. This ultimately reduces our time complexity to O(m) where m is the size of a row.
+</p>
+<div class="sourceCode" id="algo-grid-dp-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-grid-dp-cb3-1"><span class="co">// Time: O(n*m), Space: O(m)</span></span>
+<span id="algo-grid-dp-cb3-2"><span class="dt">int</span> countPaths<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> cols<span class="op">){</span></span>
+<span id="algo-grid-dp-cb3-3">    <span class="co">// initialize the previous row to be of zeros</span></span>
+<span id="algo-grid-dp-cb3-4">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> prev<span class="op">(</span>cols<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-grid-dp-cb3-5">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> rows<span class="op">-</span><span class="dv">1</span><span class="op">;</span> i <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--){</span></span>
+<span id="algo-grid-dp-cb3-6">        <span class="co">// initialize current row of zeros</span></span>
+<span id="algo-grid-dp-cb3-7">        <span class="co">// set last element to 1, since last column always have count of 1</span></span>
+<span id="algo-grid-dp-cb3-8">        vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> cur<span class="op">(</span>cols<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-grid-dp-cb3-9">        cur<span class="op">[</span>cols<span class="op">-</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-grid-dp-cb3-10">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> cols<span class="op">-</span><span class="dv">2</span><span class="op">;</span> j <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> j<span class="op">--){</span></span>
+<span id="algo-grid-dp-cb3-11">            <span class="dt">int</span> down <span class="op">=</span> prev<span class="op">[</span>j<span class="op">];</span></span>
+<span id="algo-grid-dp-cb3-12">            <span class="dt">int</span> right <span class="op">=</span> cur<span class="op">[</span>j<span class="op">+</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="algo-grid-dp-cb3-13">            cur<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span> right <span class="op">+</span> down<span class="op">;</span></span>
+<span id="algo-grid-dp-cb3-14">        <span class="op">}</span></span>
+<span id="algo-grid-dp-cb3-15">        <span class="co">// update previous row</span></span>
+<span id="algo-grid-dp-cb3-16">        prev <span class="op">=</span> cur<span class="op">;</span></span>
+<span id="algo-grid-dp-cb3-17">    <span class="op">}</span></span>
+<span id="algo-grid-dp-cb3-18">    <span class="co">// return final count in top left element</span></span>
+<span id="algo-grid-dp-cb3-19">    <span class="cf">return</span> prev<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="algo-grid-dp-cb3-20"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why does the last row start with all ones?
+</summary>
+<p>
+There is exactly one way to finish from any cell there. Only right moves remain.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 53 of 60</a><a href="/blog/algo-fibonacci/">← Previous · From Fibonacci to dynamic programming</a><a href="/blog/algo-knapsack/">Next · 0/1 knapsack</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Longest common subsequence | Travis Ratnaharan</title>
+<meta name="description" content="Align two strings by matching equal characters or skipping one side.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-lcs/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 56 of 60</a><h1>Longest common subsequence</h1><small><time datetime="2025-01">Jan 2025</time> · Dynamic programming</small><p class="lead">Align two strings by matching equal characters or skipping one side.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-lcs-example">Example</a></li><li><a href="#algo-lcs-problem-definition">Problem Definition</a></li><li><a href="#algo-lcs-brute-force">Brute Force</a></li><li><a href="#algo-lcs-memoization">Memoization</a></li><li><a href="#algo-lcs-tabulation">Tabulation</a></li><li><a href="#algo-lcs-space-optimized-tabulation">Space Optimized Tabulation</a></li></ol></details><div class="lesson"><p>
+The Longest Common Subsequence (LCS) problem is a classic problem in dynamic programming. Given two sequences (or strings), the goal is to find the longest subsequence that is present in both sequences. A subsequence is a sequence derived from another sequence by deleting some or no elements without changing the order of the remaining elements.
+</p>
+<h2 id="algo-lcs-example">Example</h2>
+<p>
+<strong>Consider two strings</strong>
+</p>
+<ul>
+<li>
+X = “ABCBDAB”
+</li>
+<li>
+Y = “BDCAB”
+</li>
+</ul>
+<p>
+The longest common subsequence here is “BCAB”, and its length is 4.
+</p>
+<h2 id="algo-lcs-problem-definition">Problem Definition</h2>
+<p>
+Given two sequences X and Y, find the length of the longest subsequence that is present in both X and Y.
+</p>
+<h2 id="algo-lcs-brute-force">Brute Force</h2>
+<p>
+Let’s consider that we have two strings s1 = “ADCB”, and s2 = “ABC”, we could take a brute force approach to finding the longest common subsequence by starting with the first character in both strings and checking if they are equal to each other. If they are equal we know to increment our length. If they are not equal we know that we can either move the pointer in the first string or the second second string and check equivalency again. Repeating this process would lead to the following decision tree:
+</p>
+<figure class="note">
+<img src="/figures/110.webp" alt="The decision tree for ADCB and ABC has a longest common subsequence of length 2." loading="lazy" decoding="async">
+<figcaption>
+The decision tree for ADCB and ABC has a longest common subsequence of length 2.
+</figcaption>
+</figure>
+<p>
+We can see from above that our base case would be when either of the pointer’s exceed their respective string length. The height of the decision tree is the combined length of both strings since that represents how many times we can move the pointers. This gives us a time complexity of 2^(n+m), with a space complexity of the combined length of both strings.
+</p>
+<div class="sourceCode" id="algo-lcs-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lcs-cb1-1"><span class="dt">int</span> dfsHelper<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> <span class="dt">int</span> j<span class="op">,</span> string<span class="op">&amp;</span> s1<span class="op">,</span> string<span class="op">&amp;</span> s2<span class="op">){</span></span>
+<span id="algo-lcs-cb1-2">    <span class="cf">if</span><span class="op">(</span>i <span class="op">&gt;=</span> s1<span class="op">.</span>size<span class="op">()</span> <span class="op">||</span> j <span class="op">&gt;=</span> s2<span class="op">.</span>size<span class="op">())</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-lcs-cb1-3">    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-lcs-cb1-4">    <span class="cf">if</span><span class="op">(</span>s1<span class="op">[</span>i<span class="op">]==</span>s2<span class="op">[</span>j<span class="op">])</span> count <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> dfsHelper<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> j<span class="op">+</span><span class="dv">1</span><span class="op">,</span> s1<span class="op">,</span> s2<span class="op">);</span></span>
+<span id="algo-lcs-cb1-5">    <span class="cf">else</span> count <span class="op">=</span> max<span class="op">(</span>dfsHelper<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> j<span class="op">,</span> s1<span class="op">,</span> s2<span class="op">),</span> dfsHelper<span class="op">(</span>i<span class="op">,</span> j<span class="op">+</span><span class="dv">1</span><span class="op">,</span> s1<span class="op">,</span> s2<span class="op">));</span></span>
+<span id="algo-lcs-cb1-6">    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="algo-lcs-cb1-7"><span class="op">}</span></span>
+<span id="algo-lcs-cb1-8"></span>
+<span id="algo-lcs-cb1-9"><span class="co">// Time: O(2^(n+m)), Space: O(n+m)</span></span>
+<span id="algo-lcs-cb1-10"><span class="dt">int</span> dfs<span class="op">(</span>string s1<span class="op">,</span> string s2<span class="op">){</span></span>
+<span id="algo-lcs-cb1-11">    <span class="cf">return</span> dfsHelper<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> s1<span class="op">,</span> s2<span class="op">);</span></span>
+<span id="algo-lcs-cb1-12"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-lcs-memoization">Memoization</h2>
+<p>
+Taking a look at the decision tree of the brute force approach we see that there is repeated work that occurs, and we can prevent this by caching the output of our function calls.
+</p>
+<p>
+We can use a 2D array to represent the indexes of both strings, since we know our solution space is of the size n*m. The approach would be as follows:
+</p>
+<div class="sourceCode" id="algo-lcs-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lcs-cb2-1"><span class="dt">int</span> memo<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> <span class="dt">int</span> j<span class="op">,</span> string<span class="op">&amp;</span> s1<span class="op">,</span> string<span class="op">&amp;</span> s2<span class="op">,</span> vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> cache<span class="op">){</span></span>
+<span id="algo-lcs-cb2-2">    <span class="cf">if</span><span class="op">(</span>i <span class="op">&gt;=</span> s1<span class="op">.</span>size<span class="op">()</span> <span class="op">||</span> j <span class="op">&gt;=</span> s2<span class="op">.</span>size<span class="op">())</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-lcs-cb2-3">    <span class="cf">if</span><span class="op">(</span>cache<span class="op">[</span>i<span class="op">][</span>j<span class="op">]!=</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="cf">return</span> cache<span class="op">[</span>i<span class="op">][</span>j<span class="op">];</span></span>
+<span id="algo-lcs-cb2-4">    cache<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-lcs-cb2-5">    <span class="cf">if</span><span class="op">(</span>s1<span class="op">[</span>i<span class="op">]==</span>s2<span class="op">[</span>j<span class="op">])</span> cache<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> memo<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> j<span class="op">+</span><span class="dv">1</span><span class="op">,</span> s1<span class="op">,</span> s2<span class="op">,</span> cache<span class="op">);</span></span>
+<span id="algo-lcs-cb2-6">    <span class="cf">else</span> cache<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> max<span class="op">(</span>memo<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> j<span class="op">,</span> s1<span class="op">,</span> s2<span class="op">,</span> cache<span class="op">),</span> memo<span class="op">(</span>i<span class="op">,</span>j<span class="op">+</span><span class="dv">1</span><span class="op">,</span>s1<span class="op">,</span>s2<span class="op">,</span>cache<span class="op">));</span></span>
+<span id="algo-lcs-cb2-7">    <span class="cf">return</span> cache<span class="op">[</span>i<span class="op">][</span>j<span class="op">];</span></span>
+<span id="algo-lcs-cb2-8"><span class="op">}</span></span>
+<span id="algo-lcs-cb2-9"></span>
+<span id="algo-lcs-cb2-10"><span class="co">// Time: O(n*m), Space: O(n*m + n + m)</span></span>
+<span id="algo-lcs-cb2-11"><span class="dt">int</span> memoization<span class="op">(</span>string s1<span class="op">,</span> string s2<span class="op">){</span></span>
+<span id="algo-lcs-cb2-12">    <span class="dt">int</span> n <span class="op">=</span> s1<span class="op">.</span>size<span class="op">(),</span> m <span class="op">=</span> s2<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-lcs-cb2-13">    vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> cache<span class="op">(</span>n<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>m<span class="op">,</span> <span class="op">-</span><span class="dv">1</span><span class="op">));</span></span>
+<span id="algo-lcs-cb2-14">    <span class="cf">return</span> memo<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> s1<span class="op">,</span> s2<span class="op">,</span> cache<span class="op">);</span></span>
+<span id="algo-lcs-cb2-15"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-lcs-tabulation">Tabulation</h2>
+<p>
+We can solve this problem iteratively with a 2D array by visualizing our solution space as a n+1*m+1 grid.
+</p>
+<p>
+<strong>NOTE</strong> · we offset the column &amp; row length by 1 to handle edgecases in a more elegant manner
+</p>
+<p>
+We will iterate through each cell in our grid
+</p>
+<p>
+If characters, i.e s1[i+1]==s2[j+1] are equal then we know that the current cell value is equal to the value at grid[i][j] + 1. This is because we know that when we found two of the same characters we would increment both i and j pointers, which means that we need to reference the top left diagonal cell.
+</p>
+<p>
+If they are not equal then we know we need to get the max of the cell to the left and the cell above. This is because the cell above represents the subsequence with only i incremented and the cell to the right represents the subsequence with only j incremented.
+</p>
+<figure class="note">
+<img src="/figures/111.webp" alt="Each cell takes a diagonal match or inherits the better neighboring score." loading="lazy" decoding="async">
+<figcaption>
+Each cell takes a diagonal match or inherits the better neighboring score.
+</figcaption>
+</figure>
+<div class="sourceCode" id="algo-lcs-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lcs-cb3-1"><span class="co">// Time: O(n*m), Space: O(n*m + n + m)</span></span>
+<span id="algo-lcs-cb3-2"><span class="dt">int</span> trueDP<span class="op">(</span>string s1<span class="op">,</span> string s2<span class="op">){</span></span>
+<span id="algo-lcs-cb3-3">    <span class="co">// initialize solution space to zeros</span></span>
+<span id="algo-lcs-cb3-4">    <span class="dt">int</span> n <span class="op">=</span> s1<span class="op">.</span>size<span class="op">(),</span> m <span class="op">=</span> s2<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-lcs-cb3-5">    vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> dp<span class="op">(</span>n<span class="op">+</span><span class="dv">1</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>m<span class="op">+</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">));</span></span>
+<span id="algo-lcs-cb3-6">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-lcs-cb3-7">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> m<span class="op">;</span> j<span class="op">++){</span></span>
+<span id="algo-lcs-cb3-8">            <span class="cf">if</span><span class="op">(</span>s1<span class="op">[</span>i<span class="op">]==</span>s2<span class="op">[</span>j<span class="op">])</span> dp<span class="op">[</span>i<span class="op">+</span><span class="dv">1</span><span class="op">][</span>j<span class="op">+</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> dp<span class="op">[</span>i<span class="op">][</span>j<span class="op">];</span></span>
+<span id="algo-lcs-cb3-9">            <span class="cf">else</span> dp<span class="op">[</span>i<span class="op">+</span><span class="dv">1</span><span class="op">][</span>j<span class="op">+</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> max<span class="op">(</span>dp<span class="op">[</span>i<span class="op">][</span>j<span class="op">+</span><span class="dv">1</span><span class="op">],</span> dp<span class="op">[</span>i<span class="op">+</span><span class="dv">1</span><span class="op">][</span>j<span class="op">]);</span></span>
+<span id="algo-lcs-cb3-10">        <span class="op">}</span></span>
+<span id="algo-lcs-cb3-11">    <span class="op">}</span></span>
+<span id="algo-lcs-cb3-12">    <span class="cf">return</span> dp<span class="op">[</span>n<span class="op">][</span>m<span class="op">];</span></span>
+<span id="algo-lcs-cb3-13"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-lcs-space-optimized-tabulation">Space Optimized Tabulation</h2>
+<p>
+We can reduce the space complexity to be O(m) once we realize that we only ever need to reference the current row and the one above it.
+</p>
+<p>
+<strong>Note</strong> · We can further optimize the space to be O(min(n, m)) by always choosing the smaller string to be indexed in our dp array.
+</p>
+<p>
+This can be elegantly done in c++ using the swap method to make sure string s2 is always the string with the smaller length:
+</p>
+<div class="sourceCode" id="algo-lcs-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lcs-cb4-1"><span class="cf">if</span><span class="op">(</span>s1<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;</span> s2<span class="op">.</span>size<span class="op">()){</span></span>
+<span id="algo-lcs-cb4-2">    swap<span class="op">(</span>s1<span class="op">,</span> s2<span class="op">);</span></span>
+<span id="algo-lcs-cb4-3"><span class="op">}</span></span></code></pre></div>
+<p>
+so the modified approach would be as follows
+</p>
+<div class="sourceCode" id="algo-lcs-cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-lcs-cb5-1"><span class="co">// Time: O(n*m), Space: O(m)</span></span>
+<span id="algo-lcs-cb5-2"><span class="dt">int</span> optimizedDP<span class="op">(</span>string s1<span class="op">,</span> string s2<span class="op">){</span></span>
+<span id="algo-lcs-cb5-3">    <span class="cf">if</span><span class="op">(</span>s1<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;</span> s2<span class="op">.</span>size<span class="op">())</span> swap<span class="op">(</span>s1<span class="op">,</span> s2<span class="op">);</span></span>
+<span id="algo-lcs-cb5-4">    <span class="dt">int</span> n <span class="op">=</span> s1<span class="op">.</span>size<span class="op">(),</span> m <span class="op">=</span> s2<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-lcs-cb5-5">    <span class="co">// initialize previous row to zeros</span></span>
+<span id="algo-lcs-cb5-6">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> dp<span class="op">(</span>m<span class="op">+</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-lcs-cb5-7">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> curRow<span class="op">;</span></span>
+<span id="algo-lcs-cb5-8">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-lcs-cb5-9">        <span class="co">// initialize current row to zeros</span></span>
+<span id="algo-lcs-cb5-10">        curRow <span class="op">=</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>m<span class="op">+</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-lcs-cb5-11">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> m<span class="op">;</span> j<span class="op">++){</span></span>
+<span id="algo-lcs-cb5-12">            <span class="cf">if</span><span class="op">(</span>s1<span class="op">[</span>i<span class="op">]==</span>s2<span class="op">[</span>j<span class="op">])</span> curRow<span class="op">[</span>j<span class="op">+</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> dp<span class="op">[</span>j<span class="op">];</span></span>
+<span id="algo-lcs-cb5-13">            <span class="cf">else</span> curRow<span class="op">[</span>j<span class="op">+</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> max<span class="op">(</span>curRow<span class="op">[</span>j<span class="op">],</span> dp<span class="op">[</span>j<span class="op">+</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="algo-lcs-cb5-14">        <span class="op">}</span></span>
+<span id="algo-lcs-cb5-15">        <span class="co">// set previous row to current row</span></span>
+<span id="algo-lcs-cb5-16">        dp <span class="op">=</span> curRow<span class="op">;</span></span>
+<span id="algo-lcs-cb5-17">    <span class="op">}</span></span>
+<span id="algo-lcs-cb5-18">    <span class="cf">return</span> dp<span class="op">[</span>m<span class="op">];</span></span>
+<span id="algo-lcs-cb5-19"><span class="op">}</span></span></code></pre></div>
+<p>The shorter string determines the row length. Keeping only two rows computes the length but discards the decisions needed to read a particular subsequence back from the full table.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>How does a subsequence differ from a substring?
+</summary>
+<p>
+A subsequence can skip positions while preserving order. A substring occupies one contiguous interval.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 56 of 60</a><a href="/blog/algo-unbounded/">← Previous · Unbounded knapsack</a><a href="/blog/algo-lis/">Next · Longest increasing subsequence</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

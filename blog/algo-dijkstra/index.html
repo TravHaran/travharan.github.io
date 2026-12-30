@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Dijkstra’s shortest paths | Travis Ratnaharan</title>
+<meta name="description" content="Read tentative distances from a min-heap and settle the nearest unvisited node.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-dijkstra/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 48 of 60</a><h1>Dijkstra’s shortest paths</h1><small><time datetime="2025-01">Jan 2025</time> · Graphs</small><p class="lead">Read tentative distances from a min-heap and settle the nearest unvisited node.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-dijkstra-key-concepts">Key Concepts</a></li><li><a href="#algo-dijkstra-steps-of-dijkstras-algorithm">Steps of Dijkstra’s Algorithm</a></li><li><a href="#algo-dijkstra-complexity">Complexity</a></li><li><a href="#algo-dijkstra-summary">Summary</a></li></ol></details><div class="lesson"><p>A shortest path can use several cheap edges in place of one expensive edge. Dijkstra’s algorithm finds the minimum total cost from a source to every reachable vertex. It assumes nonnegative weights.</p>
+<h2 id="algo-dijkstra-key-concepts">Key Concepts</h2>
+<ul>
+<li>
+<strong>Graph Representation</strong> · The graph is represented using an adjacency list or an adjacency matrix. Each edge has a weight (or cost), which represents the distance or cost to traverse that edge.
+</li>
+<li>
+<strong>Priority Queue</strong> · Dijkstra’s algorithm uses a priority queue (often implemented with a min-heap) to efficiently retrieve the node with the smallest tentative distance.
+</li>
+<li>
+<strong>Tentative Distance</strong> · Each node maintains a tentative distance, which is the shortest distance known from the starting node to that node. Initially, the distance to the starting node is set to 0, and the distances to all other nodes are set to infinity.
+</li>
+</ul>
+<h2 id="algo-dijkstra-steps-of-dijkstras-algorithm">Steps of Dijkstra’s Algorithm</h2>
+<p>
+<strong>Initialization</strong>
+</p>
+<ul>
+<li>
+Set the tentative distance of the starting node to 0 and all other nodes to infinity.
+</li>
+<li>
+Insert the starting node into the priority queue.
+</li>
+</ul>
+<p>
+<strong>Main Loop</strong>
+</p>
+<p>
+<strong>While the priority queue is not empty</strong>
+</p>
+<ul>
+<li>
+Extract the node with the smallest tentative distance (let’s call this node current).
+</li>
+</ul>
+<p>
+<strong>For each neighbor of current</strong>
+</p>
+<ul>
+<li>
+Calculate the distance to that neighbor through current (tentative distance of current + weight of edge to the neighbor).
+</li>
+<li>
+If this calculated distance is less than the neighbor’s current tentative distance, update the neighbor’s tentative distance and update the priority queue accordingly.
+</li>
+<li>
+<strong>Termination</strong> · The algorithm terminates when all nodes have been processed, and the shortest path from the starting node to every other node is established.
+</li>
+</ul>
+<p>
+<strong>This idea is illustrated in the example below</strong>
+</p>
+<figure class="note">
+<img src="/figures/90.webp" alt="From A the shortest distances to A, B, C, D and E are 0, 7, 3, 9 and 5." loading="lazy" decoding="async">
+<figcaption>
+From A the shortest distances to A, B, C, D and E are 0, 7, 3, 9 and 5.
+</figcaption>
+</figure>
+<p>From A, the direct edge to B costs 10. The route through C costs 3 + 4 = 7. The heap first finalizes C at 3, then E at 5, B at 7 and D at 9. The old entry for B at 10 is stale and gets skipped.</p>
+<p>The priority is the total distance from A. A small edge out of a distant vertex can still give a more expensive route than a larger edge close to A.</p>
+<h2 id="algo-dijkstra-complexity">Complexity</h2>
+<ul>
+<li>
+<strong>Time Complexity</strong> · The time complexity is O((V+E)log V) when using a priority queue implemented with a binary heap, where V is the number of vertices and E is the number of edges. The logarithmic factor comes from the operations of inserting and extracting nodes from the priority queue. This is also denoted as O(E log V) for simplicity.
+</li>
+</ul>
+<p>The queue can contain several entries per vertex, up to O(E) entries. Including the graph, storage is O(V + E). Copy the top pair before popping it.</p>
+<h2 id="algo-dijkstra-summary">Summary</h2>
+<p>
+Dijkstra’s algorithm is efficient for finding the shortest paths in graphs with non-negative weights, making it widely used in applications like GPS navigation systems and network routing. By continuously expanding the closest unvisited node and updating the tentative distances of its neighbors, the algorithm ensures that the shortest paths are accurately determined.
+</p>
+<div class="sourceCode" id="algo-dijkstra-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-dijkstra-cb1-1">unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> dijkstra<span class="op">(</span>vector<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;&gt;</span> edges<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> src<span class="op">){</span></span>
+<span id="algo-dijkstra-cb1-2">    <span class="co">// build weighted graph as an adjacency list</span></span>
+<span id="algo-dijkstra-cb1-3">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;&gt;</span> adjList<span class="op">;</span></span>
+<span id="algo-dijkstra-cb1-4">    <span class="co">// Each edge is represented as [src, dst, weight]</span></span>
+<span id="algo-dijkstra-cb1-5">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>s<span class="op">,</span> d<span class="op">,</span> w<span class="op">]</span> <span class="op">:</span> edges<span class="op">){</span></span>
+<span id="algo-dijkstra-cb1-6">        adjList<span class="op">[</span>s<span class="op">].</span>push_back<span class="op">({</span>w<span class="op">,</span> d<span class="op">});</span></span>
+<span id="algo-dijkstra-cb1-7">    <span class="op">}</span></span>
+<span id="algo-dijkstra-cb1-8">    <span class="co">// Use hashmap To store the shortest path from the source to each node</span></span>
+<span id="algo-dijkstra-cb1-9">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> shortest<span class="op">;</span></span>
+<span id="algo-dijkstra-cb1-10">    <span class="co">// initialize minHeap to store nodes based on their distances</span></span>
+<span id="algo-dijkstra-cb1-11">    priority_queue<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;,</span> vector<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;,</span> greater<span class="op">&lt;&gt;&gt;</span> pq<span class="op">;</span></span>
+<span id="algo-dijkstra-cb1-12">    pq<span class="op">.</span>push<span class="op">({</span><span class="dv">0</span><span class="op">,</span> src<span class="op">});</span></span>
+<span id="algo-dijkstra-cb1-13"></span>
+<span id="algo-dijkstra-cb1-14">    <span class="cf">while</span><span class="op">(!</span>pq<span class="op">.</span>empty<span class="op">()){</span></span>
+<span id="algo-dijkstra-cb1-15">        <span class="co">// Get the node with the smallest distance</span></span>
+<span id="algo-dijkstra-cb1-16">        <span class="kw">auto</span> <span class="op">[</span>w1<span class="op">,</span> n1<span class="op">]</span> <span class="op">=</span> pq<span class="op">.</span>top<span class="op">();</span></span>
+<span id="algo-dijkstra-cb1-17">        pq<span class="op">.</span>pop<span class="op">();</span></span>
+<span id="algo-dijkstra-cb1-18">        <span class="co">// If this node has already been processed, skip it</span></span>
+<span id="algo-dijkstra-cb1-19">        <span class="cf">if</span><span class="op">(</span>shortest<span class="op">.</span>count<span class="op">(</span>n1<span class="op">))</span> <span class="cf">continue</span><span class="op">;</span></span>
+<span id="algo-dijkstra-cb1-20">        <span class="co">// Record the shortest distance to this node</span></span>
+<span id="algo-dijkstra-cb1-21">        shortest<span class="op">[</span>n1<span class="op">]</span> <span class="op">=</span> w1<span class="op">;</span></span>
+<span id="algo-dijkstra-cb1-22">        <span class="co">// Explore the neighbors of the current node</span></span>
+<span id="algo-dijkstra-cb1-23">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>w2<span class="op">,</span> n2<span class="op">]</span> <span class="op">:</span> adjList<span class="op">[</span>n1<span class="op">]){</span></span>
+<span id="algo-dijkstra-cb1-24">            <span class="cf">if</span><span class="op">(!</span>shortest<span class="op">.</span>count<span class="op">(</span>n2<span class="op">))</span> <span class="co">// enqueue neighbor with new distance</span></span>
+<span id="algo-dijkstra-cb1-25">                pq<span class="op">.</span>push<span class="op">({</span>w1<span class="op">+</span>w2<span class="op">,</span> n2<span class="op">});</span></span>
+<span id="algo-dijkstra-cb1-26">        <span class="op">}</span></span>
+<span id="algo-dijkstra-cb1-27">    <span class="op">}</span></span>
+<span id="algo-dijkstra-cb1-28">    <span class="co">// Return the map containing the shortest paths from the source to each node</span></span>
+<span id="algo-dijkstra-cb1-29">    <span class="cf">return</span> shortest<span class="op">;</span></span>
+<span id="algo-dijkstra-cb1-30"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why can a negative edge break this version?
+</summary>
+<p>
+A later path can lower the cost of an already finalized node. The algorithm never revisits that decision.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 48 of 60</a><a href="/blog/algo-bellman-ford/">← Previous · Bellman–Ford and negative edges</a><a href="/blog/algo-prim/">Next · Prim’s minimum spanning tree</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

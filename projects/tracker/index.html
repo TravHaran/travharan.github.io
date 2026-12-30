@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source Line Tracker | Travis Ratnaharan</title>
+<meta name="description" content="Trace a line of code across revisions, even when a method moves and its contents change.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/projects/tracker/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/#projects">← All projects</a>
+<h1>Source Line Tracker</h1><small>Python · Git</small>
+<p><a class="button" href="https://github.com/TravHaran/Coarse_to_Fine_Line_Tracking">View on GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></p>
+<p>In our software engineering project, we asked a deceptively simple
+question. When a programmer moves a method and edits it in the same
+commit, where did each original line go?</p>
+<h2 id="a-small-example">A small example</h2>
+<p>In the Counter fixture, line 7 reads <code>count++;</code>. After a
+method moves, the corresponding statement becomes
+<code>count += 1;</code> on line 11. An exact string search misses the
+connection.</p>
+<h2 id="matching-in-stages">Matching in stages</h2>
+<p>Our tracker starts with four Git diff algorithms and keeps
+unambiguous matches as anchors. For unresolved lines it compares tokens,
+looks at neighbouring matches and tries to recover whole blocks. It
+returns <code>-1</code> when it cannot establish a match. That can mean
+a deletion or simply insufficient evidence.</p>
+<h2 id="reproduce-the-example">Reproduce the example</h2>
+<p>From the repository root, run the following with Python 3.10 or newer
+and Git installed.</p>
+<pre><code>python3 main.py dataset/original/counter_v1.java dataset/modified/counter_v2.java</code></pre>
+<p><a href="/blog/line-identity/">Read about the ambiguity of repeated
+lines →</a></p>
+<h2 id="how-well-did-it-work">How well did it work?</h2>
+<p>Our combined benchmark scored 344 of 375 labelled old lines correctly
+(91.73%), including expected deletions. That breaks down to 75 of 77 on
+our group examples and 269 of 298 on Eclipse. We used these examples
+during development, so the next test is to see how well the approach
+transfers to unfamiliar repositories.</p>
+<pre><code>python3 -m src.main.combined_benchmark --detailed</code></pre>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Permutations by swapping or counting | Travis Ratnaharan</title>
+<meta name="description" content="Rearrange distinct values in place and handle repeated values with a frequency table.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-permutations/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 41 of 60</a><h1>Permutations by swapping or counting</h1><small><time datetime="2024-12">Dec 2024</time> · Backtracking</small><p class="lead">Rearrange distinct values in place and handle repeated values with a frequency table.</p><div class="lesson"><p>
+permutations can be a bit more complicated than combinations. The main difference between permutations and combinations is that the order of the items matters in permutations, but not in combinations:
+</p>
+<p>
+Permutations involve re-arranging a group of items in a specific order. Combinations involve selecting a group of items from a set, without regard to order. Mathematically permutations are defined by nPr (whereas combinations are defined by nCr). The formula for a permutation defined by nPr is shown below:
+</p>
+<p>
+<strong>Consider the following problem</strong>
+</p>
+<p>
+Given a list of unique numbers return all possible distinct permutations.
+</p>
+<p>
+So for example if we were given the array [1, 2, 3].
+</p>
+<p>
+We need to find all possible ways to rearrange this array.
+</p>
+<p>
+One clever way to think of this is to think of each position in the array as a fixed slot, so if we fix arr[0] with value 1, then we know we can rearrange the remaining parts of the array as [1, 2, 3], and [1, 3, 2]. Now we can also generate permutations with arr[0] = 2, which gives us [2, 1, 3] and [2, 3, 1]. We can also repeat this for arr[0] fixed at value 3, giving us [3, 1, 2], and [3, 2, 1].
+</p>
+<p>
+<strong>This is illustrated in the decision tree shown below</strong>
+</p>
+<figure class="note">
+<img src="/figures/82.webp" alt="Three choices, then two, then one give six permutations." loading="lazy" decoding="async">
+<figcaption>
+Three choices, then two, then one give six permutations.
+</figcaption>
+</figure>
+<p>
+So the key idea here is to think of each position in the list as a “slot” that needs to be filled. To generate all permutations, we try placing each possible element in this slot, one at a time. Once an element is placed at the current slot, we “fix” it there and then recursively arrange the remaining elements in the following slots.
+</p>
+<p>
+For a given position start, we generate different configurations by swapping the element at start with each subsequent element (including itself). By swapping elements in-place, we are temporarily reordering the array to create a new configuration. After exploring that configuration, we “undo” the swap to restore the original order, which is essential for exploring other configurations in the recursive tree.
+</p>
+<p>
+<strong>The swapping solution allows us to explore each possible arrangement by</strong>
+</p>
+<ul>
+<li>
+Fixing an element in each slot via swapping.
+</li>
+<li>
+Recursively arranging the remaining elements.
+</li>
+<li>
+Backtracking by reversing each swap, ensuring the original list order is preserved at each level of recursion.
+</li>
+</ul>
+<p>
+This in-place swapping method has an optimized memory usage and eliminates the need for making copies of each permutation at every recursive call.
+</p>
+<p>There are n! permutations of n distinct values, and each copy costs O(n). The total time is O(n × n!).</p>
+<p>
+The space complexity is also O(n×n!) due to the storage of all permutations, with an additional O(n) space for the recursive call stack.
+</p>
+<div class="sourceCode" id="algo-permutations-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-permutations-cb1-1">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> res<span class="op">;</span></span>
+<span id="algo-permutations-cb1-2"><span class="dt">void</span> dfs<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">,</span> <span class="dt">int</span> start<span class="op">){</span></span>
+<span id="algo-permutations-cb1-3">    <span class="cf">if</span><span class="op">(</span>start <span class="op">==</span> nums<span class="op">.</span>size<span class="op">()){</span></span>
+<span id="algo-permutations-cb1-4">        res<span class="op">.</span>push_back<span class="op">(</span>nums<span class="op">);</span></span>
+<span id="algo-permutations-cb1-5">        <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-permutations-cb1-6">    <span class="op">}</span></span>
+<span id="algo-permutations-cb1-7">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> start<span class="op">;</span> i <span class="op">&lt;</span> nums<span class="op">.</span>size<span class="op">();</span> i<span class="op">++){</span></span>
+<span id="algo-permutations-cb1-8">        <span class="co">// fix start by swapping</span></span>
+<span id="algo-permutations-cb1-9">        swap<span class="op">(</span>nums<span class="op">[</span>i<span class="op">],</span> nums<span class="op">[</span>start<span class="op">]);</span></span>
+<span id="algo-permutations-cb1-10">        dfs<span class="op">(</span>nums<span class="op">,</span> start<span class="op">+</span><span class="dv">1</span><span class="op">);</span> <span class="co">// rearrange remaining elements</span></span>
+<span id="algo-permutations-cb1-11">        <span class="co">// backtrack by undoing swap</span></span>
+<span id="algo-permutations-cb1-12">        swap<span class="op">(</span>nums<span class="op">[</span>i<span class="op">],</span> nums<span class="op">[</span>start<span class="op">]);</span></span>
+<span id="algo-permutations-cb1-13">    <span class="op">}</span></span>
+<span id="algo-permutations-cb1-14"><span class="op">}</span></span>
+<span id="algo-permutations-cb1-15"></span>
+<span id="algo-permutations-cb1-16">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> permute<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-permutations-cb1-17">    res <span class="op">=</span> <span class="op">{};</span></span>
+<span id="algo-permutations-cb1-18">    dfs<span class="op">(</span>nums<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-permutations-cb1-19">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-permutations-cb1-20"><span class="op">}</span></span></code></pre></div>
+<p>
+Now suppose the problem got a bit more complicated and instead we were asked to find all distinct permutations in a list that may contain duplicates.
+</p>
+<p>
+The solution for generating unique permutations using a frequency count leverages backtracking and an unordered map to efficiently manage duplicates. By first counting the occurrences of each unique element in the input list, the algorithm avoids generating repeated permutations. The backtracking function constructs permutations recursively by checking the count of each element: if an element is available (count &gt; 0), it is added to the current permutation, and its count is decremented. Upon returning from recursion, the element is removed from the current permutation, and its count is incremented back, allowing it to be used in future permutations. This approach ensures all generated permutations are unique and efficiently handles duplicates, achieving an overall time complexity of O(n!) for generating permutations while maintaining a space complexity of O(n) for the result storage and current permutation.
+</p>
+<p>
+<strong>Handling Duplicates</strong>
+</p>
+<ul>
+<li>
+Since the algorithm constructs permutations by decrementing the count of each element, it inherently avoids generating duplicate permutations. When an element has a count of zero, it won’t be included in future permutations until it is incremented back.
+</li>
+<li>
+This approach ensures that each unique permutation is built from a distinct combination of available elements.
+</li>
+</ul>
+<p>
+The following is the implementation of this approach.
+</p>
+<div class="sourceCode" id="algo-permutations-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-permutations-cb2-1">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> res<span class="op">;</span></span>
+<span id="algo-permutations-cb2-2"><span class="dt">void</span> dfs<span class="op">(</span>unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&amp;</span> counter<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> comb<span class="op">){</span></span>
+<span id="algo-permutations-cb2-3">    <span class="cf">if</span><span class="op">(</span>comb<span class="op">.</span>size<span class="op">()==</span>n<span class="op">){</span></span>
+<span id="algo-permutations-cb2-4">        res<span class="op">.</span>push_back<span class="op">(</span>comb<span class="op">);</span></span>
+<span id="algo-permutations-cb2-5">        <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-permutations-cb2-6">    <span class="op">}</span></span>
+<span id="algo-permutations-cb2-7">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>el<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> counter<span class="op">){</span></span>
+<span id="algo-permutations-cb2-8">        <span class="cf">if</span><span class="op">(</span>count<span class="op">==</span><span class="dv">0</span><span class="op">)</span> <span class="cf">continue</span><span class="op">;</span> <span class="co">// we&#39;ve used up the element</span></span>
+<span id="algo-permutations-cb2-9">        <span class="co">// use element</span></span>
+<span id="algo-permutations-cb2-10">        comb<span class="op">.</span>push_back<span class="op">(</span>el<span class="op">);</span></span>
+<span id="algo-permutations-cb2-11">        count<span class="op">--;</span></span>
+<span id="algo-permutations-cb2-12">        dfs<span class="op">(</span>counter<span class="op">,</span> n<span class="op">,</span> comb<span class="op">);</span></span>
+<span id="algo-permutations-cb2-13">        <span class="co">// backtrack and remove element</span></span>
+<span id="algo-permutations-cb2-14">        comb<span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="algo-permutations-cb2-15">        count<span class="op">++;</span></span>
+<span id="algo-permutations-cb2-16">    <span class="op">}</span></span>
+<span id="algo-permutations-cb2-17"><span class="op">}</span></span>
+<span id="algo-permutations-cb2-18"></span>
+<span id="algo-permutations-cb2-19">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> permuteUnique<span class="op">(</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-permutations-cb2-20">    <span class="dt">int</span> N <span class="op">=</span> nums<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-permutations-cb2-21">    res <span class="op">=</span> <span class="op">{};</span></span>
+<span id="algo-permutations-cb2-22">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> counter<span class="op">;</span></span>
+<span id="algo-permutations-cb2-23">    <span class="co">// get frequency count</span></span>
+<span id="algo-permutations-cb2-24">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span> n <span class="op">:</span> nums<span class="op">)</span> counter<span class="op">[</span>n<span class="op">]++;</span></span>
+<span id="algo-permutations-cb2-25">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> comb<span class="op">;</span></span>
+<span id="algo-permutations-cb2-26">    dfs<span class="op">(</span>counter<span class="op">,</span> N<span class="op">,</span> comb<span class="op">);</span></span>
+<span id="algo-permutations-cb2-27">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-permutations-cb2-28"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>How many distinct orders does [A, A, B] have?
+</summary>
+<p>
+Three. Divide 3! by 2! to account for the two identical A values.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 41 of 60</a><a href="/blog/algo-combinations/">← Previous · Choosing exactly k elements</a><a href="/blog/algo-hashing/">Next · Hash maps, collisions and frequencies</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

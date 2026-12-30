@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder — Give the 555 two jobs | Travis Ratnaharan</title>
+<meta name="description" content="Build a centimetre clock and an ultrasonic carrier. Learn why two square waves need very different frequencies.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/rangefinder-clock/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/rangefinder/">← Playlist · Part 3 of 7</a><h1>Ultrasonic Rangefinder — Give the 555 two jobs</h1><small><time datetime="2020-12-13">Est. Dec 13, 2020</time> · Electronics · Build 3 of 7</small><p>The same chip can tell the transmitter how fast to vibrate and the
+display how much distance has passed. What changes between those jobs is
+the time it takes a capacitor to charge and discharge.</p>
+<figure>
+<img src="/art/rf-timer.svg"
+alt="A timing capacitor cycles between one-third and two-thirds of the supply. The output is high while it charges." />
+<figcaption aria-hidden="true">A timing capacitor cycles between
+one-third and two-thirds of the supply. The output is high while it
+charges.</figcaption>
+</figure>
+<h2 id="follow-one-cycle">Follow one cycle</h2>
+<p>In the usual astable connection, the capacitor charges through two
+resistors, RA and RB. Near two-thirds of the supply, the timer switches
+its output low and opens a discharge path through RB. Near one-third of
+the supply it switches high again. At 5 V, look for a curved ramp
+between about 1.67 V and 3.33 V.</p>
+<p>The high time is approximately 0.693(RA + RB)C. The low time is 0.693
+RB C. Add them and take the reciprocal.</p>
+<p><strong>f ≈ 1.44 / [(RA + 2RB) C]</strong></p>
+<p>RB appears twice because current passes through it on both halves of
+the cycle. Use ohms and farads to get hertz.</p>
+<h2 id="wire-one-oscillator-then-copy-it">Wire one oscillator, then copy
+it</h2>
+<p>Use <a href="https://www.ti.com/lit/ds/symlink/tlc555.pdf">TLC555CP
+CMOS timers</a> for U5 and U4. Give each timer its own 100 nF bypass
+from pin 8 to pin 1 and 10 nF from control pin 5 to ground.</p>
+<ol type="1">
+<li>Join pins 2 and 6. Connect the timing capacitor C from this junction
+to ground.</li>
+<li>Connect RA from +5 V to pin 7. Connect RB from pin 7 to the 2/6
+junction.</li>
+<li>Hold reset pin 4 high for the bench test. Pin 3 is the square-wave
+output. Keep the transducer disconnected for now.</li>
+</ol>
+<table>
+<thead>
+<tr class="header">
+<th>Timer</th>
+<th>RA</th>
+<th>RB</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>U5 · count</td>
+<td>2.2 kΩ</td>
+<td>36 kΩ + 10 kΩ trim</td>
+<td>1 nF</td>
+</tr>
+<tr class="even">
+<td>U4 · sound</td>
+<td>2.2 kΩ</td>
+<td>16.5 kΩ</td>
+<td>1 nF</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="/art/rf-astable.svg"
+alt="Astable wiring by pin number. For U4 only, move pin 4 from the supply to BURST in the next chapter. The local supply bypass is omitted here." />
+<figcaption aria-hidden="true">Astable wiring by pin number. For U4
+only, move pin 4 from the supply to BURST in the next chapter. The local
+supply bypass is omitted here.</figcaption>
+</figure>
+<p>For U5, wire the trimmer as a variable resistor with its wiper tied
+to one outer leg. Put the remaining outer leg and that pair in series
+with 36 kΩ. Start near 5 kΩ of trim. Use short leads and measure
+frequency at pin 3. A probe on the small timing capacitor can change its
+value appreciably.</p>
+<p><strong>Bench check.</strong> Adjust U5 to 17.15 kHz, about 58.3 µs
+per cycle. U4 should be near 40.9 kHz, about 24.4 µs per cycle. I
+measured the strongest response near 41 kHz on my original pair. Yours
+may peak closer to 40 kHz.</p>
+<h2 id="a-useful-check-on-the-original-calculation">A useful check on
+the original calculation</h2>
+<p>Page 15 lists 2.2 kΩ, 100 kΩ and 3813 pF for the count oscillator.
+Substituting them into the standard formula gives roughly <strong>1.87
+kHz</strong>. That’s why I’ve specified a new timing network here and
+asked you to measure its output.</p>
+<p>Power down and disconnect the test clock from the two counter pin 2
+inputs. Connect both to U5.3. Ground both enable P pins temporarily
+instead of tying them high. The numbers should now stay put despite a
+running clock. In Part 6 we’ll decide exactly when to enable them.</p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/rangefinder/">View playlist · 3 of 7</a><a href="/blog/rangefinder-digits/">← Previous · Make 09 become 10</a><a href="/blog/rangefinder-transmit/">Next · Send eight cycles, then listen</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

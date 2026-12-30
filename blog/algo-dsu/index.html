@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Union-find and path compression | Travis Ratnaharan</title>
+<meta name="description" content="Represent connected components as parent pointers, then flatten the paths as you search.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-dsu/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 32 of 60</a><h1>Union-find and path compression</h1><small><time datetime="2024-11">Nov 2024</time> · Tries and range queries</small><p class="lead">Represent connected components as parent pointers, then flatten the paths as you search.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-dsu-naive-implementation">Naive Implementation</a></li><li><a href="#algo-dsu-path-compression-optimization">Path compression optimization</a></li><li><a href="#algo-dsu-union-by-size-rank">Union by size / rank</a></li><li><a href="#algo-dsu-time-complexity">Time Complexity</a></li></ol></details><div class="lesson"><p>
+Union Find is a data structure that keeps track of elements which are split into one or more disjoint sets. It has two primary operations: find and union.
+</p>
+<p>
+This data structure provides the following capabilities. We are given several elements, each of which is a separate set. A DSU will have an operation to combine any two sets, and it will be able to tell which set a specific element is in.
+</p>
+<p>
+Thus the basic interface of this data structure consists of only three operations:
+</p>
+<ul>
+<li>
+union(a, b) - merges the two specified sets (the set in which the element a is located, and the set in which the element b is located)
+</li>
+<li>
+find(v) - returns the representative (also called leader) of the set that contains the element v. This representative is an element of its corresponding set. It is selected in each set by the data structure itself (and can change over time, namely after union_sets calls). This representative can be used to check if two elements are part of the same set or not. a and b are exactly in the same set, if find(a) == find(b).
+</li>
+</ul>
+<p>With both optimizations, a long sequence of operations costs nearly constant time per operation.</p>
+<p>
+<strong>We will store the sets in the form of trees</strong> · each tree will correspond to one set. And the root of the tree will be the representative/leader of the set.
+</p>
+<p>
+In the following image you can see the representation of such trees.
+</p>
+<figure class="note">
+<img src="/figures/68.webp" alt="Two small components merge when their representatives are linked." loading="lazy" decoding="async">
+<figcaption>
+Two small components merge when their representatives are linked.
+</figcaption>
+</figure>
+<p>
+In the beginning, every element starts as a single set, therefore each vertex is its own tree. Then we combine the set containing element 1 and the set containing element 2 by calling union(1, 2). Then we combine the set containing element 3 and the set containing element 4 by calling union(3, 4). And in the last step, we combine the set containing element 1 and the set containing element 3 by calling union(1, 3).
+</p>
+<p>
+For the implementation this means that we will have to maintain a hash map that maps a node to its immediate ancestor in the tree (i.e map node to its parent).
+</p>
+<h2 id="algo-dsu-naive-implementation">Naive Implementation</h2>
+<p>
+We can already write the first implementation of DSU data structure. It will be pretty inefficient at first, but later we can improve it using two optimizations, so that it will take nearly constant time for each function call.
+</p>
+<p>
+As we said, all info about the sets of elements will be kept in a hash map: parent.
+</p>
+<p>
+To combine two sets (i.e. union(a, b)) we first find the representative (i.e. the root) of the set in which a is located, and the representative of the set in which b is located. If the representatives are identical then we have nothing to do since the sets are already merged. Otherwise, we can simply specify that one of the representatives is the parent of the other representative-thereby combining the two trees.
+</p>
+<p>
+Finally the implementation of the find representative function (i.e. find(v)): we simply climb the ancestors of the vertex v until we reach the root, i.e. a vertex such that the reference of the ancestor leads to itself. This operation is easily implemented using a while loop.
+</p>
+<div class="sourceCode" id="algo-dsu-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-dsu-cb1-1"><span class="kw">class</span> DSU <span class="op">{</span></span>
+<span id="algo-dsu-cb1-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-dsu-cb1-3">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> parent<span class="op">;</span></span>
+<span id="algo-dsu-cb1-4"></span>
+<span id="algo-dsu-cb1-5">    <span class="co">// initialize each node&#39;s parent to itself</span></span>
+<span id="algo-dsu-cb1-6">    DSU<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-dsu-cb1-7">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-dsu-cb1-8">            parent<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> i<span class="op">;</span></span>
+<span id="algo-dsu-cb1-9">        <span class="op">}</span></span>
+<span id="algo-dsu-cb1-10">    <span class="op">}</span></span>
+<span id="algo-dsu-cb1-11"></span>
+<span id="algo-dsu-cb1-12">    <span class="co">// find root of v</span></span>
+<span id="algo-dsu-cb1-13">    <span class="dt">int</span> find<span class="op">(</span><span class="dt">int</span> v<span class="op">){</span></span>
+<span id="algo-dsu-cb1-14">        <span class="dt">int</span> cur <span class="op">=</span> parent<span class="op">[</span>v<span class="op">];</span></span>
+<span id="algo-dsu-cb1-15">        <span class="cf">while</span><span class="op">(</span>cur <span class="op">!=</span> parent<span class="op">[</span>cur<span class="op">])</span></span>
+<span id="algo-dsu-cb1-16">            cur <span class="op">=</span> parent<span class="op">[</span>cur<span class="op">];</span></span>
+<span id="algo-dsu-cb1-17">        <span class="cf">return</span> cur<span class="op">;</span></span>
+<span id="algo-dsu-cb1-18">    <span class="op">}</span></span>
+<span id="algo-dsu-cb1-19"></span>
+<span id="algo-dsu-cb1-20">    <span class="co">// combine two sets</span></span>
+<span id="algo-dsu-cb1-21">    <span class="co">// return false if already connected, else true</span></span>
+<span id="algo-dsu-cb1-22">    <span class="dt">bool</span> unite<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">){</span></span>
+<span id="algo-dsu-cb1-23">        <span class="dt">int</span> rootA <span class="op">=</span> find<span class="op">(</span>a<span class="op">);</span></span>
+<span id="algo-dsu-cb1-24">        <span class="dt">int</span> rootB <span class="op">=</span> find<span class="op">(</span>b<span class="op">);</span></span>
+<span id="algo-dsu-cb1-25">        <span class="cf">if</span><span class="op">(</span>rootA <span class="op">==</span> rootB<span class="op">)</span></span>
+<span id="algo-dsu-cb1-26">            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-dsu-cb1-27">        <span class="cf">else</span></span>
+<span id="algo-dsu-cb1-28">            parent<span class="op">[</span>rootB<span class="op">]</span> <span class="op">=</span> rootA<span class="op">;</span></span>
+<span id="algo-dsu-cb1-29">        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-dsu-cb1-30">    <span class="op">}</span></span>
+<span id="algo-dsu-cb1-31"><span class="op">};</span></span></code></pre></div>
+<p>
+However this implementation is inefficient. It is easy to construct an example, so that the trees degenerate into long chains. In that case each call find(v) can take O(n) time.
+</p>
+<p>
+This is far away from the complexity that we want to have (nearly constant time). Therefore we will consider two optimizations that will allow us to significantly accelerate the work.
+</p>
+<h2 id="algo-dsu-path-compression-optimization">Path compression optimization</h2>
+<p>
+This optimization is designed for speeding up the find(v) operation.
+</p>
+<p>
+If we call find(v) for some vertex v, we actually find the representative p for all vertices we visit on the path between v and the actual representative p. The trick is to make the paths for all those nodes shorter, by setting the parent of each visited vertex directly to its grandparent.
+</p>
+<p>Follow the parent links 7 → 5 → 3 → 2 → 1. As find(7) returns, each visited node stores the root as its parent. A second find(7) now takes one hop.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Node
+</th>
+<th>
+Parent before find(7)
+</th>
+<th>
+Parent after
+</th>
+</tr>
+<tr>
+<td>
+7
+</td>
+<td>
+5
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<td>
+5
+</td>
+<td>
+3
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<td>
+3
+</td>
+<td>
+2
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<td>
+2
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+</tr>
+</table>
+</div>
+<p>Each recursive return rewrites one parent entry.</p>
+<div class="sourceCode" id="algo-dsu-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-dsu-cb2-1"><span class="co">// find root of v &amp; compress path</span></span>
+<span id="algo-dsu-cb2-2"><span class="dt">int</span> find<span class="op">(</span><span class="dt">int</span> v<span class="op">){</span></span>
+<span id="algo-dsu-cb2-3">    <span class="cf">if</span><span class="op">(</span>v<span class="op">==</span>parent<span class="op">[</span>v<span class="op">])</span> <span class="cf">return</span> v<span class="op">;</span></span>
+<span id="algo-dsu-cb2-4">    <span class="cf">return</span> parent<span class="op">[</span>v<span class="op">]</span> <span class="op">=</span> find<span class="op">(</span>parent<span class="op">[</span>v<span class="op">]);</span></span>
+<span id="algo-dsu-cb2-5"><span class="op">}</span></span></code></pre></div>
+<p>
+This simple implementation does what was intended: first find the representative of the set (root vertex), and then in the process of stack unwinding, the visited nodes are attached directly to the representative.
+</p>
+<p>
+This simple modification of the operation achieves the time complexity O(log n) per call on average. There is a second modification that will make it even faster.
+</p>
+<h2 id="algo-dsu-union-by-size-rank">Union by size / rank</h2>
+<p>
+In this optimization we will modify the union operation. To be precise, we will change which tree gets attached to the other one. In naive optimization, the second tree always got attached to the first one. In practice that can lead to trees containing chains of length O(n). With this optimization, we will avoid this by choosing very carefully which tree gets attached.
+</p>
+<p>
+There are many possible heuristics that can be used. Most popular are the following two approaches: In the first approach we use the size of the trees as rank, and in the second one we use the depth of the tree (more precisely, the upper bound on the tree depth, because the depth will get smaller when applying path compression).
+</p>
+<p>
+In both approaches the essence of the optimization is the same: we attach the tree with the lower rank to the one with the bigger rank. Both optimizations are equivalent in terms of time and space complexity. So in practice you can use any of them.
+</p>
+<p>
+Here is the implementation of union by size, note how we also initialize the size property at the start:
+</p>
+<div class="sourceCode" id="algo-dsu-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-dsu-cb3-1">unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> parent<span class="op">;</span></span>
+<span id="algo-dsu-cb3-2">unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> size<span class="op">;</span></span>
+<span id="algo-dsu-cb3-3"><span class="co">// initialize each node&#39;s parent to itself</span></span>
+<span id="algo-dsu-cb3-4">DSU<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-dsu-cb3-5">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-dsu-cb3-6">        parent<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> i<span class="op">;</span></span>
+<span id="algo-dsu-cb3-7">        size<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-dsu-cb3-8">    <span class="op">}</span></span>
+<span id="algo-dsu-cb3-9"><span class="op">}</span></span>
+<span id="algo-dsu-cb3-10"></span>
+<span id="algo-dsu-cb3-11"><span class="co">// combine two sets based on size</span></span>
+<span id="algo-dsu-cb3-12"><span class="co">// return false if already connected, else true</span></span>
+<span id="algo-dsu-cb3-13"><span class="dt">bool</span> unite<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">){</span></span>
+<span id="algo-dsu-cb3-14">    <span class="dt">int</span> rootA <span class="op">=</span> find<span class="op">(</span>a<span class="op">);</span></span>
+<span id="algo-dsu-cb3-15">    <span class="dt">int</span> rootB <span class="op">=</span> find<span class="op">(</span>b<span class="op">);</span></span>
+<span id="algo-dsu-cb3-16">    <span class="cf">if</span><span class="op">(</span>rootA <span class="op">!=</span> rootB<span class="op">){</span></span>
+<span id="algo-dsu-cb3-17">        <span class="cf">if</span><span class="op">(</span>size<span class="op">[</span>rootA<span class="op">]</span> <span class="op">&lt;</span> size<span class="op">[</span>rootB<span class="op">]){</span></span>
+<span id="algo-dsu-cb3-18">            parent<span class="op">[</span>rootA<span class="op">]</span> <span class="op">=</span> rootB<span class="op">;</span></span>
+<span id="algo-dsu-cb3-19">            size<span class="op">[</span>rootB<span class="op">]</span> <span class="op">+=</span> size<span class="op">[</span>rootA<span class="op">];</span></span>
+<span id="algo-dsu-cb3-20">        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="algo-dsu-cb3-21">            parent<span class="op">[</span>rootB<span class="op">]</span> <span class="op">=</span> rootA<span class="op">;</span></span>
+<span id="algo-dsu-cb3-22">            size<span class="op">[</span>rootA<span class="op">]</span> <span class="op">+=</span> size<span class="op">[</span>rootB<span class="op">];</span></span>
+<span id="algo-dsu-cb3-23">        <span class="op">}</span></span>
+<span id="algo-dsu-cb3-24">        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-dsu-cb3-25">    <span class="op">}</span></span>
+<span id="algo-dsu-cb3-26">    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-dsu-cb3-27"><span class="op">}</span></span></code></pre></div>
+<p>
+Here is the implementation of union by rank based on the tree depth, note how we also initialize the rank property at the start:
+</p>
+<div class="sourceCode" id="algo-dsu-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-dsu-cb4-1">unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> parent<span class="op">;</span></span>
+<span id="algo-dsu-cb4-2">unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> rank<span class="op">;</span></span>
+<span id="algo-dsu-cb4-3"><span class="co">// initialize each node&#39;s parent to itself</span></span>
+<span id="algo-dsu-cb4-4">DSU<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-dsu-cb4-5">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-dsu-cb4-6">        parent<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> i<span class="op">;</span></span>
+<span id="algo-dsu-cb4-7">        rank<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-dsu-cb4-8">    <span class="op">}</span></span>
+<span id="algo-dsu-cb4-9"><span class="op">}</span></span>
+<span id="algo-dsu-cb4-10"></span>
+<span id="algo-dsu-cb4-11"><span class="co">// combine two sets based on rank</span></span>
+<span id="algo-dsu-cb4-12"><span class="co">// return false if already connected, else true</span></span>
+<span id="algo-dsu-cb4-13"><span class="dt">bool</span> unite<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">){</span></span>
+<span id="algo-dsu-cb4-14">    <span class="dt">int</span> rootA <span class="op">=</span> find<span class="op">(</span>a<span class="op">);</span></span>
+<span id="algo-dsu-cb4-15">    <span class="dt">int</span> rootB <span class="op">=</span> find<span class="op">(</span>b<span class="op">);</span></span>
+<span id="algo-dsu-cb4-16">    <span class="cf">if</span><span class="op">(</span>rootA <span class="op">!=</span> rootB<span class="op">){</span></span>
+<span id="algo-dsu-cb4-17">        <span class="cf">if</span><span class="op">(</span>rank<span class="op">[</span>rootA<span class="op">]</span> <span class="op">&lt;</span> rank<span class="op">[</span>rootB<span class="op">]){</span></span>
+<span id="algo-dsu-cb4-18">            parent<span class="op">[</span>rootA<span class="op">]</span> <span class="op">=</span> rootB<span class="op">;</span></span>
+<span id="algo-dsu-cb4-19">        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>rank<span class="op">[</span>rootB<span class="op">]</span> <span class="op">&lt;</span> rank<span class="op">[</span>rootA<span class="op">]){</span></span>
+<span id="algo-dsu-cb4-20">            parent<span class="op">[</span>rootB<span class="op">]</span> <span class="op">=</span> rootA<span class="op">;</span></span>
+<span id="algo-dsu-cb4-21">        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span> <span class="co">// equal rank</span></span>
+<span id="algo-dsu-cb4-22">            parent<span class="op">[</span>rootB<span class="op">]</span> <span class="op">=</span> rootA<span class="op">;</span></span>
+<span id="algo-dsu-cb4-23">            rank<span class="op">[</span>rootA<span class="op">]++;</span></span>
+<span id="algo-dsu-cb4-24">        <span class="op">}</span></span>
+<span id="algo-dsu-cb4-25">        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-dsu-cb4-26">    <span class="op">}</span></span>
+<span id="algo-dsu-cb4-27">    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-dsu-cb4-28"><span class="op">}</span></span></code></pre></div>
+<p>
+Note we only increment the rank when the two ranks are equal. The rank is an upper-bound estimate of the depth of the tree. If two trees with different ranks are joined, the height of the resulting tree won’t increase because the shorter tree is attached under the root of the taller tree. So, there’s no need to adjust the rank of the taller tree. However, when two trees have the same rank, attaching one as a child of the other will increase the depth of the resulting tree by 1. Therefore, in this case, we increment the rank of the new root by 1. By incrementing only when ranks are equal, the rank remains an efficient estimate of tree depth without unnecessary increments.
+</p>
+<p>
+The following is the complete optimized code for DSU with path compression and union by rank.
+</p>
+<div class="sourceCode" id="algo-dsu-cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-dsu-cb5-1"><span class="kw">class</span> DSU<span class="op">{</span></span>
+<span id="algo-dsu-cb5-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-dsu-cb5-3">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> parent<span class="op">;</span></span>
+<span id="algo-dsu-cb5-4">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> rank<span class="op">;</span></span>
+<span id="algo-dsu-cb5-5">    DSU<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-dsu-cb5-6">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-dsu-cb5-7">            parent<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> i<span class="op">;</span></span>
+<span id="algo-dsu-cb5-8">            rank<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-dsu-cb5-9">        <span class="op">}</span></span>
+<span id="algo-dsu-cb5-10">    <span class="op">}</span></span>
+<span id="algo-dsu-cb5-11"></span>
+<span id="algo-dsu-cb5-12">    <span class="dt">int</span> find<span class="op">(</span><span class="dt">int</span> v<span class="op">){</span></span>
+<span id="algo-dsu-cb5-13">        <span class="cf">if</span><span class="op">(</span>v<span class="op">==</span>parent<span class="op">[</span>v<span class="op">])</span> <span class="cf">return</span> v<span class="op">;</span></span>
+<span id="algo-dsu-cb5-14">        <span class="cf">return</span> parent<span class="op">[</span>v<span class="op">]</span> <span class="op">=</span> find<span class="op">(</span>parent<span class="op">[</span>v<span class="op">]);</span></span>
+<span id="algo-dsu-cb5-15">    <span class="op">}</span></span>
+<span id="algo-dsu-cb5-16"></span>
+<span id="algo-dsu-cb5-17">    <span class="dt">bool</span> unite<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">){</span></span>
+<span id="algo-dsu-cb5-18">        <span class="dt">int</span> rootA <span class="op">=</span> find<span class="op">(</span>a<span class="op">);</span></span>
+<span id="algo-dsu-cb5-19">        <span class="dt">int</span> rootB <span class="op">=</span> find<span class="op">(</span>b<span class="op">);</span></span>
+<span id="algo-dsu-cb5-20">        <span class="cf">if</span><span class="op">(</span>rootA <span class="op">!=</span> rootB<span class="op">){</span></span>
+<span id="algo-dsu-cb5-21">            <span class="cf">if</span><span class="op">(</span>rank<span class="op">[</span>rootA<span class="op">]</span> <span class="op">&lt;</span> rank<span class="op">[</span>rootB<span class="op">]){</span></span>
+<span id="algo-dsu-cb5-22">                parent<span class="op">[</span>rootA<span class="op">]</span> <span class="op">=</span> rootB<span class="op">;</span></span>
+<span id="algo-dsu-cb5-23">            <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>rank<span class="op">[</span>rootB<span class="op">]</span> <span class="op">&lt;</span> rank<span class="op">[</span>rootA<span class="op">]){</span></span>
+<span id="algo-dsu-cb5-24">                parent<span class="op">[</span>rootB<span class="op">]</span> <span class="op">=</span> rootA<span class="op">;</span></span>
+<span id="algo-dsu-cb5-25">            <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="algo-dsu-cb5-26">                parent<span class="op">[</span>rootB<span class="op">]</span> <span class="op">=</span> rootA<span class="op">;</span></span>
+<span id="algo-dsu-cb5-27">                rank<span class="op">[</span>rootA<span class="op">]++;</span></span>
+<span id="algo-dsu-cb5-28">            <span class="op">}</span></span>
+<span id="algo-dsu-cb5-29">            <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-dsu-cb5-30">        <span class="op">}</span></span>
+<span id="algo-dsu-cb5-31">        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-dsu-cb5-32">    <span class="op">}</span></span>
+<span id="algo-dsu-cb5-33"><span class="op">};</span></span></code></pre></div>
+<h2 id="algo-dsu-time-complexity">Time Complexity</h2>
+<p>With path compression and union by rank or size, each operation takes amortized O(α(n)) time, assuming constant-time parent access. The inverse Ackermann function α grows so slowly that for practical input sizes this behaves almost like a constant.</p>
+<p>
+Amortized time complexity is the total time per operation, evaluated over a sequence of multiple operations. The idea is to guarantee the total time of the entire sequence, while allowing single operations to be much slower than the amortized. For example in our case a single call might take O(log n) time in the worst case, but if we do m such calls back to back we will end up with an average time of O(α(n)).
+</p>
+<p>
+Also, it is worth mentioning that DSU with union by size/rank, but without path compression works in O(log n) time per query.
+</p>
+<p><a href="https://cp-algorithms.com/data_structures/disjoint_set_union.html">Further reading on disjoint sets</a></p>
+<details class="recall">
+<summary>
+<small>Quick check</small>When does unite return false?
+</summary>
+<p>
+When both endpoints already have the same representative. That makes it a useful cycle test in Kruskal’s algorithm.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 32 of 60</a><a href="/blog/algo-trie/">← Previous · A trie for shared prefixes</a><a href="/blog/algo-segment-tree/">Next · A segment tree for changing sums</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

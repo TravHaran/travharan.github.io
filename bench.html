@@ -1,0 +1,35 @@
+<section class="bench" aria-label="Interactive time-of-flight model">
+<small>Ideal timing model · 343 m/s</small>
+<div class="meter"><label for="cm">Target distance</label><output for="cm" id="cm-value">30 cm</output></div>
+<input id="cm" type="range" min="10" max="99" value="30">
+<svg viewBox="0 0 380 192" aria-label="Trigger, blanking interval, returning echo and counter window on one time axis" role="img">
+<defs><pattern id="ticks" width="46" height="140" patternUnits="userSpaceOnUse" x="84"><path d="M0 0V140" stroke="#749194" opacity=".6"/></pattern></defs>
+<rect x="84" y="6" width="277" height="140" fill="url(#ticks)"/>
+<g fill="#ddd" font-size="14"><text x="5" y="29">Send</text><text x="5" y="64">Ignore</text><text x="5" y="99">Echo</text><text x="5" y="134">Count</text><text x="80" y="166">0</text><text x="172" y="166">2</text><text x="264" y="166">4</text><text x="353" y="166">6</text><text x="184" y="186">milliseconds</text></g>
+<g stroke-width="2.5" stroke="#ff985b" fill="none">
+<path d="M75 32H84V13H93.1V32H360M75 67H84V48H102V67H360"/>
+<path id="echo-wave" stroke="#79decb"/><path id="gate-wave"/>
+</g></svg>
+<div class="meter"><span id="delay"></span><output id="count" for="cm mute"></output></div>
+<label class="switch"><input type="checkbox" id="mute"> Remove the echo</label>
+<p>Orange shows the transmit, blanking and counting windows. Teal marks first detection. The readout rounds the ideal delay to ticks. At 99 the counter saturates.</p>
+</section>
+<script>
+(() => {
+  const box = document.currentScript.previousElementSibling;
+  const find = id => box.querySelector('#'+id);
+  function update() {
+    const cm = Number(find('cm').value);
+    const lost = find('mute').checked;
+    const delay = cm / 17.15;
+    const x = 84 + 46 * (lost ? 99 / 17.15 : delay);
+    find('cm-value').value = cm + ' cm';
+    find('delay').textContent = lost ? 'No return' : delay.toFixed(3) + ' ms';
+    find('count').value = lost || cm === 99 ? '99 · limit' : cm + ' ticks';
+    find('echo-wave').setAttribute('d', lost ? 'M75 102H360' : 'M75 102H'+x+'v-19h3v19H360');
+    find('gate-wave').setAttribute('d','M75 137H84V118H'+x+'V137H360');
+  }
+  box.addEventListener('input',update);
+  update();
+})();
+</script>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLab — How do you fill a concave polygon? | Travis Ratnaharan</title>
+<meta name="description" content="Cut an L-shaped obstacle into triangles without accidentally filling the empty corner.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/pathlab-triangulation/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/pathlab/">← Playlist · Part 4 of 6</a><h1>PathLab — How do you fill a concave polygon?</h1><small><time datetime="2026-08-31">Aug 31, 2026</time> · PathLab · Part 4</small><p>Drawing the outline of an obstacle is straightforward. Join each
+vertex to the next and close the loop. Filling it is a different
+problem. If I connect every vertex to the same corner, some of the
+triangles can spill outside a concave polygon.</p>
+<figure>
+<img src="/art/ears.svg"
+alt="The dashed line from C to E crosses empty space. Cutting off triangle ABC stays inside the L." />
+<figcaption aria-hidden="true">The dashed line from C to E crosses empty
+space. Cutting off triangle ABC stays inside the L.</figcaption>
+</figure>
+<p>Take this L-shaped obstacle. A is (0, 0), B is (4, 0), C is (4, 1), D
+is (1, 1), E is (1, 4) and F is (0, 4).</p>
+<p>Connecting C to E would fill the missing corner. Connecting A to C
+gives me a triangle I can safely draw. How do I decide between them?</p>
+<h2 id="which-way-am-i-walking">Which way am I walking?</h2>
+<p>The cross product from Part 1 tells me whether a turn is left or
+right. I also need to know which way the vertices go around the polygon.
+I get that from the signed area using the shoelace formula.</p>
+<p>For each consecutive pair of vertices, I add xᵢyᵢ₊₁ − xᵢ₊₁yᵢ,
+including the closing edge. Half the sum is the signed area. In
+coordinates with y pointing up, our L gives +7. Walking in reverse gives
+−7.</p>
+<p>For the counterclockwise order, a left turn is convex. At D the turn
+is clockwise, so D is a reflex corner. Its interior angle exceeds 180
+degrees. That rules out clipping CDE.</p>
+<h2 id="finding-an-ear">Finding an ear</h2>
+<p>I look at three consecutive vertices and ask two questions.</p>
+<ol type="1">
+<li>Is the middle vertex convex for this winding direction?</li>
+<li>Does the triangle contain any other remaining vertex, including on
+its boundary?</li>
+</ol>
+<p>If the first answer is yes and the second is no, I can clip the ear.
+For the second test I take the orientation of the query point against
+each of the triangle’s three directed edges. A mixture of positive and
+negative signs means the point is outside.</p>
+<p>ABC passes both tests. I save the triangle and remove B from the
+working list. A and C are now neighbours, so I can repeat the process on
+a smaller polygon.</p>
+<h2 id="a-quick-check">A quick check</h2>
+<p>A simple polygon with six vertices should yield four triangles. Each
+clip removes one vertex, and the last three vertices form the final
+triangle. In general that gives <strong>n − 2 triangles</strong>.</p>
+<p>For this example one valid set is ABC, ACD, ADF and DEF. Their areas
+are 2, 1.5, 2 and 1.5. They add up to 7, the area we computed before
+cutting anything.</p>
+<p>PathLab uses these triangles to fill the obstacle on screen. The
+planner still uses the original boundary. Otherwise a diagonal
+introduced just for drawing could turn into a wall.</p>
+<p><a
+href="https://github.com/TravHaran/pathlab/blob/main/src/geometry/Triangulation.cpp">Read
+the ear-clipping code</a></p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/pathlab/">View playlist · 4 of 6</a><a href="/blog/pathlab-visibility/">← Previous · Can a path touch an obstacle?</a><a href="/blog/pathlab-routes/">Next · Which route is shorter?</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

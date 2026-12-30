@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Four ways to visit a tree | Travis Ratnaharan</title>
+<meta name="description" content="Trace inorder, preorder, postorder and breadth-first traversal on the same nodes.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-traversals/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 27 of 60</a><h1>Four ways to visit a tree</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Trace inorder, preorder, postorder and breadth-first traversal on the same nodes.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-traversals-dfs">DFS</a></li><li><a href="#algo-traversals-in-order-traversal">In-Order Traversal</a></li><li><a href="#algo-traversals-pre-order-traversal">Pre-Order Traversal</a></li><li><a href="#algo-traversals-post-order-traversal">Post-Order Traversal</a></li><li><a href="#algo-traversals-bfs">BFS</a></li></ol></details><div class="lesson"><p>
+Tree traversals are methods used to visit each node in a tree data structure in a specific order. The most common tree traversal techniques are:
+</p>
+<ul>
+<li>
+<strong>In-Order Traversal (LNR)</strong> · Left subtree → Node → Right subtree
+</li>
+<li>
+<strong>Pre-Order Traversal (NLR)</strong> · Node → Left subtree → Right subtree
+</li>
+<li>
+<strong>Post-Order Traversal (LRN)</strong> · Left subtree → Right subtree → Node
+</li>
+<li>
+<strong>Level-Order Traversal</strong> · Visit nodes level by level from top to bottom.
+</li>
+</ul>
+<p>
+These traversals are typically applied to binary trees but can be adapted for other tree structures.
+</p>
+<p>
+The first three traversal methods are classified as depth first search (DFS) methods, and the level order traversal is also known as breadth first search (BFS)
+</p>
+<h2 id="algo-traversals-dfs">DFS</h2>
+<p>
+In binary tree traversals, the order in which nodes are visited is what differentiates the types of Depth-First Search (DFS) traversals.
+</p>
+<h2 id="algo-traversals-in-order-traversal">In-Order Traversal</h2>
+<p>
+<strong>In in-order traversal, we visit</strong>
+</p>
+<ul>
+<li>
+The left subtree,
+</li>
+<li>
+Then the root node,
+</li>
+<li>
+And finally the right subtree.
+</li>
+</ul>
+<p>
+This traversal is especially useful for Binary Search Trees (BSTs) because it visits nodes in ascending order, resulting in a sorted sequence of node values.
+</p>
+<p>
+<strong>Let’s take a look at an example</strong>
+</p>
+<figure class="note">
+<img src="/figures/54.webp" alt="Inorder visits 2, 3, 4, 5, 6, 7." loading="lazy" decoding="async">
+<figcaption>
+Inorder visits 2, 3, 4, 5, 6, 7.
+</figcaption>
+</figure>
+<p>
+From the image above we can see how in-order traversal works on the tree. We start off with the root node but before processing that we continue to the left subtree until we reach the end, at which point we can process the left most node which is 2. After that we backtrack up and process the parent node which is 3, and since there is no right subtree at this point we backtrack up to the root and process the node 4. Now we recursively apply this to the right subtree, where we continue left to get 5, then process the parent which is 6. Finally since there is a right node we process that value which is 7.
+</p>
+<p>
+Putting this all together we see that our in-order traversal gives us a sorted array: [2, 3, 4, 5, 6, 7].
+</p>
+<p>
+<strong>NOTE</strong> · the inorder traversal of a BST always results in a sorted array.
+</p>
+<div class="sourceCode" id="algo-traversals-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-traversals-cb1-1"><span class="dt">void</span> inorder<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">){</span></span>
+<span id="algo-traversals-cb1-2">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-traversals-cb1-3">    inorder<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">);</span> <span class="co">// left subtree</span></span>
+<span id="algo-traversals-cb1-4">    cout<span class="op">&lt;&lt;</span>root<span class="op">-&gt;</span>val<span class="op">&lt;&lt;</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span> <span class="co">// node</span></span>
+<span id="algo-traversals-cb1-5">    inorder<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">);</span> <span class="co">// right subtree</span></span>
+<span id="algo-traversals-cb1-6"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-traversals-pre-order-traversal">Pre-Order Traversal</h2>
+<p>
+<strong>In pre-order traversal, we visit</strong>
+</p>
+<ul>
+<li>
+The root node first,
+</li>
+<li>
+Then the left subtree,
+</li>
+<li>
+Followed by the right subtree.
+</li>
+</ul>
+<p>
+This traversal is often used to copy or serialize a tree because it processes the root before its children.
+</p>
+<p>
+<strong>Let’s take a look at an example</strong>
+</p>
+<figure class="note">
+<img src="/figures/55.webp" alt="Preorder visits 4, 3, 2, 6, 5, 7." loading="lazy" decoding="async">
+<figcaption>
+Preorder visits 4, 3, 2, 6, 5, 7.
+</figcaption>
+</figure>
+<p>
+First we process the root node 4, then we step into its left subtree, where we process node 3, and we continue to the left again giving us node 2. At this point we don’t have a right subtree so we back track up to node 3, which also doesn’t have a right subtree, so we back track back to the root, and finally step into the right subtree. Here we process node 6, and continue left giving use node 5, then back track up and process the right subtree finishing off with node 7.
+</p>
+<p>
+We can see that the output of preorder traversal is [4, 3, 2, 6, 5, 7]
+</p>
+<div class="sourceCode" id="algo-traversals-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-traversals-cb2-1"><span class="dt">void</span> preorder<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">){</span></span>
+<span id="algo-traversals-cb2-2">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-traversals-cb2-3">    cout<span class="op">&lt;&lt;</span>root<span class="op">-&gt;</span>val<span class="op">&lt;&lt;</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span> <span class="co">// node</span></span>
+<span id="algo-traversals-cb2-4">    preorder<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">);</span> <span class="co">// left subtree</span></span>
+<span id="algo-traversals-cb2-5">    preorder<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">);</span> <span class="co">// right subtree</span></span>
+<span id="algo-traversals-cb2-6"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-traversals-post-order-traversal">Post-Order Traversal</h2>
+<p>
+<strong>In post-order traversal, we visit</strong>
+</p>
+<ul>
+<li>
+The left subtree,
+</li>
+<li>
+Then the right subtree,
+</li>
+<li>
+And finally the root node.
+</li>
+</ul>
+<p>
+This traversal is useful for deleting nodes or freeing up resources because it processes all child nodes before the parent.
+</p>
+<p>
+<strong>Let’s take a look at an example</strong>
+</p>
+<figure class="note">
+<img src="/figures/56.webp" alt="Postorder visits 2, 3, 5, 7, 6, 4." loading="lazy" decoding="async">
+<figcaption>
+Postorder visits 2, 3, 5, 7, 6, 4.
+</figcaption>
+</figure>
+<p>
+We start off at the root node, and continue down the left subtree at which point we process node 2. At this point there is no right subtree so we back track up to node 3 and since there isn’t a right subtree here we can process node 3. Then we backtrack up to the root node, but before we can process it, we step into the right subtree, and apply the process recursively giving us node 5 at the leftmost point. Then we backtrack up to the parent node 6, and process it after processing the right child which is node 7. Now we back track up to the root and finally process node 4.
+</p>
+<p>
+We can see that the output of the postorder traversal is [2, 3, 5, 7, 6, 4]
+</p>
+<div class="sourceCode" id="algo-traversals-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-traversals-cb3-1"><span class="dt">void</span> postorder<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">){</span></span>
+<span id="algo-traversals-cb3-2">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-traversals-cb3-3">    postorder<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">);</span> <span class="co">// left subtree</span></span>
+<span id="algo-traversals-cb3-4">    postorder<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">);</span> <span class="co">// right subtree</span></span>
+<span id="algo-traversals-cb3-5">    cout<span class="op">&lt;&lt;</span>root<span class="op">-&gt;</span>val<span class="op">&lt;&lt;</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span> <span class="co">// node</span></span>
+<span id="algo-traversals-cb3-6"><span class="op">}</span></span></code></pre></div>
+<p>
+Each DFS traversal has a time complexity of O(n), where n is the number of nodes, because it visits each node once, and a space complexity of O(h), where h is the tree height, due to recursion stack usage.
+</p>
+<h2 id="algo-traversals-bfs">BFS</h2>
+<p>
+Breadth-First Search (BFS) traversal of a binary tree, also known as Level-Order Traversal, involves visiting each node level by level from top to bottom. It starts at the root and then visits all nodes at each depth level from left to right.
+</p>
+<p>
+The key idea in BFS traversal is to process nodes layer by layer. This means:
+</p>
+<ul>
+<li>
+Start with the root node at level 0.
+</li>
+<li>
+Move down to level 1, visiting all nodes at this level (i.e., the immediate children of the root).
+</li>
+<li>
+Continue downwards, visiting all nodes level by level until all levels are processed.
+</li>
+</ul>
+<p>
+This traversal method is particularly useful when you want to see nodes at each depth of the tree or need to apply operations that depend on the depth, such as finding the minimum depth of a binary tree.
+</p>
+<p>
+<strong>Let’s take a look at an example</strong>
+</p>
+<figure class="note">
+<img src="/figures/57.webp" alt="Level order visits 4, 3, 6, 2, 5, 7." loading="lazy" decoding="async">
+<figcaption>
+Level order visits 4, 3, 6, 2, 5, 7.
+</figcaption>
+</figure>
+<p>
+We start off with the root node at level 0, and add all its children to the queue. Then process each child that’s in the queue which represents level 1, at which we have node 3 and 6. Then for each of those nodes we add their children to the queue, and move onto the next level. Now at level 2 we process all the nodes in the queue giving us nodes 2, 5 and 7.
+</p>
+<p>
+We see that the output of our BFS traversal is [4, 3, 6, 2, 5, 7].
+</p>
+<div class="sourceCode" id="algo-traversals-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-traversals-cb4-1"><span class="dt">void</span> bfs<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">){</span></span>
+<span id="algo-traversals-cb4-2">    queue<span class="op">&lt;</span>TreeNode<span class="op">*&gt;</span> q<span class="op">;</span></span>
+<span id="algo-traversals-cb4-3">    <span class="cf">if</span><span class="op">(</span>root<span class="op">)</span> q<span class="op">.</span>push<span class="op">(</span>root<span class="op">);</span></span>
+<span id="algo-traversals-cb4-4">    <span class="dt">int</span> level <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-traversals-cb4-5">    <span class="cf">while</span><span class="op">(!</span>q<span class="op">.</span>empty<span class="op">()){</span></span>
+<span id="algo-traversals-cb4-6">        cout<span class="op">&lt;&lt;</span>level<span class="op">&lt;&lt;</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="algo-traversals-cb4-7">        <span class="dt">int</span> n <span class="op">=</span> q<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-traversals-cb4-8">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-traversals-cb4-9">            TreeNode<span class="op">*</span> cur <span class="op">=</span> q<span class="op">.</span>front<span class="op">();</span></span>
+<span id="algo-traversals-cb4-10">            q<span class="op">.</span>pop<span class="op">();</span></span>
+<span id="algo-traversals-cb4-11">            cout<span class="op">&lt;&lt;</span>cur<span class="op">-&gt;</span>val<span class="op">&lt;&lt;</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="algo-traversals-cb4-12">            <span class="cf">if</span><span class="op">(</span>cur<span class="op">-&gt;</span>left<span class="op">)</span> q<span class="op">.</span>push<span class="op">(</span>cur<span class="op">-&gt;</span>left<span class="op">);</span></span>
+<span id="algo-traversals-cb4-13">            <span class="cf">if</span><span class="op">(</span>cur<span class="op">-&gt;</span>right<span class="op">)</span> q<span class="op">.</span>push<span class="op">(</span>cur<span class="op">-&gt;</span>right<span class="op">);</span></span>
+<span id="algo-traversals-cb4-14">        <span class="op">}</span></span>
+<span id="algo-traversals-cb4-15">        level<span class="op">++;</span></span>
+<span id="algo-traversals-cb4-16"></span>
+<span id="algo-traversals-cb4-17">    <span class="op">}</span></span>
+<span id="algo-traversals-cb4-18"><span class="op">}</span></span></code></pre></div>
+<p>
+The time complexity of BFS in a binary tree is O(n) because it visits each node exactly once. The space complexity is O(w), where w is the maximum width of the tree (the most nodes present at any level) which is stored by the queue. In the worst case, w can be approximately O(n) if the tree is balanced, as the last level can have around half of the total nodes (n/2).
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Which traversal gives sorted keys in a BST?
+</summary>
+<p>
+Inorder. It emits the smaller subtree, the node and the larger subtree.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 27 of 60</a><a href="/blog/algo-bst/">← Previous · Search, insert and delete in a BST</a><a href="/blog/algo-morris/">Next · Morris traversal and temporary threads</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

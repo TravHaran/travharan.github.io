@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Choosing exactly k elements | Travis Ratnaharan</title>
+<meta name="description" content="Prune the subset tree and compare the number of leaves with the binomial coefficient.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-combinations/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 40 of 60</a><h1>Choosing exactly k elements</h1><small><time datetime="2024-12">Dec 2024</time> · Backtracking</small><p class="lead">Prune the subset tree and compare the number of leaves with the binomial coefficient.</p><div class="lesson"><p>
+Suppose you are given two numbers n and k, return all possible combinations of size=k, choosing from values between 1 and n.
+</p>
+<p>
+For example, if we are given numbers n = 5 and k = 2, that means we need to generate all combinations of numbers ranging from 1 to 5, but our combinations can only contain two elements.
+</p>
+<p>
+To solve this problem we can model it using a binary decision tree, where just like the distinct subset problem we iterate through i = 1 to n, and choose whether to include i or not. We have two base cases here, where we know that if our combination size equals k then we need to add it to our result, and secondly if i exceeds n then we stop.
+</p>
+<figure class="note">
+<img src="/figures/80.webp" alt="Choose a first element and then a larger partner from the remaining suffix." loading="lazy" decoding="async">
+<figcaption>
+Choose a first element and then a larger partner from the remaining suffix.
+</figcaption>
+</figure>
+<p>
+The general idea of the decision tree is shown above. Generating all combinations in this manner requires O(k × 2ⁿ) time complexity, since it takes O(k) time to build a single combination, and O(2ⁿ) to reach all possible combinations in the worst case. More realistically The space complexity is dependent on the recursive call stack which at most holds k items so the space complexity is O(k).
+</p>
+<div class="sourceCode" id="algo-combinations-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-combinations-cb1-1">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> res<span class="op">;</span></span>
+<span id="algo-combinations-cb1-2"><span class="co">// Time: O(k*2^n)</span></span>
+<span id="algo-combinations-cb1-3"><span class="dt">void</span> dfs<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> k<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> cur<span class="op">){</span></span>
+<span id="algo-combinations-cb1-4">    <span class="cf">if</span><span class="op">(</span>cur<span class="op">.</span>size<span class="op">()==</span>k<span class="op">){</span></span>
+<span id="algo-combinations-cb1-5">        res<span class="op">.</span>push_back<span class="op">(</span>cur<span class="op">);</span></span>
+<span id="algo-combinations-cb1-6">        <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-combinations-cb1-7">    <span class="op">}</span></span>
+<span id="algo-combinations-cb1-8">    <span class="cf">if</span><span class="op">(</span>i <span class="op">&gt;</span> n<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-combinations-cb1-9">    <span class="co">// decision to include i</span></span>
+<span id="algo-combinations-cb1-10">    cur<span class="op">.</span>push_back<span class="op">(</span>i<span class="op">);</span></span>
+<span id="algo-combinations-cb1-11">    dfs<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> n<span class="op">,</span> k<span class="op">,</span> cur<span class="op">);</span></span>
+<span id="algo-combinations-cb1-12">    <span class="co">// backtrack to exclude i</span></span>
+<span id="algo-combinations-cb1-13">    cur<span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="algo-combinations-cb1-14">    dfs<span class="op">(</span>i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> n<span class="op">,</span> k<span class="op">,</span> cur<span class="op">);</span></span>
+<span id="algo-combinations-cb1-15"><span class="op">}</span></span>
+<span id="algo-combinations-cb1-16"></span>
+<span id="algo-combinations-cb1-17">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> combinations<span class="op">(</span><span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> k<span class="op">){</span></span>
+<span id="algo-combinations-cb1-18">    res<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="algo-combinations-cb1-19">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> cur<span class="op">;</span></span>
+<span id="algo-combinations-cb1-20">    dfs<span class="op">(</span><span class="dv">1</span><span class="op">,</span> n<span class="op">,</span> k<span class="op">,</span> cur<span class="op">);</span></span>
+<span id="algo-combinations-cb1-21">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-combinations-cb1-22"><span class="op">}</span></span></code></pre></div>
+<p>Generating all subsets and keeping just the ones of size k explores choices I can rule out earlier. How many answers do I actually need?</p>
+<p>There are C(n, k) = n! / (k! × (n − k)!) ways to choose k items. For five choose two that gives 120 / (2 × 6) = 10.</p>
+<p>The count is one term of the full subset sum 2ⁿ. When building a combination I can stop the loop as soon as the remaining suffix is too short to fill the remaining slots.</p>
+<p>
+So in order to model this problem more efficiently we need to restructure our decision tree such that at each point in our decision tree we can choose to include any of the numbers ranging from i to n. To avoid duplicates in our decision tree every time we go to the left child we can only use numbers greater than i.
+</p>
+<p>
+<strong>Our decision tree will look as follows</strong>
+</p>
+<figure class="note">
+<img src="/figures/81.webp" alt="The ten unordered pairs of distinct numbers from 1 through 5." loading="lazy" decoding="async">
+<figcaption>
+The ten unordered pairs of distinct numbers from 1 through 5.
+</figcaption>
+</figure>
+<p>
+Based on this idea we can implement our optimized backtracking solution as follows:
+</p>
+<div class="sourceCode" id="algo-combinations-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-combinations-cb2-1">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> res<span class="op">;</span></span>
+<span id="algo-combinations-cb2-2"><span class="co">// Time: O(k*nCk), where nCk is the binomial coefficient</span></span>
+<span id="algo-combinations-cb2-3"><span class="dt">void</span> dfs<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> k<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> cur<span class="op">){</span></span>
+<span id="algo-combinations-cb2-4">    <span class="cf">if</span><span class="op">(</span>cur<span class="op">.</span>size<span class="op">()==</span>k<span class="op">){</span></span>
+<span id="algo-combinations-cb2-5">        res<span class="op">.</span>push_back<span class="op">(</span>cur<span class="op">);</span></span>
+<span id="algo-combinations-cb2-6">        <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-combinations-cb2-7">    <span class="op">}</span></span>
+<span id="algo-combinations-cb2-8">    <span class="cf">if</span><span class="op">(</span>i <span class="op">&gt;</span> n<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-combinations-cb2-9">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> i<span class="op">;</span> j <span class="op">&lt;=</span> n <span class="op">-</span> <span class="op">(</span>k <span class="op">-</span> <span class="dt">int</span><span class="op">(</span>cur<span class="op">.</span>size<span class="op">()))</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> j<span class="op">++){</span></span>
+<span id="algo-combinations-cb2-10">        <span class="co">// include j</span></span>
+<span id="algo-combinations-cb2-11">        cur<span class="op">.</span>push_back<span class="op">(</span>j<span class="op">);</span></span>
+<span id="algo-combinations-cb2-12">        dfs<span class="op">(</span>j<span class="op">+</span><span class="dv">1</span><span class="op">,</span> n<span class="op">,</span> k<span class="op">,</span> cur<span class="op">);</span></span>
+<span id="algo-combinations-cb2-13">        <span class="co">// backtrack to exclude j</span></span>
+<span id="algo-combinations-cb2-14">        cur<span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="algo-combinations-cb2-15">    <span class="op">}</span></span>
+<span id="algo-combinations-cb2-16"><span class="op">}</span></span>
+<span id="algo-combinations-cb2-17"></span>
+<span id="algo-combinations-cb2-18">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> combinations<span class="op">(</span><span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> k<span class="op">){</span></span>
+<span id="algo-combinations-cb2-19">    res<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="algo-combinations-cb2-20">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> cur<span class="op">;</span></span>
+<span id="algo-combinations-cb2-21">    dfs<span class="op">(</span><span class="dv">1</span><span class="op">,</span> n<span class="op">,</span> k<span class="op">,</span> cur<span class="op">);</span></span>
+<span id="algo-combinations-cb2-22">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-combinations-cb2-23"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>How many pairs can I choose from five values?
+</summary>
+<p>
+Ten. Five choices times four partners counts each pair twice.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 40 of 60</a><a href="/blog/algo-subsets/">← Previous · Subsets with and without duplicates</a><a href="/blog/algo-permutations/">Next · Permutations by swapping or counting</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

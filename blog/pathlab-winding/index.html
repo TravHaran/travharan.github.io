@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLab — Is the robot inside the polygon? | Travis Ratnaharan</title>
+<meta name="description" content="Count directed crossings to distinguish the inside of an obstacle from a gap in its outline.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/pathlab-winding/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/pathlab/">← Playlist · Part 2 of 6</a><h1>PathLab — Is the robot inside the polygon?</h1><small><time datetime="2026-08-28">Aug 28, 2026</time> · PathLab · Part 2</small><p>Suppose the robot is at (4, 3). The obstacle extends from x = 0 to 6
+and from y = 0 to 5. Is the robot inside?</p>
+<p>That depends on the shape. Cut a notch into the top of the rectangle,
+from x = 3 to 5, down to y = 2. The point is still inside the bounding
+box, but now it sits in free space.</p>
+<figure>
+<img src="/art/winding.svg"
+alt="The ray from P crosses three edges. The ray from Q in the notch crosses two." />
+<figcaption aria-hidden="true">The ray from P crosses three edges. The
+ray from Q in the notch crosses two.</figcaption>
+</figure>
+<h2 id="trace-the-boundary">Trace the boundary</h2>
+<p>I start at the bottom-left corner and walk counterclockwise around
+the polygon. Imagine a horizontal ray pointing right from the query
+point. Every time an edge crosses the ray going up, I add one. Going
+down, I subtract one.</p>
+<p>For <strong>P = (1, 3)</strong>, the right wall adds one, the right
+side of the notch subtracts one, and the left side of the notch adds
+one. The winding number is 1.</p>
+<p>For <strong>Q = (4, 3)</strong>, only the first two crossings are to
+its right. They cancel. The winding number is 0.</p>
+<p>Reversing the order of the vertices flips the signs. That’s why I
+check whether the winding number is nonzero. Either direction around a
+simple polygon works.</p>
+<h2 id="what-if-the-ray-hits-a-vertex">What if the ray hits a
+vertex?</h2>
+<p>Counting both edges that meet at a vertex can count a single crossing
+twice. PathLab includes the lower endpoint of each edge in the test and
+excludes the upper one. Horizontal edges never pass this test.</p>
+<p>For an edge from A to B and a query point q, I use the orientation
+test from Part 1 to decide whether the crossing lies to the right.</p>
+<ul>
+<li>If A.y ≤ q.y &lt; B.y and orient(A, B, q) &gt; 0, add one.</li>
+<li>If B.y ≤ q.y &lt; A.y and orient(A, B, q) &lt; 0, subtract one.</li>
+</ul>
+<p>The signs reverse because I’m facing the opposite way on a downward
+edge. There’s no need to calculate the actual intersection
+coordinates.</p>
+<h2 id="what-if-the-robot-is-on-the-wall">What if the robot is on the
+wall?</h2>
+<p>Try (3, 3). It lies on the left edge of the notch. I check whether
+the point lies on a boundary segment separately, so the caller can
+distinguish boundary contact from strict containment.</p>
+<p>One pass over n edges takes O(n) time and a constant amount of extra
+space. This also catches a collision that edge crossings alone miss. Put
+both ends of a short move inside the filled region and it can collide
+without ever crossing the boundary.</p>
+<p><a
+href="https://github.com/TravHaran/pathlab/blob/main/src/geometry/Geometry.cpp">See
+the winding-number implementation</a></p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/pathlab/">View playlist · 2 of 6</a><a href="/blog/pathlab-crossings/">← Previous · Do these two segments cross?</a><a href="/blog/pathlab-visibility/">Next · Can a path touch an obstacle?</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

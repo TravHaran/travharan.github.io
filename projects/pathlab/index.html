@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLab | Travis Ratnaharan</title>
+<meta name="description" content="Compare how three search algorithms navigate the same field of polygonal obstacles.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/projects/pathlab/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/#projects">← All projects</a>
+<h1>PathLab</h1><small>C++ · SFML</small>
+<p><a class="button" href="https://github.com/TravHaran/pathlab">View on GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></p>
+<p>I built PathLab to see where a planner spends its time. Two searches
+can return the same path and still explore very different parts of a
+map.</p>
+<figure>
+<img
+src="https://raw.githubusercontent.com/TravHaran/pathlab/91882dc11d766a63e404f2f5f312b6a8aa290d79/assets/media/pathlab-demo.gif"
+alt="PathLab running a search in the interactive planner" />
+<figcaption aria-hidden="true">PathLab running a search in the
+interactive planner</figcaption>
+</figure>
+<h2 id="turning-geometry-into-a-graph">Turning geometry into a
+graph</h2>
+<p>Start with a robot represented by a point. Add the start, goal and
+obstacle corners as vertices. Connect two vertices if the segment
+between them is clear. That last test is where geometry matters. A path
+may touch a corner, but it can’t cut through an obstacle’s interior.</p>
+<h2 id="what-to-try">What to try</h2>
+<p>Run BFS, Dijkstra and A* without moving the endpoints. Compare the
+path lengths, then replay the expansions. BFS minimizes the number of
+edges. Dijkstra accounts for their lengths. A* also uses the
+straight-line distance remaining to the goal to prioritize its
+search.</p>
+<h2 id="planning-with-clearance">Planning with clearance</h2>
+<p>Increase the robot radius and compare the same routes. PathLab
+samples waypoints around obstacle corners and checks the full length of
+each proposed edge against every obstacle. A gap that worked for a point
+can disappear for a disk.</p>
+<h2 id="next-experiment">Next experiment</h2>
+<p>I want to add a rapidly exploring random tree (RRT). The interesting
+interface question is how to show the tree growing toward samples
+alongside the existing playback of searches on a fixed graph.</p>
+<p><a href="/blog/replaying-rrt/">Read the design note →</a></p>
+<h2 id="theory">From the theory notebook</h2>
+<ol><li><a href="/blog/pathlab-crossings/">Do these two segments cross?</a></li><li><a href="/blog/pathlab-winding/">Is the robot inside the polygon?</a></li><li><a href="/blog/pathlab-visibility/">Can a path touch an obstacle?</a></li><li><a href="/blog/pathlab-triangulation/">How do you fill a concave polygon?</a></li><li><a href="/blog/pathlab-routes/">Which route is shorter?</a></li><li><a href="/blog/pathlab-clearance/">Will the robot fit through the gap?</a></li></ol></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

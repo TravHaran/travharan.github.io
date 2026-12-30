@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 245">
+<rect width="440" height="245" rx="14" fill="#13262e"/>
+<path d="M83 44l90 0" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="128" y="31" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">a</text>
+<path d="M180 51l0 62" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="199" y="90" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">b</text>
+<path d="M180 128l0 62" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="199" y="164" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">c</text>
+<path d="M83 197l90 0" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="128" y="222" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">d</text>
+<path d="M76 128l0 62" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="56" y="164" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">e</text>
+<path d="M76 51l0 62" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="56" y="90" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">f</text>
+<path d="M83 120l90 0" stroke="#ff985e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="128" y="108" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="19">g</text>
+<text x="319" y="51" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="18">One segment</text>
+<text x="319" y="86" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">CD4511 pin 13</text>
+<path d="M319 95V117" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<g transform="translate(319 117) rotate(90)">
+<path d="M0 0H6L10 -6 17 6 24 -6 31 6 38 -6 42 0H48" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<path d="M319 165V190" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="367" y="145" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">1.5 kΩ</text>
+<text x="319" y="212" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">Display a</text>
+</svg>

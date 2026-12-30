@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — DFS and BFS on adjacency lists | Travis Ratnaharan</title>
+<meta name="description" content="Build the graph from edges, then compare counting routes with finding a shortest one.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-adjacency/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 46 of 60</a><h1>DFS and BFS on adjacency lists</h1><small><time datetime="2024-12">Dec 2024</time> · Graphs</small><p class="lead">Build the graph from edges, then compare counting routes with finding a shortest one.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-adjacency-counting-paths-with-dfs">Counting paths with DFS</a></li><li><a href="#algo-adjacency-shortest-paths-with-bfs">Shortest paths with BFS</a></li></ol></details><div class="lesson"><p>In an adjacency list I map each vertex to its neighbors. A traversal can then go straight to the outgoing edges instead of scanning a full matrix row.</p>
+<p>Set directed to false to store each edge in both directions.</p>
+<div class="sourceCode" id="algo-adjacency-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-adjacency-cb1-1">unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;</span> buildGraph<span class="op">(</span><span class="dt">bool</span> directed<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-adjacency-cb1-2">    vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> vertices <span class="op">=</span> <span class="op">{</span><span class="ch">&#39;A&#39;</span><span class="op">,</span> <span class="ch">&#39;B&#39;</span><span class="op">,</span> <span class="ch">&#39;C&#39;</span><span class="op">,</span> <span class="ch">&#39;D&#39;</span><span class="op">,</span> <span class="ch">&#39;E&#39;</span><span class="op">};</span></span>
+<span id="algo-adjacency-cb1-3">    vector<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;&gt;</span> edges <span class="op">=</span> <span class="op">{</span></span>
+<span id="algo-adjacency-cb1-4">        <span class="op">{</span><span class="ch">&#39;A&#39;</span><span class="op">,</span> <span class="ch">&#39;B&#39;</span><span class="op">},</span> <span class="op">{</span><span class="ch">&#39;B&#39;</span><span class="op">,</span> <span class="ch">&#39;C&#39;</span><span class="op">},</span> <span class="op">{</span><span class="ch">&#39;B&#39;</span><span class="op">,</span> <span class="ch">&#39;E&#39;</span><span class="op">},</span> <span class="op">{</span><span class="ch">&#39;C&#39;</span><span class="op">,</span> <span class="ch">&#39;E&#39;</span><span class="op">},</span> <span class="op">{</span><span class="ch">&#39;E&#39;</span><span class="op">,</span> <span class="ch">&#39;D&#39;</span><span class="op">}</span></span>
+<span id="algo-adjacency-cb1-5">    <span class="op">};</span></span>
+<span id="algo-adjacency-cb1-6">    unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;</span> adjList<span class="op">;</span></span>
+<span id="algo-adjacency-cb1-7">    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> v <span class="op">:</span> vertices<span class="op">)</span> adjList<span class="op">[</span>v<span class="op">]</span> <span class="op">=</span> <span class="op">{};</span></span>
+<span id="algo-adjacency-cb1-8">    <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> <span class="op">[</span>src<span class="op">,</span> dst<span class="op">]</span> <span class="op">:</span> edges<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-adjacency-cb1-9">        adjList<span class="op">[</span>src<span class="op">].</span>push_back<span class="op">(</span>dst<span class="op">);</span></span>
+<span id="algo-adjacency-cb1-10">        <span class="cf">if</span> <span class="op">(!</span>directed<span class="op">)</span> adjList<span class="op">[</span>dst<span class="op">].</span>push_back<span class="op">(</span>src<span class="op">);</span></span>
+<span id="algo-adjacency-cb1-11">    <span class="op">}</span></span>
+<span id="algo-adjacency-cb1-12">    <span class="cf">return</span> adjList<span class="op">;</span></span>
+<span id="algo-adjacency-cb1-13"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-adjacency-counting-paths-with-dfs">Counting paths with DFS</h2>
+<p>
+In order to see how DFS traversal is done on an adjacency list, let’s consider the following problem.
+</p>
+<p>
+Given a graph represented as an adjacency list, count all paths from a starting point to a target.
+</p>
+<p>
+<strong>Consider the following example</strong>
+</p>
+<figure class="note">
+<img src="/figures/88.webp" alt="Two distinct routes connect A to D." loading="lazy" decoding="async">
+<figcaption>
+Two distinct routes connect A to D.
+</figcaption>
+</figure>
+<p>
+As we can see if we start from node A there are 2 paths going from node A to target node D.
+</p>
+<p>
+We can solve this problem with DFS and backtracking to traverse the adjacency list in a constrained manner similar to the matrix DFS approach.
+</p>
+<div class="sourceCode" id="algo-adjacency-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-adjacency-cb2-1"><span class="dt">int</span> dfs<span class="op">(</span><span class="dt">char</span> node<span class="op">,</span> <span class="dt">char</span> target<span class="op">,</span></span>
+<span id="algo-adjacency-cb2-2">    unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;&amp;</span> adjList<span class="op">,</span></span>
+<span id="algo-adjacency-cb2-3">    unordered_set<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&amp;</span> visit<span class="op">){</span></span>
+<span id="algo-adjacency-cb2-4"></span>
+<span id="algo-adjacency-cb2-5">    <span class="cf">if</span><span class="op">(</span>visit<span class="op">.</span>count<span class="op">(</span>node<span class="op">))</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-adjacency-cb2-6">    <span class="cf">if</span><span class="op">(</span>node<span class="op">==</span>target<span class="op">)</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-adjacency-cb2-7">    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-adjacency-cb2-8">    visit<span class="op">.</span>insert<span class="op">(</span>node<span class="op">);</span></span>
+<span id="algo-adjacency-cb2-9">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> neighbor <span class="op">:</span> adjList<span class="op">[</span>node<span class="op">]){</span></span>
+<span id="algo-adjacency-cb2-10">        count <span class="op">+=</span> dfs<span class="op">(</span>neighbor<span class="op">,</span> target<span class="op">,</span> adjList<span class="op">,</span> visit<span class="op">);</span></span>
+<span id="algo-adjacency-cb2-11">    <span class="op">}</span></span>
+<span id="algo-adjacency-cb2-12">    visit<span class="op">.</span>erase<span class="op">(</span>node<span class="op">);</span></span>
+<span id="algo-adjacency-cb2-13">    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="algo-adjacency-cb2-14"><span class="op">}</span></span>
+<span id="algo-adjacency-cb2-15"></span>
+<span id="algo-adjacency-cb2-16"><span class="dt">int</span> countPaths<span class="op">(</span>unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;&amp;</span> adjList<span class="op">,</span> <span class="dt">char</span> start<span class="op">,</span> <span class="dt">char</span> target<span class="op">){</span></span>
+<span id="algo-adjacency-cb2-17">    unordered_set<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> visit<span class="op">;</span></span>
+<span id="algo-adjacency-cb2-18">    <span class="cf">return</span> dfs<span class="op">(</span>start<span class="op">,</span> target<span class="op">,</span> adjList<span class="op">,</span> visit<span class="op">);</span></span>
+<span id="algo-adjacency-cb2-19"><span class="op">}</span></span></code></pre></div>
+<p>
+This DFS function counts the number of distinct paths from a starting node to a target node in a graph represented by an adjacency list. It uses backtracking to avoid revisiting nodes within the same path by marking each node as visited in a set.
+</p>
+<p>
+If the target node is reached, it counts this as a valid path; otherwise, it recursively explores each neighbor, accumulating the total path count.
+</p>
+<p>A node can participate in many simple paths. With maximum outdegree d and V vertices, O((d + 1)^V) is a loose time bound. Dense graphs may have factorially many simple paths. Stack depth and active membership need O(V) space.</p>
+<ul>
+<li>
+N is the average number of neighbors each node has (branching factor),
+</li>
+</ul>
+<p>
+In this recursive DFS, each node can theoretically branch out to all of its neighbors, creating an exponential number of possible paths due to the recursive exploration of all paths to the target. This complexity arises because every path from the start node to the target node must be explored, leading to an exponential growth of possibilities as the graph grows.
+</p>
+<h2 id="algo-adjacency-shortest-paths-with-bfs">Shortest paths with BFS</h2>
+<p>
+In order to see how BFS traversal is done on an adjacency list, let’s consider the following problem.
+</p>
+<p>
+Given a graph represented as an adjacency list, return the length of the shortest path from a starting point to a target.
+</p>
+<p>
+<strong>Consider the following example</strong>
+</p>
+<figure class="note">
+<img src="/figures/89.webp" alt="The shortest route goes from A through B and E to D." loading="lazy" decoding="async">
+<figcaption>
+The shortest route goes from A through B and E to D.
+</figcaption>
+</figure>
+<p>
+The image above illustrates the shortest path has a length of 3 (number of edges between start and target node).
+</p>
+<p>
+We can solve this problem with BFS similar to the matrix shortest path approach.
+</p>
+<div class="sourceCode" id="algo-adjacency-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-adjacency-cb3-1"><span class="dt">int</span> bfs<span class="op">(</span><span class="dt">char</span> start<span class="op">,</span> <span class="dt">char</span> target<span class="op">,</span> unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;&amp;</span> adjList<span class="op">){</span></span>
+<span id="algo-adjacency-cb3-2">    <span class="dt">int</span> length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-adjacency-cb3-3">    unordered_set<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> visit <span class="op">=</span> <span class="op">{</span>start<span class="op">};</span></span>
+<span id="algo-adjacency-cb3-4">    queue<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> q<span class="op">;</span></span>
+<span id="algo-adjacency-cb3-5">    q<span class="op">.</span>push<span class="op">(</span>start<span class="op">);</span></span>
+<span id="algo-adjacency-cb3-6">    <span class="cf">while</span><span class="op">(!</span>q<span class="op">.</span>empty<span class="op">()){</span></span>
+<span id="algo-adjacency-cb3-7">        <span class="dt">int</span> qSize <span class="op">=</span> q<span class="op">.</span>size<span class="op">();</span></span>
+<span id="algo-adjacency-cb3-8">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> qSize<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-adjacency-cb3-9">            <span class="dt">char</span> node <span class="op">=</span> q<span class="op">.</span>front<span class="op">();</span></span>
+<span id="algo-adjacency-cb3-10">            q<span class="op">.</span>pop<span class="op">();</span></span>
+<span id="algo-adjacency-cb3-11">            <span class="cf">if</span><span class="op">(</span>node<span class="op">==</span>target<span class="op">)</span> <span class="cf">return</span> length<span class="op">;</span></span>
+<span id="algo-adjacency-cb3-12">            <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> n <span class="op">:</span> adjList<span class="op">[</span>node<span class="op">]){</span></span>
+<span id="algo-adjacency-cb3-13">                <span class="cf">if</span><span class="op">(!</span>visit<span class="op">.</span>count<span class="op">(</span>n<span class="op">)){</span></span>
+<span id="algo-adjacency-cb3-14">                    q<span class="op">.</span>push<span class="op">(</span>n<span class="op">);</span></span>
+<span id="algo-adjacency-cb3-15">                    visit<span class="op">.</span>insert<span class="op">(</span>n<span class="op">);</span></span>
+<span id="algo-adjacency-cb3-16">                <span class="op">}</span></span>
+<span id="algo-adjacency-cb3-17">            <span class="op">}</span></span>
+<span id="algo-adjacency-cb3-18"></span>
+<span id="algo-adjacency-cb3-19">        <span class="op">}</span></span>
+<span id="algo-adjacency-cb3-20">        length<span class="op">++;</span></span>
+<span id="algo-adjacency-cb3-21">    <span class="op">}</span></span>
+<span id="algo-adjacency-cb3-22">    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-adjacency-cb3-23"><span class="op">}</span></span>
+<span id="algo-adjacency-cb3-24"></span>
+<span id="algo-adjacency-cb3-25"><span class="dt">int</span> shortestPath<span class="op">(</span>unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;&amp;</span> adjList<span class="op">,</span> <span class="dt">char</span> start<span class="op">,</span> <span class="dt">char</span> target<span class="op">){</span></span>
+<span id="algo-adjacency-cb3-26">    <span class="cf">return</span> bfs<span class="op">(</span>start<span class="op">,</span> target<span class="op">,</span> adjList<span class="op">);</span></span>
+<span id="algo-adjacency-cb3-27"><span class="op">}</span></span></code></pre></div>
+<p>
+The BFS algorithm finds the shortest path in an unweighted graph by exploring all neighboring nodes level by level.
+</p>
+<p>
+It uses a queue to manage the current nodes to explore and an unordered set to keep track of visited nodes, preventing cycles. As the algorithm traverses the graph, it counts the number of levels (or edges) traversed until it reaches the target node.
+</p>
+<p>
+The time complexity is O(V+E), where V is the number of vertices and E is the number of edges, while the space complexity is also O(V) due to the storage requirements for the queue and the visited set.
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What changes for an undirected edge?
+</summary>
+<p>
+Insert each endpoint into the other endpoint’s list.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 46 of 60</a><a href="/blog/algo-grid-bfs/">← Previous · The shortest path through a grid</a><a href="/blog/algo-bellman-ford/">Next · Bellman–Ford and negative edges</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

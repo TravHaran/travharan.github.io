@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Prim’s minimum spanning tree | Travis Ratnaharan</title>
+<meta name="description" content="Grow one tree by taking the cheapest edge that crosses its boundary.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-prim/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 49 of 60</a><h1>Prim’s minimum spanning tree</h1><small><time datetime="2025-01">Jan 2025</time> · Graphs</small><p class="lead">Grow one tree by taking the cheapest edge that crosses its boundary.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-prim-steps-of-prims-algorithm">Steps of Prim’s Algorithm</a></li><li><a href="#algo-prim-example-of-prims-algorithm">Example of Prim’s Algorithm</a></li></ol></details><div class="lesson"><p>
+Prim’s algorithm is used to find the minimum spanning tree in an undirected graph.
+</p>
+<p>
+What exactly is a minimum spanning tree?
+</p>
+<p>
+A Minimum Spanning Tree (MST) of a weighted, undirected graph is a subset of the edges that connects all the vertices (nodes) together without forming any cycles, and the total weight (sum of the weights of the edges) of the tree is minimized.
+</p>
+<p>
+<strong>Key properties of an MST</strong>
+</p>
+<ul>
+<li>
+<strong>Contains all vertices</strong> · An MST includes every vertex of the graph.
+</li>
+<li>
+<strong>Minimal total edge weight</strong> · The sum of the weights of the edges in the MST is the smallest possible among all spanning trees.
+</li>
+<li>
+<strong>Acyclic</strong> · An MST must not have cycles.
+</li>
+</ul>
+<p>
+Prim’s algorithm is a greedy algorithm used to find the MST of a connected, undirected graph with weighted edges. It builds the MST step by step by starting from an arbitrary vertex and repeatedly adding the least expensive edge from the tree to a new vertex until all vertices are included in the tree.
+</p>
+<h2 id="algo-prim-steps-of-prims-algorithm">Steps of Prim’s Algorithm</h2>
+<p>
+<strong>Initialization</strong>
+</p>
+<ul>
+<li>
+Start with an arbitrary vertex and mark it as part of the MST.
+</li>
+<li>
+Create a priority queue (or a min-heap) to keep track of the edges that connect the vertices already included in the MST to those not yet included.
+</li>
+</ul>
+<p>
+<strong>Adding Edges</strong>
+</p>
+<p>
+<strong>While there are still vertices not included in the MST</strong>
+</p>
+<ul>
+<li>
+Extract the edge with the minimum weight from the priority queue.
+</li>
+<li>
+If the extracted edge connects a vertex not already in the MST, add it to the MST and mark the new vertex as included.
+</li>
+<li>
+Add all the edges connecting this new vertex to the priority queue.
+</li>
+</ul>
+<p>
+<strong>Termination</strong>
+</p>
+<ul>
+<li>
+The algorithm terminates when all vertices are included in the MST.
+</li>
+</ul>
+<h2 id="algo-prim-example-of-prims-algorithm">Example of Prim’s Algorithm</h2>
+<figure class="note">
+<img src="/figures/91.webp" alt="The two lightest edges connect all three vertices without closing the triangle." loading="lazy" decoding="async">
+<figcaption>
+The two lightest edges connect all three vertices without closing the triangle.
+</figcaption>
+</figure>
+<p>
+As seen from above the MST has a total cost of 3. It is acyclic, avoids the most expensive edge, and spans the entire graph by connecting all the nodes with the minimum total cost possible. A key observation here is that even though there are three nodes, we only need 2 nodes to form our MST. This generalizes to all MSTs. For a connected graph with n nodes it takes n-1 nodes to form our MST.
+</p>
+<p>
+Another thing to notice is that there can be multiple MST’s that satisfy our condition.
+</p>
+<p>
+Let’s consider the following graph, for which we want to return the minimum spanning tree as a list of edges:
+</p>
+<figure class="note">
+<img src="/figures/92.webp" alt="The weighted example used to grow a spanning tree from A." loading="lazy" decoding="async">
+<figcaption>
+The weighted example used to grow a spanning tree from A.
+</figcaption>
+</figure>
+<p>
+From the illustration above we can see that we can actually take a similar greedy approach as Dijkstra’s algorithm. In Dijkstra’s algo we started at node A but with prim’s algorithm it doesn’t matter where we start as the MST should span all nodes. As seen from above we would return our MST defined by edges:
+</p>
+<p>
+[A, C], [C, B], [C, E], [B, D]
+</p>
+<p>
+Similar to Dijkstra we will use a minHeap to store the nodes in our traversal, but instead of just storing the node and it’s weight, we will store the edge and its weight (i.e minHeap&lt;{w, n1, n2}&gt;, where the edge connects node n1 and n² with weight w).
+</p>
+<p>
+We will also use a visit hash set to make sure that we don’t visit the same node twice as that would mean we get a cycle, which is not allowed in our MST construction.
+</p>
+<p>
+For the while loop of our traversal we can have a certain condition that will exit when we have our MST. One option is to run the algorithm like Dijkstra’s such that while the minHeap is not empty we keep popping. Another option is to run the algorithm while the size of the visit hash set is less than the number of nodes in the graph. Additionally, since we’re constructing our MST as a list of edges, our loop condition could be to run while the list of edges is less than N-1, where N is the number of nodes in the graph.
+</p>
+<p>
+To keep things simple in our implementation we’ll stick with option 1.
+</p>
+<div class="sourceCode" id="algo-prim-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-prim-cb1-1">vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> prims<span class="op">(</span>vector<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;&gt;</span> edges<span class="op">,</span> <span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-prim-cb1-2">    <span class="co">// build weighted undirected graph as an adjacency list</span></span>
+<span id="algo-prim-cb1-3">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;&gt;</span> adjList<span class="op">;</span></span>
+<span id="algo-prim-cb1-4">    <span class="co">// Each edge is represented as [src, dst, weight]</span></span>
+<span id="algo-prim-cb1-5">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>s<span class="op">,</span> d<span class="op">,</span> w<span class="op">]</span> <span class="op">:</span> edges<span class="op">){</span></span>
+<span id="algo-prim-cb1-6">        adjList<span class="op">[</span>s<span class="op">].</span>push_back<span class="op">({</span>w<span class="op">,</span> d<span class="op">});</span></span>
+<span id="algo-prim-cb1-7">        adjList<span class="op">[</span>d<span class="op">].</span>push_back<span class="op">({</span>w<span class="op">,</span> s<span class="op">});</span></span>
+<span id="algo-prim-cb1-8">    <span class="op">}</span></span>
+<span id="algo-prim-cb1-9"></span>
+<span id="algo-prim-cb1-10">    <span class="co">// initialize minHeap by choosing a single node</span></span>
+<span id="algo-prim-cb1-11">    <span class="co">// (in this case 1) and pushing all it&#39;s neighbors</span></span>
+<span id="algo-prim-cb1-12">    priority_queue<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;,</span> vector<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;&gt;,</span> greater<span class="op">&lt;&gt;&gt;</span> pq<span class="op">;</span></span>
+<span id="algo-prim-cb1-13">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>w<span class="op">,</span> nei<span class="op">]</span> <span class="op">:</span> adjList<span class="op">[</span><span class="dv">1</span><span class="op">])</span></span>
+<span id="algo-prim-cb1-14">        pq<span class="op">.</span>push<span class="op">({</span>w<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> nei<span class="op">});</span></span>
+<span id="algo-prim-cb1-15"></span>
+<span id="algo-prim-cb1-16">    <span class="co">// Use hashset To store visited nodes</span></span>
+<span id="algo-prim-cb1-17">    unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> visit<span class="op">;</span></span>
+<span id="algo-prim-cb1-18">    visit<span class="op">.</span>insert<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-prim-cb1-19"></span>
+<span id="algo-prim-cb1-20">    <span class="co">// store MST as list of edges</span></span>
+<span id="algo-prim-cb1-21">    vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> mst<span class="op">;</span></span>
+<span id="algo-prim-cb1-22"></span>
+<span id="algo-prim-cb1-23">    <span class="cf">while</span><span class="op">(!</span>pq<span class="op">.</span>empty<span class="op">()){</span></span>
+<span id="algo-prim-cb1-24">        <span class="co">// Get the edge with the smallest weight</span></span>
+<span id="algo-prim-cb1-25">        <span class="kw">auto</span> <span class="op">[</span>w1<span class="op">,</span> src<span class="op">,</span> cur<span class="op">]</span> <span class="op">=</span> pq<span class="op">.</span>top<span class="op">();</span></span>
+<span id="algo-prim-cb1-26">        pq<span class="op">.</span>pop<span class="op">();</span></span>
+<span id="algo-prim-cb1-27"></span>
+<span id="algo-prim-cb1-28">        <span class="co">// If this node has already been processed, skip it</span></span>
+<span id="algo-prim-cb1-29">        <span class="cf">if</span><span class="op">(</span>visit<span class="op">.</span>count<span class="op">(</span>cur<span class="op">))</span> <span class="cf">continue</span><span class="op">;</span></span>
+<span id="algo-prim-cb1-30"></span>
+<span id="algo-prim-cb1-31">        mst<span class="op">.</span>push_back<span class="op">({</span>src<span class="op">,</span> cur<span class="op">});</span> <span class="co">// add edge to mst</span></span>
+<span id="algo-prim-cb1-32">        visit<span class="op">.</span>insert<span class="op">(</span>cur<span class="op">);</span> <span class="co">// mark as visited</span></span>
+<span id="algo-prim-cb1-33"></span>
+<span id="algo-prim-cb1-34">        <span class="co">// Explore the neighbors</span></span>
+<span id="algo-prim-cb1-35">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>w2<span class="op">,</span> nei<span class="op">]</span> <span class="op">:</span> adjList<span class="op">[</span>cur<span class="op">]){</span></span>
+<span id="algo-prim-cb1-36">            <span class="cf">if</span><span class="op">(!</span>visit<span class="op">.</span>count<span class="op">(</span>nei<span class="op">))</span> <span class="co">// enqueue edge with new distance</span></span>
+<span id="algo-prim-cb1-37">                pq<span class="op">.</span>push<span class="op">({</span>w2<span class="op">,</span> cur<span class="op">,</span> nei<span class="op">});</span></span>
+<span id="algo-prim-cb1-38">        <span class="op">}</span></span>
+<span id="algo-prim-cb1-39">    <span class="op">}</span></span>
+<span id="algo-prim-cb1-40">    <span class="cf">return</span> mst<span class="op">;</span></span>
+<span id="algo-prim-cb1-41"><span class="op">}</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>How does the queue key differ from Dijkstra’s?
+</summary>
+<p>
+Prim compares the cost of the connecting edge alone. Dijkstra compares the total cost from the source.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 49 of 60</a><a href="/blog/algo-dijkstra/">← Previous · Dijkstra’s shortest paths</a><a href="/blog/algo-kruskal/">Next · Kruskal’s algorithm and cycle checks</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

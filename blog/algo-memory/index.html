@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — How arrays live in RAM | Travis Ratnaharan</title>
+<meta name="description" content="Trace [1, 3, 5] through memory, then grow a full array without making every append expensive.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-memory/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 1 of 60</a><h1>How arrays live in RAM</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Trace [1, 3, 5] through memory, then grow a full array without making every append expensive.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-memory-byte-addresses">Byte addresses</a></li><li><a href="#algo-memory-static-arrays">Static Arrays</a></li><li><a href="#algo-memory-dynamic-arrays">Dynamic Arrays</a></li></ol></details><div class="lesson"><h2 id="algo-memory-byte-addresses">Byte addresses</h2>
+<p>If I know where an array starts, how can I read its thousandth element without walking through the first 999? I start with a simple model of RAM. Memory is addressed in bytes, and on the machines I’m considering, one byte holds eight bits.</p>
+<p>In [1, 3, 5], the first value is 1. On a machine with four-byte integers that takes 32 bits. In binary I can write it as 00000000 00000000 00000000 00000001.</p>
+<p>I’ll put the first integer at byte address 40. Each slot in the drawing shows the value and the address where its bytes begin.</p>
+<figure class="note">
+<img src="/figures/0.webp" alt="Four-byte integers 1, 3 and 5 occupy consecutive slots starting at addresses 40, 44 and 48." loading="lazy" decoding="async">
+<figcaption>
+Four-byte integers 1, 3 and 5 occupy consecutive slots starting at addresses 40, 44 and 48.
+</figcaption>
+</figure>
+<p>The three integers sit in a contiguous block. Moving to the next one advances the address by four bytes.</p>
+<p>Now compare that with three characters.</p>
+<figure class="note">
+<img src="/figures/1.webp" alt="One-byte characters a, b and c advance the address by one each time." loading="lazy" decoding="async">
+<figcaption>
+One-byte characters a, b and c advance the address by one each time.
+</figcaption>
+</figure>
+<p>Here each character takes one byte. For either array the rule is the same. The address of element i is the base address plus i × sizeof(element). With four-byte integers, the third value starts at 40 + 2 × 4 = 48.</p>
+<div class="sourceCode" id="algo-memory-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-memory-cb1-1">array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;</span> values<span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">};</span></span>
+<span id="algo-memory-cb1-2"><span class="dt">int</span> third <span class="op">=</span> <span class="op">*(</span>values<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> <span class="dv">2</span><span class="op">);</span> <span class="co">// 5, the same as values[2]</span></span></code></pre></div>
+<h2 id="algo-memory-static-arrays">Static Arrays</h2>
+<p>A fixed array puts every element at a predictable offset. Reading or writing one index takes O(1) time. Visiting all n elements takes O(n).</p>
+<p>If I declare three slots and need a fourth, the next address is outside my array. Even if the memory happens to be free, using it would be undefined behavior in C++.</p>
+<p>If I track a logical length inside a fixed buffer, writing the next free slot or reducing the length by one takes O(1). Inserting or removing near the front shifts the suffix and costs O(n). A full fixed buffer has no spare slot.</p>
+<p>These costs assume that the buffer has space for the insertion.</p>
+<figure class="note">
+<img src="/figures/2.webp" alt="Access and writing into spare space at the end take constant time. Middle insertions shift the suffix." loading="lazy" decoding="async">
+<figcaption>
+Access and writing into spare space at the end take constant time. Middle insertions shift the suffix.
+</figcaption>
+</figure>
+<h2 id="algo-memory-dynamic-arrays">Dynamic Arrays</h2>
+<p>My array holds [0, 4, 7]. Its three slots are full and I want to append 9. One possible growth policy allocates six slots, moves the three values and writes 9 in the fourth. The last two slots belong to the allocation but are outside the logical array.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Capacity
+</th>
+<th>
+0
+</th>
+<th>
+1
+</th>
+<th>
+2
+</th>
+<th>
+3
+</th>
+<th>
+4
+</th>
+<th>
+5
+</th>
+</tr>
+<tr>
+<td>
+Before · 3
+</td>
+<td>
+0
+</td>
+<td>
+4
+</td>
+<td>
+7
+</td>
+<td>
+—
+</td>
+<td>
+—
+</td>
+<td>
+—
+</td>
+</tr>
+<tr>
+<td>
+After · 6
+</td>
+<td>
+0
+</td>
+<td>
+4
+</td>
+<td>
+7
+</td>
+<td>
+9
+</td>
+<td>
+free
+</td>
+<td>
+free
+</td>
+</tr>
+</table>
+</div>
+<p>Why double instead of adding one slot? If I grow by one every time, the copies alone cost 1 + 2 + … + (n − 1). With doubling I pay for copies of 1, 2, 4, 8, … elements. The sum is less than 2n over n appends. A vector’s exact growth factor depends on the implementation.</p>
+<p>Over the whole sequence, each append therefore costs O(1) amortized time. A particular append can still take O(n).</p>
+<p>Here is how the costs compare when the order of the elements must be preserved.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+Operation
+</th>
+<th>
+Fixed storage
+</th>
+<th>
+Growing vector
+</th>
+</tr>
+<tr>
+<td>
+Index
+</td>
+<td>
+O(1)
+</td>
+<td>
+O(1)
+</td>
+</tr>
+<tr>
+<td>
+Append
+</td>
+<td>
+O(1) if space remains
+</td>
+<td>
+Amortized O(1)
+</td>
+</tr>
+<tr>
+<td>
+Insert at front
+</td>
+<td>
+O(n) if space remains
+</td>
+<td>
+O(n)
+</td>
+</tr>
+<tr>
+<td>
+Remove last
+</td>
+<td>
+O(1)
+</td>
+<td>
+O(1)
+</td>
+</tr>
+<tr>
+<td>
+Grow storage
+</td>
+<td>
+Unavailable
+</td>
+<td>
+O(n)
+</td>
+</tr>
+</table>
+</div>
+<div class="sourceCode" id="algo-memory-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-memory-cb2-1">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> a<span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">7</span><span class="op">};</span></span>
+<span id="algo-memory-cb2-2">a<span class="op">.</span>reserve<span class="op">(</span><span class="dv">6</span><span class="op">);</span> <span class="co">// guarantees space for at least six</span></span>
+<span id="algo-memory-cb2-3">a<span class="op">.</span>push_back<span class="op">(</span><span class="dv">9</span><span class="op">);</span> <span class="co">// four live elements</span></span></code></pre></div>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why can I jump straight to element 80?
+</summary>
+<p>
+For a contiguous array I add 80 times the element size to the base address. The calculation takes the same number of steps for index 8 or 80.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 1 of 60</a><a href="/blog/algo-stacks/">Next · Stacks and the cost of undo</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals playlist | Travis Ratnaharan</title>
+<meta name="description" content="My interview notebook, from the first byte of an array to dynamic programming. Follow the sketches and try the C++ examples.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/playlists/algo/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main">
+<section class="wrap collection"><a href="/blog/">← Blog</a>
+<div class="collection-head"><div><small>Data structures & algorithms · 60 posts</small>
+<h1>Algo Fundamentals</h1><p>My interview notebook, from the first byte of an array to dynamic programming. Follow the sketches and try the C++ examples.</p>
+<a class="button" href="/blog/algo-memory/">Start with part 1 →</a></div>
+<img src="/art/algo.svg" width="400" height="220" alt=""></div>
+<section class="notebook"><h2>Study by topic</h2>
+    <p>I started these notes in September 2024 while preparing for my final Google interview.
+    Work through a topic in order or search for a specific technique. Open a sketch to enlarge it, then try the quick check at the end of each lesson.</p>
+    <details class="contents"><summary>About these notes and the C++ examples</summary>
+    <p>The dates approximate my study order. Study extensions fill gaps in the original notes.
+    The C++17 snippets assume standard headers and the standard namespace. Some show individual
+    operations or alternative versions of the same function. Tree examples use the node definition
+    in <a href="/blog/algo-binary-trees/">Binary trees</a>.</p></details>
+    <label class="finder" hidden>Find a lesson
+    <input type="search" placeholder="Try “Morris”, “knapsack” or “DFS”" autocomplete="off">
+    <span role="status"></span></label>
+    <details class="module" open>
+        <summary><small>01</small><strong>Arrays</strong>
+        <span>8 lessons</span></summary>
+        <ol class="chapters-list" start="1"><li data-keywords="memory Byte addresses Static Arrays Dynamic Arrays"><a href="/blog/algo-memory/">
+            <span class="number">01</span><div><h3>How arrays live in RAM</h3>
+            <p>Trace [1, 3, 5] through memory, then grow a full array without making every append expensive.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="stacks Basic Operations Stack Implementations Use Cases of Stacks Limitations"><a href="/blog/algo-stacks/">
+            <span class="number">02</span><div><h3>Stacks and the cost of undo</h3>
+            <p>Build a stack on a vector and compare it with a chain of nodes.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="monotonic-stack What stays on the stack?"><a href="/blog/algo-monotonic-stack/">
+            <span class="number">03</span><div><h3>A stack of unanswered questions</h3>
+            <p>Find the next greater value for every index in one pass.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="kadane Brute Force Optimized Approach (Kadane’s algorithm) Sliding Window Variation"><a href="/blog/algo-kadane/">
+            <span class="number">04</span><div><h3>When to start a new subarray</h3>
+            <p>Derive Kadane’s algorithm from the quadratic search and recover the winning indices.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="fixed-window Brute Force Optimized with hash set"><a href="/blog/algo-fixed-window/">
+            <span class="number">05</span><div><h3>A fixed sliding window</h3>
+            <p>Find nearby duplicates by keeping just the values that could still match.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="variable-window Expanding-only (one-directional) Expanding and shrinking (two-directional)"><a href="/blog/algo-variable-window/">
+            <span class="number">06</span><div><h3>When a window should shrink</h3>
+            <p>Compare a run of identical values with the shortest subarray that reaches a target.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="two-pointers Opposing Two-Pointer"><a href="/blog/algo-two-pointers/">
+            <span class="number">07</span><div><h3>Two pointers moving inward</h3>
+            <p>Use the same pair of indices for palindrome checks and a target sum in sorted data.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="prefix-sums "><a href="/blog/algo-prefix-sums/">
+            <span class="number">08</span><div><h3>Answering range sums in constant time</h3>
+            <p>Precompute running totals and use one subtraction per query.</p></div><time datetime="2024-09">Sep 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>02</small><strong>Linked lists</strong>
+        <span>4 lessons</span></summary>
+        <ol class="chapters-list" start="9"><li data-keywords="singly-linked Singly Linked Lists"><a href="/blog/algo-singly-linked/">
+            <span class="number">09</span><div><h3>Following a singly linked list</h3>
+            <p>Compare addresses in RAM, walk a chain and splice a node into place.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="doubly-linked "><a href="/blog/algo-doubly-linked/">
+            <span class="number">10</span><div><h3>Links in both directions</h3>
+            <p>Trace the four pointers involved in inserting and removing a node.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="queues "><a href="/blog/algo-queues/">
+            <span class="number">11</span><div><h3>A queue from two pointers</h3>
+            <p>Build FIFO operations and handle the moment the last node leaves.</p></div><time datetime="2024-09">Sep 2024</time></a></li><li data-keywords="floyd Find Middle Element Cycle Detection Cycle Head"><a href="/blog/algo-floyd/">
+            <span class="number">12</span><div><h3>Fast and slow pointers</h3>
+            <p>Use Floyd’s tortoise and hare to find a midpoint, detect a cycle and locate its entry.</p></div><time datetime="2024-10">Oct 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>03</small><strong>Recursion</strong>
+        <span>3 lessons</span></summary>
+        <ol class="chapters-list" start="13"><li data-keywords="recursion Factorial Infinite recursion Excessive recursion"><a href="/blog/algo-recursion/">
+            <span class="number">13</span><div><h3>A base case is only the beginning</h3>
+            <p>Use factorial to separate a missing stopping condition from excessive recursion depth.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="call-stack Call Stack Representation"><a href="/blog/algo-call-stack/">
+            <span class="number">14</span><div><h3>Reading a recursion tree and a call stack</h3>
+            <p>Move a print statement across a recursive call and trace the change frame by frame.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="recursion-types Linear Recursion Tail Recursion Binary Recursion Multiple Recursion Indirect/Functional/Multi-level Recursion"><a href="/blog/algo-recursion-types/">
+            <span class="number">15</span><div><h3>Five shapes of recursion</h3>
+            <p>Compare linear, tail, binary, multiple and indirect calls using the work left in each frame.</p></div><time datetime="2024-10">Oct 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>04</small><strong>Sorting</strong>
+        <span>6 lessons</span></summary>
+        <ol class="chapters-list" start="16"><li data-keywords="insertion-sort Stable Sort Example Unstable Sort Example Common Sorting Algorithms Insertion Sort Time Complexity Space Complexity"><a href="/blog/algo-insertion-sort/">
+            <span class="number">16</span><div><h3>Stability and insertion sort</h3>
+            <p>Grow a sorted prefix one item at a time and count every comparison in reverse order.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="merge-sort Time Complexity 2. Merge Step Space Complexity"><a href="/blog/algo-merge-sort/">
+            <span class="number">17</span><div><h3>Merge sort, from leaves to root</h3>
+            <p>Split an array down to single elements, then merge sorted runs with two pointers.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="quicksort Time Complexity Space Complexity"><a href="/blog/algo-quicksort/">
+            <span class="number">18</span><div><h3>Quicksort and the pivot</h3>
+            <p>Partition [6, 2, 4, 1, 3] by hand and see what median-of-three changes.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="heapsort Heap Structure Heapify Build Heap HeapSort Algorithm Putting the pieces together Time Complexity Phase 1: Building the Max-Heap Phase 2: Extracting Elements and Maintaining the Heap The cost of repeated extraction Overall Time Complexity of Heap Sort Space Complexity"><a href="/blog/algo-heapsort/">
+            <span class="number">19</span><div><h3>Building a heap to sort in place</h3>
+            <p>Map a tree onto an array, repair subtrees and move each maximum into a sorted suffix.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="counting-sort How Counting Sort Works Steps to Make Counting Sort Stable Time Complexity Space Complexity Efficiency"><a href="/blog/algo-counting-sort/">
+            <span class="number">20</span><div><h3>Counting keys instead of comparing them</h3>
+            <p>Rebuild a sequence from frequencies, then preserve the order of equal keys.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="radix-bucket Radix sort Bucket Sort"><a href="/blog/algo-radix-bucket/">
+            <span class="number">21</span><div><h3>Radix sort and bucket sort</h3>
+            <p>Compare stable digit passes with grouping values into intervals.</p></div><time datetime="2024-10">Oct 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>05</small><strong>Binary search</strong>
+        <span>3 lessons</span></summary>
+        <ol class="chapters-list" start="22"><li data-keywords="binary-search Search Array Why Binary Search Works Steps of Binary Search Binary Search Example Binary Search Implementation Time Complexity: O(log n) Space Complexity: O(1) Overflow-safe Mid Computation Why This Works Variations of Binary Search"><a href="/blog/algo-binary-search/">
+            <span class="number">22</span><div><h3>Binary search without overflow</h3>
+            <p>Trace the interval that still contains the answer and compute a safe midpoint.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="boundaries Find First Occurrence Intuition Implementation Find Last Occurrence Intuition Implementation Find Smallest Element Greater than or equal to value Intuition Implementation"><a href="/blog/algo-boundaries/">
+            <span class="number">23</span><div><h3>First, last and lower bound</h3>
+            <p>Adapt one binary search to three questions about duplicate values.</p></div><time datetime="2024-10">Oct 2024</time></a></li><li data-keywords="search-range Steps Implementation"><a href="/blog/algo-search-range/">
+            <span class="number">24</span><div><h3>Searching an answer space</h3>
+            <p>Find a hidden number using a comparison function instead of an array.</p></div><time datetime="2024-11">Nov 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>06</small><strong>Trees</strong>
+        <span>6 lessons</span></summary>
+        <ol class="chapters-list" start="25"><li data-keywords="binary-trees Binary Tree Structure of a Binary Tree Binary Tree Terminology Types of Binary Trees Implementation"><a href="/blog/algo-binary-trees/">
+            <span class="number">25</span><div><h3>The shape of a binary tree</h3>
+            <p>Distinguish full, perfect, complete and balanced trees with hand-drawn examples.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="bst Intuition and Properties Common Operations Example of a Binary Search Tree Common Operations Search Insert Delete Intuition Cases for Deletion Time Complexity of BST Operations Space Complexity Types of Binary Search Trees"><a href="/blog/algo-bst/">
+            <span class="number">26</span><div><h3>Search, insert and delete in a BST</h3>
+            <p>Preserve the ordering rule while deleting a leaf, a parent or a node with two children.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="traversals DFS In-Order Traversal Pre-Order Traversal Post-Order Traversal BFS"><a href="/blog/algo-traversals/">
+            <span class="number">27</span><div><h3>Four ways to visit a tree</h3>
+            <p>Trace inorder, preorder, postorder and breadth-first traversal on the same nodes.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="morris Morris In-Order Morris Pre-Order Morris Post-Order"><a href="/blog/algo-morris/">
+            <span class="number">28</span><div><h3>Morris traversal and temporary threads</h3>
+            <p>Borrow a null pointer to find the way back to a parent without an explicit stack.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="iterative-dfs Inorder Preorder PostOrder"><a href="/blog/algo-iterative-dfs/">
+            <span class="number">29</span><div><h3>Depth-first traversal with a stack</h3>
+            <p>Translate three recursive traversals into explicit stack operations.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="ordered-maps Keeping keys in order 1. Binary Search Tree Foundation 2. Key Operations and Complexity 3. Set (std::set) 4. Map (std::map)"><a href="/blog/algo-ordered-maps/">
+            <span class="number">30</span><div><h3>Ordered sets and maps in C++</h3>
+            <p>Choose between sorted keys and sorted key-value pairs.</p></div><time datetime="2024-11">Nov 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>07</small><strong>Tries and range queries</strong>
+        <span>4 lessons</span></summary>
+        <ol class="chapters-list" start="31"><li data-keywords="trie Trie (Prefix Tree) Key Characteristics of a Trie Trie Structure Example Trie Operations Trie Implementation Complexity Analysis Time complexity Applications of Trie 1. Efficient Prefix Search 2. Autocomplete Systems 3. Word Dictionary with Fast Insert and Search 4. Spell Checkers 5. Longest Prefix Matching 6. Word Search in a Grid (Backtracking + Trie) 7. Counting Distinct Substrings Summary"><a href="/blog/algo-trie/">
+            <span class="number">31</span><div><h3>A trie for shared prefixes</h3>
+            <p>Build a word dictionary one character at a time and use it for autocomplete and grid searches.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="dsu Naive Implementation Path compression optimization Union by size / rank Time Complexity"><a href="/blog/algo-dsu/">
+            <span class="number">32</span><div><h3>Union-find and path compression</h3>
+            <p>Represent connected components as parent pointers, then flatten the paths as you search.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="segment-tree Construction Sum queries Update queries Putting the pieces together"><a href="/blog/algo-segment-tree/">
+            <span class="number">33</span><div><h3>A segment tree for changing sums</h3>
+            <p>Build a tree over five numbers and follow a query and a point update down different branches.</p></div><time datetime="2024-11">Nov 2024</time></a></li><li data-keywords="lazy A tree in a vector Range Updates (Lazy Propagation) 2D"><a href="/blog/algo-lazy/">
+            <span class="number">34</span><div><h3>Array storage and lazy propagation</h3>
+            <p>Store interval sums without pointers and defer work on fully covered ranges.</p></div><time datetime="2024-11">Nov 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>08</small><strong>Heaps</strong>
+        <span>3 lessons</span></summary>
+        <ol class="chapters-list" start="35"><li data-keywords="heap Heap properties Push (Insert) Pop (Extract-Min or Extract-Max)"><a href="/blog/algo-heap/">
+            <span class="number">35</span><div><h3>A priority queue in an array</h3>
+            <p>Translate a complete binary tree into indices and follow push and pop through a min-heap.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="heapify Putting the pieces together Summary of Key Operations Using Heaps in C++ Max-Heap (Default Behavior) Explanation Min-Heap Method 1: Using greater&amp;lt;&amp;gt; Explanation Method 2: Using a Custom Comparator Choosing the comparator"><a href="/blog/algo-heapify/">
+            <span class="number">36</span><div><h3>Heapify and C++ priority queues</h3>
+            <p>Build a heap bottom-up and compare the default comparator with a custom one.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="two-heaps "><a href="/blog/algo-two-heaps/">
+            <span class="number">37</span><div><h3>A running median with two heaps</h3>
+            <p>Balance a lower and upper half so the middle is always available.</p></div><time datetime="2024-12">Dec 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>09</small><strong>Backtracking</strong>
+        <span>4 lessons</span></summary>
+        <ol class="chapters-list" start="38"><li data-keywords="tree-maze Key Idea How It Works Typical Backtracking Problem Structure Tree Maze How Backtracking Works Here Summary of Backtracking in this Code Time Complexity Space Complexity"><a href="/blog/algo-tree-maze/">
+            <span class="number">38</span><div><h3>Backtracking through a tree maze</h3>
+            <p>Follow a path to a leaf while undoing choices that lead to a dead end.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="subsets "><a href="/blog/algo-subsets/">
+            <span class="number">39</span><div><h3>Subsets with and without duplicates</h3>
+            <p>Draw the include-or-skip tree and remove repeated answers by skipping equal runs.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="combinations "><a href="/blog/algo-combinations/">
+            <span class="number">40</span><div><h3>Choosing exactly k elements</h3>
+            <p>Prune the subset tree and compare the number of leaves with the binomial coefficient.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="permutations "><a href="/blog/algo-permutations/">
+            <span class="number">41</span><div><h3>Permutations by swapping or counting</h3>
+            <p>Rearrange distinct values in place and handle repeated values with a frequency table.</p></div><time datetime="2024-12">Dec 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>10</small><strong>Hashing</strong>
+        <span>1 lesson</span></summary>
+        <ol class="chapters-list" start="42"><li data-keywords="hashing Basic Concepts Operations Performance Resizing Pros Cons Common Uses Conclusion Hash Usage Hash Implementation Implementing a bucket"><a href="/blog/algo-hashing/">
+            <span class="number">42</span><div><h3>Hash maps, collisions and frequencies</h3>
+            <p>Follow a key to a bucket, build a frequency table and implement separate chaining.</p></div><time datetime="2024-12">Dec 2024</time></a></li></ol></details><details class="module" >
+        <summary><small>11</small><strong>Graphs</strong>
+        <span>9 lessons</span></summary>
+        <ol class="chapters-list" start="43"><li data-keywords="graphs 1. Graph Terminology 1. Adjacency Matrix 2. Adjacency List 3. Matrix as a Graph Properties and Constraints Connectivity Rules Building the same graph two ways"><a href="/blog/algo-graphs/">
+            <span class="number">43</span><div><h3>Three ways to represent a graph</h3>
+            <p>Compare adjacency matrices, neighbor lists and grids with implicit edges.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="grid-dfs Using DFS in a Matrix Graph Complexity Common Applications of DFS in a Matrix"><a href="/blog/algo-grid-dfs/">
+            <span class="number">44</span><div><h3>Counting paths with grid DFS</h3>
+            <p>Mark a cell for the current route, explore every branch and restore it on return.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="grid-bfs Problem Statement Solution Outline Explanation Complexity Analysis"><a href="/blog/algo-grid-bfs/">
+            <span class="number">45</span><div><h3>The shortest path through a grid</h3>
+            <p>Follow a queue one layer at a time to find the fewest moves around walls.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="adjacency Counting paths with DFS Shortest paths with BFS"><a href="/blog/algo-adjacency/">
+            <span class="number">46</span><div><h3>DFS and BFS on adjacency lists</h3>
+            <p>Build the graph from edges, then compare counting routes with finding a shortest one.</p></div><time datetime="2024-12">Dec 2024</time></a></li><li data-keywords="bellman-ford Relaxing an edge"><a href="/blog/algo-bellman-ford/">
+            <span class="number">47</span><div><h3>Bellman–Ford and negative edges</h3>
+            <p>Relax every edge, stop when nothing improves and detect reachable negative cycles.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="dijkstra Key Concepts Steps of Dijkstra’s Algorithm Complexity Summary"><a href="/blog/algo-dijkstra/">
+            <span class="number">48</span><div><h3>Dijkstra’s shortest paths</h3>
+            <p>Read tentative distances from a min-heap and settle the nearest unvisited node.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="prim Steps of Prim’s Algorithm Example of Prim’s Algorithm"><a href="/blog/algo-prim/">
+            <span class="number">49</span><div><h3>Prim’s minimum spanning tree</h3>
+            <p>Grow one tree by taking the cheapest edge that crosses its boundary.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="kruskal Complexity analysis Summary"><a href="/blog/algo-kruskal/">
+            <span class="number">50</span><div><h3>Kruskal’s algorithm and cycle checks</h3>
+            <p>Join components in order of edge weight and skip connections that would close a cycle.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="topological Applications Key Concepts of Topological Sort Example of Kahn’s Algorithm Algorithms for Topological Sorting 1. Depth-First Search (DFS)-Based Approach 2. Kahn’s Algorithm (BFS-Based Approach)"><a href="/blog/algo-topological/">
+            <span class="number">51</span><div><h3>Topological order by DFS and Kahn’s algorithm</h3>
+            <p>Schedule dependencies, handle disconnected components and detect cycles two ways.</p></div><time datetime="2025-01">Jan 2025</time></a></li></ol></details><details class="module" >
+        <summary><small>12</small><strong>Dynamic programming</strong>
+        <span>7 lessons</span></summary>
+        <ol class="chapters-list" start="52"><li data-keywords="fibonacci 1-D Dynamic Programming Brute Force Top Down with Memoization Bottom Up with Tabulation"><a href="/blog/algo-fibonacci/">
+            <span class="number">52</span><div><h3>From Fibonacci to dynamic programming</h3>
+            <p>Identify repeated calls, cache them and reduce the final table to two numbers.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="grid-dp Brute Force Top Down with Memoization Bottom Up with Tabulation"><a href="/blog/algo-grid-dp/">
+            <span class="number">53</span><div><h3>Counting paths with two coordinates</h3>
+            <p>Work backward through a grid where every move goes right or down.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="knapsack Problem Description Brute Force Memoization Tabulation Space Optimized Tabulation Step-by-Step Approach"><a href="/blog/algo-knapsack/">
+            <span class="number">54</span><div><h3>0/1 knapsack</h3>
+            <p>Trace the choice to include or skip each item and compress the table into one row.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="unbounded Problem Statement Example Brute Force Memoization Tabulation Space Optimized Tabulation"><a href="/blog/algo-unbounded/">
+            <span class="number">55</span><div><h3>Unbounded knapsack</h3>
+            <p>Change one transition to reuse an item and follow the effect through the table.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="lcs Example Problem Definition Brute Force Memoization Tabulation Space Optimized Tabulation"><a href="/blog/algo-lcs/">
+            <span class="number">56</span><div><h3>Longest common subsequence</h3>
+            <p>Align two strings by matching equal characters or skipping one side.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="lis Brute Force Memoization Tabulation Optimized DP (Patience Sort) 1. Patience Sorting Analogy 2. Building the LIS 3. Binary Search Optimization 4. Complexity Implementation"><a href="/blog/algo-lis/">
+            <span class="number">57</span><div><h3>Longest increasing subsequence</h3>
+            <p>Start with a decision tree and finish with a binary search over the smallest possible tails.</p></div><time datetime="2025-01">Jan 2025</time></a></li><li data-keywords="palindrome Brute Force Optimized Approach"><a href="/blog/algo-palindrome/">
+            <span class="number">58</span><div><h3>Longest palindromic substring</h3>
+            <p>Trade repeated substring checks for expansion around odd and even centers.</p></div><time datetime="2025-02">Feb 2025</time></a></li></ol></details><details class="module" >
+        <summary><small>13</small><strong>Bit manipulation</strong>
+        <span>1 lesson</span></summary>
+        <ol class="chapters-list" start="59"><li data-keywords="bits Reading the operators XOR cancels pairs Shifting an unsigned value Building a mask Adding with a carry"><a href="/blog/algo-bits/">
+            <span class="number">59</span><div><h3>Masks, shifts and XOR</h3>
+            <p>Read individual bits, cancel paired values and build an unsigned adder from XOR and carry.</p></div><time datetime="2025-02">Feb 2025</time></a></li></ol></details><details class="module" >
+        <summary><small>14</small><strong>Math</strong>
+        <span>1 lesson</span></summary>
+        <ol class="chapters-list" start="60"><li data-keywords="math 1. Prime numbers and factorization Greatest Common Divisor (GCD) and Least Common Multiple (LCM) Modular Arithmetic Number Theory Combinatorics Probability &amp;amp; Expected Value Mathematical Sequences Geometry Logarithms &amp;amp; Exponents Matrix Operations"><a href="/blog/algo-math/">
+            <span class="number">60</span><div><h3>The math behind the algorithms</h3>
+            <p>Work through ten interview topics, from prime factors and counting to geometry and matrix powers.</p></div><time datetime="2025-02">Feb 2025</time></a></li></ol></details></section></section></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

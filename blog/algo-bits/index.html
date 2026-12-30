@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Masks, shifts and XOR | Travis Ratnaharan</title>
+<meta name="description" content="Read individual bits, cancel paired values and build an unsigned adder from XOR and carry.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-bits/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 59 of 60</a><h1>Masks, shifts and XOR</h1><small><time datetime="2025-02">Feb 2025</time> · Bit manipulation</small><p class="lead">Read individual bits, cancel paired values and build an unsigned adder from XOR and carry.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-bits-reading-the-operators">Reading the operators</a></li><li><a href="#algo-bits-xor-cancels-pairs">XOR cancels pairs</a></li><li><a href="#algo-bits-shifting-an-unsigned-value">Shifting an unsigned value</a></li><li><a href="#algo-bits-building-a-mask">Building a mask</a></li><li><a href="#algo-bits-adding-with-a-carry">Adding with a carry</a></li></ol></details><div class="lesson"><p><small class="extension">Study extension</small></p>
+<p>Suppose I need one flag per feature. Four flags fit in the low four bits of an unsigned integer. I’ll number them from zero at the right. A value of 10 is 1010 in binary, so flags 1 and 3 are on.</p>
+<h2 id="algo-bits-reading-the-operators">Reading the operators</h2>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+a = 1010, b = 0110
+</th>
+<th>
+Result
+</th>
+<th>
+Rule
+</th>
+</tr>
+<tr>
+<td>
+a &amp; b
+</td>
+<td>
+0010
+</td>
+<td>
+Both
+</td>
+</tr>
+<tr>
+<td>
+a | b
+</td>
+<td>
+1110
+</td>
+<td>
+Either
+</td>
+</tr>
+<tr>
+<td>
+a ^ b
+</td>
+<td>
+1100
+</td>
+<td>
+Exactly one
+</td>
+</tr>
+<tr>
+<td>
+~a (low four bits)
+</td>
+<td>
+0101
+</td>
+<td>
+Flip each bit
+</td>
+</tr>
+</table>
+</div>
+<h2 id="algo-bits-xor-cancels-pairs">XOR cancels pairs</h2>
+<p>For [6, 2, 6], the running XOR is 0 → 6 → 4 → 2. Equal values cancel because x ^ x = 0 and zero changes nothing. Reordering doesn’t affect the result. This finds one unpaired value when every other value occurs twice.</p>
+<div class="sourceCode" id="algo-bits-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bits-cb1-1"><span class="dt">unsigned</span> single<span class="op">(</span><span class="at">const</span> vector<span class="op">&lt;</span><span class="dt">unsigned</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-bits-cb1-2">    <span class="dt">unsigned</span> result <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-bits-cb1-3">    <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> x <span class="op">:</span> values<span class="op">)</span> result <span class="op">^=</span> x<span class="op">;</span></span>
+<span id="algo-bits-cb1-4">    <span class="cf">return</span> result<span class="op">;</span></span>
+<span id="algo-bits-cb1-5"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-bits-shifting-an-unsigned-value">Shifting an unsigned value</h2>
+<p>Shifting 0011 left once yields 0110. Shifting 0111 right once gives 0011, the integer quotient of 7 divided by 2. Bits shifted out of the word disappear. Use an unsigned type and keep the shift count below its width.</p>
+<h2 id="algo-bits-building-a-mask">Building a mask</h2>
+<p>A single 1 shifted left by i selects bit i. With flags = 10, setting bit 2 produces 14. Clearing bit 1 then produces 12. Toggling bit 3 leaves 4.</p>
+<div class="sourceCode" id="algo-bits-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bits-cb2-1"><span class="dt">unsigned</span> flags <span class="op">=</span> <span class="dv">10</span><span class="bu">u</span><span class="op">;</span></span>
+<span id="algo-bits-cb2-2"><span class="dt">bool</span> enabled <span class="op">=</span> <span class="op">(</span>flags <span class="op">&amp;</span> <span class="op">(</span><span class="dv">1</span><span class="bu">u</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span><span class="op">))</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-bits-cb2-3">flags <span class="op">|=</span> <span class="dv">1</span><span class="bu">u</span> <span class="op">&lt;&lt;</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="algo-bits-cb2-4">flags <span class="op">&amp;=</span> <span class="op">~(</span><span class="dv">1</span><span class="bu">u</span> <span class="op">&lt;&lt;</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="algo-bits-cb2-5">flags <span class="op">^=</span> <span class="dv">1</span><span class="bu">u</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
+<h2 id="algo-bits-adding-with-a-carry">Adding with a carry</h2>
+<p>Add 5 and 3. XOR gives the bits that add without a carry. AND finds columns with two ones. Shift those carries one column left and repeat.</p>
+<div class="data-table" tabindex="0">
+<table>
+<tr>
+<th>
+a
+</th>
+<th>
+b
+</th>
+<th>
+a XOR b
+</th>
+<th>
+carry shifted
+</th>
+</tr>
+<tr>
+<td>
+0101
+</td>
+<td>
+0011
+</td>
+<td>
+0110
+</td>
+<td>
+0010
+</td>
+</tr>
+<tr>
+<td>
+0110
+</td>
+<td>
+0010
+</td>
+<td>
+0100
+</td>
+<td>
+0100
+</td>
+</tr>
+<tr>
+<td>
+0100
+</td>
+<td>
+0100
+</td>
+<td>
+0000
+</td>
+<td>
+1000
+</td>
+</tr>
+<tr>
+<td>
+0000
+</td>
+<td>
+1000
+</td>
+<td>
+1000
+</td>
+<td>
+0000
+</td>
+</tr>
+</table>
+</div>
+<div class="sourceCode" id="algo-bits-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bits-cb3-1"><span class="dt">unsigned</span> addBits<span class="op">(</span><span class="dt">unsigned</span> a<span class="op">,</span> <span class="dt">unsigned</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-bits-cb3-2">    <span class="cf">while</span> <span class="op">(</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-bits-cb3-3">        <span class="dt">unsigned</span> carry <span class="op">=</span> <span class="op">(</span>a <span class="op">&amp;</span> b<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="algo-bits-cb3-4">        a <span class="op">^=</span> b<span class="op">;</span></span>
+<span id="algo-bits-cb3-5">        b <span class="op">=</span> carry<span class="op">;</span></span>
+<span id="algo-bits-cb3-6">    <span class="op">}</span></span>
+<span id="algo-bits-cb3-7">    <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="algo-bits-cb3-8"><span class="op">}</span></span></code></pre></div>
+<p>Each step pushes the lowest possible carry left by at least one bit. A w-bit word needs at most w rounds. Overflow wraps modulo 2^w, just like unsigned addition.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What happens when the same bit is toggled twice?
+</summary>
+<p>
+XOR with a mask is its own inverse, so the starting word comes back.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 59 of 60</a><a href="/blog/algo-palindrome/">← Previous · Longest palindromic substring</a><a href="/blog/algo-math/">Next · The math behind the algorithms</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

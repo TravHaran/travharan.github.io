@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLab — Which route is shorter? | Travis Ratnaharan</title>
+<meta name="description" content="One triangular obstacle gives BFS and Dijkstra different answers to the same question.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/pathlab-routes/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/pathlab/">← Playlist · Part 5 of 6</a><h1>PathLab — Which route is shorter?</h1><small><time datetime="2026-09-01">Sep 01, 2026</time> · PathLab · Part 5</small><p>Suppose the robot starts at (0, 0) and the goal is at (10, 0). Put a
+triangular obstacle between them. The top corner is at (5, 5) and the
+two lower corners are at (3, −1) and (7, −1).</p>
+<p>Which way would you go?</p>
+<figure>
+<img src="/art/routes.svg"
+alt="The orange route goes over the top in two edges. The teal route goes underneath in three." />
+<figcaption aria-hidden="true">The orange route goes over the top in two
+edges. The teal route goes underneath in three.</figcaption>
+</figure>
+<h2 id="counting-edges">Counting edges</h2>
+<p>Breadth-first search (BFS) explores the visibility graph one layer at
+a time. From the start, I can reach the top corner or the lower-left
+corner in one step. From the top corner, I can already see the goal.</p>
+<p>So BFS reaches the goal in <strong>two edges</strong>. The lower
+route needs three. If I’m counting straight moves, BFS has found the
+best possible answer.</p>
+<h2 id="measuring-distance">Measuring distance</h2>
+<p>Let’s calculate how far the robot travels. The two upper segments
+each move 5 units horizontally and 5 vertically. Each has length √50. On
+the lower route the two sloping segments each have length √10, and the
+horizontal segment has length 4.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Edges</th>
+<th>Total length</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Upper</td>
+<td>2</td>
+<td>2√50 ≈ 14.14</td>
+</tr>
+<tr class="even">
+<td>Lower</td>
+<td>3</td>
+<td>2√10 + 4 ≈ 10.32</td>
+</tr>
+</tbody>
+</table>
+<p>The route with an extra edge saves about 3.82 units of travel.
+PathLab reports the geometric length even when BFS chooses the route, so
+I can see the cost of optimizing for hop count.</p>
+<h2 id="what-dijkstra-does-differently">What Dijkstra does
+differently</h2>
+<p>Dijkstra’s algorithm keeps the best distance it has discovered to
+each node. When it considers an edge, it checks whether going through
+the current node would improve the distance to the neighbour. This
+update is called <strong>relaxation</strong>.</p>
+<p>After visiting the lower-left corner, the best known cost to the
+lower-right corner is √10 + 4 ≈ 7.16. The top corner costs √50 ≈ 7.07,
+so Dijkstra visits the top corner first and finds a route to the goal
+costing 14.14.</p>
+<p>It’s tempting to stop here. But the goal has only been discovered.
+When the lower-right corner is expanded, it improves the goal’s cost to
+10.32. That’s why I wait until the goal is selected as the unvisited
+node with the smallest tentative distance.</p>
+<h2 id="what-a-knows-about-the-goal">What A* knows about the goal</h2>
+<p>A* adds an estimate of the remaining distance to the cost so far. In
+PathLab, the estimate is the straight-line distance to the goal. Going
+around an obstacle can only make that distance longer.</p>
+<p>For the top corner the priority is 7.07 + 7.07 ≈ 14.14. For the
+lower-left corner it’s √10 + √50 ≈ 10.23. A* explores the lower route
+first and reaches the goal before expanding the top corner.</p>
+<h2 id="why-the-estimate-works">Why the estimate works</h2>
+<p>The straight-line estimate h is <strong>admissible</strong> because
+it never exceeds the length of the best feasible route. It’s also
+<strong>consistent</strong>. For any edge from u to v, the triangle
+inequality gives h(u) ≤ length(u, v) + h(v). Going to v and then
+straight to the goal can’t beat going straight there from u.</p>
+<p>That lets A* finalize a node when it selects it. If I set h to zero
+everywhere, its priorities reduce to Dijkstra’s.</p>
+<h2 id="what-pathlab-records">What PathLab records</h2>
+<p>Each undirected edge appears in both nodes’ neighbour lists. BFS uses
+a first-in, first-out queue and marks nodes when they enter it, so each
+node enters at most once. With V vertices and E edges, that takes O(V +
+E) time. PathLab’s Dijkstra and A* implementations scan the remaining
+nodes for the smallest priority, giving a worst-case search cost of O(V²
++ E).</p>
+<p>All three planners remember a parent for each reached node. BFS keeps
+the first parent. The weighted searches replace it when a cheaper route
+turns up. I recover the path by following those links from the goal back
+to the start and reversing the list. An unreachable goal gives an empty
+path and infinite cost.</p>
+<p>The playback records a node when the planner examines its neighbours.
+The goal ends the search before that step, so it doesn’t count as an
+expansion. I also separate graph construction time from search time.
+Otherwise, testing all the lines of sight can hide a difference in
+search effort.</p>
+<p>That’s the comparison I like to make in PathLab. First look at which
+route each search returns. Then replay the searches and see which
+corners they had to visit to find it.</p>
+<p><a
+href="https://github.com/TravHaran/pathlab/tree/main/theory/sections">PathLab
+theory notes · BFS, Dijkstra and A*</a></p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/pathlab/">View playlist · 5 of 6</a><a href="/blog/pathlab-triangulation/">← Previous · How do you fill a concave polygon?</a><a href="/blog/pathlab-clearance/">Next · Will the robot fit through the gap?</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

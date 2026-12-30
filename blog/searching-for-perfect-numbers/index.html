@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Number Generator — From divisors to Mersenne primes | Travis Ratnaharan</title>
+<meta name="description" content="How I used Mersenne primes to solve a COMP 1400 lab problem, starting with the factors of 6, 28, 496 and 8128.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/searching-for-perfect-numbers/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>Perfect Number Generator — From divisors to Mersenne primes</h1><small><time datetime="2025-05-22">May 22, 2025</time> · Algorithms</small><p>In Lab 3 of COMP 1400 at the University of Windsor, one of the
+questions asked us to generate all the perfect numbers between two
+values, A and B.</p>
+<p>We were given pseudocode for a function called
+<code>isPerfect(n)</code>. So a straightforward way to solve the problem
+would be to loop from A to B and check each number individually.</p>
+<p>I wanted to see if there was a way to generate the perfect numbers
+directly. Before we get into the algorithm, let’s take a look at what
+makes a number perfect.</p>
+<h2 id="what-is-a-perfect-number">What is a perfect number?</h2>
+<p>The smallest perfect number is 6. If we add up its proper factors
+(all its positive factors excluding itself), we get the number back.</p>
+<p><strong>1 + 2 + 3 = 6</strong></p>
+<p>Another way to look at this is to include 6 in the sum. Now the sum
+of all its positive factors is twice the number.</p>
+<p><strong>1 + 2 + 3 + 6 = 12 = 2 × 6</strong></p>
+<p>Let’s try this with the next two perfect numbers.</p>
+<ul>
+<li>28 = 1 + 2 + 4 + 7 + 14</li>
+<li>496 = 1 + 2 + 4 + 8 + 16 + 31 + 62 + 124 + 248</li>
+</ul>
+<p>The next perfect number is 8128. We’ll leave its factors for a little
+later.</p>
+<h2 id="mersenne-primes">Mersenne primes</h2>
+<p>A Mersenne prime is a prime number of the form <strong>2<sup>n</sup>
+− 1</strong>. Let’s plug in some values for n and see if we notice a
+pattern.</p>
+<table>
+<thead>
+<tr class="header">
+<th>n</th>
+<th>2<sup>n</sup> − 1</th>
+<th>Is it prime?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>3</strong></td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>7</strong></td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>15</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>31</strong></td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>63</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>127</strong></td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>255</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>511</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>1023</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>2047</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>The first pattern that stood out to me was that whenever n was prime,
+2<sup>n</sup> − 1 seemed to be prime as well. But 11 is prime and 2047 =
+23 × 89.</p>
+<p>What if we reverse the statement?</p>
+<p><strong>If 2<sup>n</sup> − 1 is prime, then n must be
+prime.</strong></p>
+<p>To see why, suppose n = ab, where a and b are both greater than 1.
+Then 2<sup>ab</sup> − 1 is divisible by 2<sup>a</sup> − 1, since
+x<sup>b</sup> − 1 has a factor of x − 1. That gives us a proper factor,
+so the result can’t be prime.</p>
+<p>This means we can restrict our search to prime exponents. We’ll still
+have to check whether each result is prime.</p>
+<h2 id="where-do-these-primes-show-up">Where do these primes show
+up?</h2>
+<p>Let’s revisit the factors of our perfect numbers. I’ve highlighted
+the Mersenne prime in each list, just as I circled it on the second page
+of <a
+href="https://github.com/TravHaran/generate_perfects/blob/main/generate_perfect_nums.pdf">my
+handwritten notes</a>.</p>
+<ul>
+<li>6 → 1, 2, <strong>3</strong>, 6</li>
+<li>28 → 1, 2, 4, <strong>7</strong>, 14, 28</li>
+<li>496 → 1, 2, 4, 8, 16, <strong>31</strong>, 62, 124, 248, 496</li>
+<li>8128 → 1, 2, 4, 8, 16, 32, 64, <strong>127</strong>, 254, 508, 1016,
+2032, 4064, 8128</li>
+</ul>
+<p>What do we have to multiply each Mersenne prime by to get its
+corresponding perfect number?</p>
+<table>
+<thead>
+<tr class="header">
+<th>n</th>
+<th>Mersenne prime</th>
+<th>Perfect number</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>3</td>
+<td>3 × <strong>2</strong> = 6</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>7</td>
+<td>7 × <strong>4</strong> = 28</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>31</td>
+<td>31 × <strong>16</strong> = 496</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>127</td>
+<td>127 × <strong>64</strong> = 8128</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>8191</td>
+<td>?</td>
+</tr>
+</tbody>
+</table>
+<p>Notice that 2, 4, 16 and 64 are all powers of two. More specifically,
+their exponents are 1, 2, 4 and 6. Each is exactly one less than the
+corresponding n.</p>
+<p>So the pattern is that if 2<sup>n</sup> − 1 is a Mersenne prime,
+then</p>
+<p><strong>(2<sup>n</sup> − 1) × 2<sup>n−1</sup> is a perfect
+number.</strong></p>
+<p>We can now fill in the question mark. For n = 13, we get 8191 × 4096
+= 33,550,336.</p>
+<h2 id="lets-prove-it-using-496">Let’s prove it using 496</h2>
+<p>Recall that the sum of all the factors of a perfect number equals
+twice that number. Write out the factors of 496 in two rows.</p>
+<pre><code>1    2    4     8     16
+31   62   124   248   496</code></pre>
+<p>Notice that we can factor 31 out of the entire second row. Adding
+both rows gives us</p>
+<pre><code>(1 + 2 + 4 + 8 + 16) + 31(1 + 2 + 4 + 8 + 16)
+= (1 + 31)(1 + 2 + 4 + 8 + 16)
+= 32 × 31
+= 992
+= 2 × 496</code></pre>
+<p>Where did 32 and 31 come from? For n = 5, they’re exactly 2⁵ and 2⁵ −
+1. We can use this same idea to prove the general case.</p>
+<h2 id="proof-for-the-general-case">Proof for the general case</h2>
+<p>Let M = 2<sup>n</sup> − 1 be prime and let N = 2<sup>n−1</sup>M.</p>
+<p>Since M is an odd prime, every positive divisor of N is either a
+power of two from 1 through 2<sup>n−1</sup>, or one of those powers
+multiplied by M.</p>
+<p>Let T be the sum of the first row. Multiplying by 2 shifts each term
+over by one power.</p>
+<p>T = 1 + 2 + 2² + … + 2<sup>n−1</sup></p>
+<p>2T = 2 + 2² + … + 2<sup>n−1</sup> + 2<sup>n</sup></p>
+<p>Subtracting the first equation from the second cancels every term
+except the first and last. Hence T = 2<sup>n</sup> − 1.</p>
+<p>Now let S be the sum of all positive divisors of N.</p>
+<p>S = T + MT<br> = (1 + M)T<br> = (1 + 2<sup>n</sup> − 1)(2<sup>n</sup>
+− 1)<br> = 2<sup>n</sup>(2<sup>n</sup> − 1)<br> = 2 ×
+2<sup>n−1</sup>(2<sup>n</sup> − 1)<br> = 2N.</p>
+<p>Therefore the sum of the proper divisors is S − N = N, so <strong>N
+is perfect</strong>.</p>
+<p>This proves one direction of the Euclid–Euler theorem. The converse
+tells us that every even perfect number can be generated this way. The
+question of whether an odd perfect number exists is separate.</p>
+<h2 id="putting-it-together-in-c">Putting it together in C++</h2>
+<p>We now have a way to generate even perfect numbers between A and
+B.</p>
+<ol type="1">
+<li><strong>Generate prime exponents.</strong> My approach uses a sieve.
+In the usual sieve of Eratosthenes, start at 2 and mark its multiples as
+composite. Move to the next unmarked number and repeat. Once we’ve
+processed primes through the square root of the sieve bound, the
+remaining unmarked integers greater than 1 are prime.</li>
+<li><strong>Generate Mersenne primes.</strong> For each prime exponent
+n, compute M = 2<sup>n</sup> − 1. Since M is odd, try odd divisors
+starting at 3 through √M. We can stop there because if M has a factor
+larger than √M, its paired factor must be smaller than √M.</li>
+<li><strong>Generate the perfect numbers.</strong> For each surviving
+pair (M, n), compute N = M × 2<sup>n−1</sup>. Keep N if A ≤ N ≤ B.</li>
+</ol>
+<p>In <a
+href="https://github.com/TravHaran/generate_perfects/blob/main/generate_perfect_nums_output.png">my
+original run from 0 to 100,000</a>, both methods returned 6, 28, 496 and
+8128. The original loop took 9,615 ms and the generator took 2 ms on
+that run.</p>
+<p><strong>Implementation note.</strong> The sieve in my original C++
+file stops collecting exponents too early for some small bounds. For
+example, when B = 6 it skips n = 2. A better stopping rule is to start
+at n = 2 and continue until the formula itself exceeds B, taking care to
+avoid integer overflow.</p>
+<p><a href="https://github.com/TravHaran/generate_perfects">View the C++
+code and original handwritten derivation →</a></p>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

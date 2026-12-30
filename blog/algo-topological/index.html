@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Topological order by DFS and Kahn’s algorithm | Travis Ratnaharan</title>
+<meta name="description" content="Schedule dependencies, handle disconnected components and detect cycles two ways.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-topological/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 51 of 60</a><h1>Topological order by DFS and Kahn’s algorithm</h1><small><time datetime="2025-01">Jan 2025</time> · Graphs</small><p class="lead">Schedule dependencies, handle disconnected components and detect cycles two ways.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-topological-applications">Applications</a></li><li><a href="#algo-topological-key-concepts-of-topological-sort">Key Concepts of Topological Sort</a></li><li><a href="#algo-topological-example-of-kahns-algorithm">Example of Kahn’s Algorithm</a></li><li><a href="#algo-topological-algorithms-for-topological-sorting">Algorithms for Topological Sorting</a></li><li><a href="#algo-topological-depth-first-search-dfs-based-approach">1. Depth-First Search (DFS)-Based Approach</a></li><li><a href="#algo-topological-kahns-algorithm-bfs-based-approach">2. Kahn’s Algorithm (BFS-Based Approach)</a></li></ol></details><div class="lesson"><p>
+Topological Sorting is a way of ordering the vertices in a Directed Acyclic Graph (DAG) such that for every directed edge u→v, vertex u appears before v in the ordering. This ordering is only possible for a DAG because if the graph contains cycles, there’s no way to impose such an ordering.
+</p>
+<h2 id="algo-topological-applications">Applications</h2>
+<p>
+<strong>Topological sorting is useful in various applications such as</strong>
+</p>
+<ul>
+<li>
+Task scheduling where some tasks depend on the completion of others.
+</li>
+<li>
+Determining the order in which to compile files with dependencies.
+</li>
+</ul>
+<h2 id="algo-topological-key-concepts-of-topological-sort">Key Concepts of Topological Sort</h2>
+<ul>
+<li>
+<strong>Directed Acyclic Graph (DAG)</strong> · Topological sorting is defined for directed graphs and can only be applied to acyclic graphs (graphs with no cycles).
+</li>
+<li>
+<strong>Order by Dependency</strong> · Vertices are ordered so that each vertex comes after all vertices that it depends on.
+</li>
+</ul>
+<h2 id="algo-topological-example-of-kahns-algorithm">Example of Kahn’s Algorithm</h2>
+<p>
+Consider the following directed graph.
+</p>
+<figure class="note">
+<img src="/figures/97.webp" alt="A valid ordering places every prerequisite before its dependents." loading="lazy" decoding="async">
+<figcaption>
+A valid ordering places every prerequisite before its dependents.
+</figcaption>
+</figure>
+<p>
+In order to make sure that [A, B, C, D, E, F] is a valid topological order let’s check each edge and make sure that for a directed edge [U, V] that U comes before V in the topological ordering.
+</p>
+<ul>
+<li>
+<strong>Edge [A, C]</strong> · this edge is respected since A comes before C
+</li>
+<li>
+<strong>Edge [A, B]</strong> · this edge is respected since A comes before B
+</li>
+<li>
+<strong>Edge [C, E]</strong> · this edge is respected since C comes before E
+</li>
+<li>
+<strong>Edge [B, D]</strong> · this edge is respected since B comes before D
+</li>
+<li>
+<strong>Edge [D, F]</strong> · this edge is respected since D comes before F
+</li>
+<li>
+<strong>Edge [E, F]</strong> · this edge is respected since E comes before F
+</li>
+</ul>
+<p>
+Therefore that is indeed a valid topological ordering.
+</p>
+<p>
+Of course if this graph had a cycle, coming up with a topological sort would be impossible.
+</p>
+<p>
+Another thing to mention is that if a graph contains multiple connected components, then it doesn’t matter with connected component we start off with, as long as for each one the topological order is valid. For instance consider the graph below:
+</p>
+<figure class="note">
+<img src="/figures/98.webp" alt="An independent component G → H can be interleaved with the other vertices." loading="lazy" decoding="async">
+<figcaption>
+An independent component G → H can be interleaved with the other vertices.
+</figcaption>
+</figure>
+<p>
+There are two connected components here, the components starting with node A and the component starting with node B. So a valid topological ordering is [A, B, C, D, E, F, G, H] or we can have the node G component start at the beginning of our order as follows: [G, H, A, B, C, D, E, F]. Either way is fine.
+</p>
+<h2 id="algo-topological-algorithms-for-topological-sorting">Algorithms for Topological Sorting</h2>
+<p>
+<strong>There are two main methods to perform a topological sort DFS and BFS</strong>
+</p>
+<h2 id="algo-topological-depth-first-search-dfs-based-approach">1. Depth-First Search (DFS)-Based Approach</h2>
+<p>
+<strong>This approach uses DFS to perform a topological sort. It works as follows</strong>
+</p>
+<p>
+<strong>Visit All Nodes</strong>
+</p>
+<ul>
+<li>
+For each vertex, perform a DFS if it has not been visited.
+</li>
+</ul>
+<p>
+<strong>Recursive Processing</strong>
+</p>
+<ul>
+<li>
+In the DFS for a vertex v, recursively visit all unvisited adjacent vertices.
+</li>
+<li>
+After all adjacent vertices of v have been visited, add v to a stack or result list (because v can only come after all vertices it points to).
+</li>
+</ul>
+<p>
+<strong>Generate Order</strong>
+</p>
+<ul>
+<li>
+Once all vertices have been processed, the stack (or list) will contain the vertices in reverse topological order. Pop elements from the stack to get the topological order.
+</li>
+</ul>
+<p>
+<strong>Let’s illustrate this with an example</strong>
+</p>
+<figure class="note">
+<img src="/figures/99.webp" alt="Finishing F, D and B builds the beginning of the reverse order." loading="lazy" decoding="async">
+<figcaption>
+Finishing F, D and B builds the beginning of the reverse order.
+</figcaption>
+</figure>
+<p>DFS follows A → B → D → F. Mark each vertex on entry and append it to the output only after exploring its descendants. I finish F, then D, then B. Back at A, the branch through C is still waiting.</p>
+<figure class="note">
+<img src="/figures/100.webp" alt="Finish E, C and A and then reverse the list." loading="lazy" decoding="async">
+<figcaption>
+Finish E, C and A and then reverse the list.
+</figcaption>
+</figure>
+<p>
+So we recursively traverse until there are no more neighbors which brings us to node F again, however since we have already marked it as visited in our hash set, we backtrack to node E. Since this node is not visited and has no more descendants we add it to our result and mark it as visited. This process is repeated for node C, and ultimately until we’re back at node A at which point we have explored all it’s descendants and can add it to our result array.
+</p>
+<p>
+As seen from above this postorder dfs traversal gives as a result of [F, D, B, E, C, A]. This is definitely not a topological ordering. Since each node is added after all its descendants in the DFS traversal, we effectively get nodes from “end” to “start” in terms of dependencies. For example, if A depends on B, then B is added before A in our stack or list. Thus, if we reverse the order in which nodes are added (or if we pop nodes off a stack in LIFO order), we get a valid topological order.
+</p>
+<p>
+So by reversing our result we get a valid topological ordering of [A, C, E, B, D, F].
+</p>
+<p>
+In the illustration above it is shown that we start off very conveniently at node A, however many times we are not given the starting point of a node. However lucky for us we don’t need a starting point for topological sort to get us the correct result. In fact as long as we have a list of all the nodes in the graph we can run dfs on every single node and we will end up with a valid topological ordering.
+</p>
+<p>
+This is because we’re interested in ordering nodes in such a way that each node appears before its dependent nodes, regardless of where the traversal begins. By running a DFS on every unvisited node in the graph, we ensure that every connected component and every dependency is explored, so we capture the correct order for all nodes without relying on a specific starting point.
+</p>
+<p>
+<strong>Regardless of the order in which we start DFS for each node</strong>
+</p>
+<ul>
+<li>
+Dependencies dictate order, not the starting node: Since nodes are added to the order only after their dependencies are fully processed, dependencies are inherently respected.
+</li>
+<li>
+<strong>Global reverse order is consistent</strong> · Reversing the final result after all DFS calls gives the correct topological order because each dependency is respected across components.
+</li>
+</ul>
+<div class="sourceCode" id="algo-topological-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-topological-cb1-1"><span class="dt">void</span> dfs<span class="op">(</span><span class="dt">int</span> node<span class="op">,</span> unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> visit<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> res<span class="op">,</span></span>
+<span id="algo-topological-cb1-2">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> adjList<span class="op">){</span></span>
+<span id="algo-topological-cb1-3">    <span class="co">// base case</span></span>
+<span id="algo-topological-cb1-4">    <span class="cf">if</span><span class="op">(</span>visit<span class="op">.</span>count<span class="op">(</span>node<span class="op">))</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="algo-topological-cb1-5">    visit<span class="op">.</span>insert<span class="op">(</span>node<span class="op">);</span> <span class="co">// mark as visited</span></span>
+<span id="algo-topological-cb1-6">    <span class="co">// post order traversal</span></span>
+<span id="algo-topological-cb1-7">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> n <span class="op">:</span> adjList<span class="op">[</span>node<span class="op">]){</span></span>
+<span id="algo-topological-cb1-8">        dfs<span class="op">(</span>n<span class="op">,</span> visit<span class="op">,</span> res<span class="op">,</span> adjList<span class="op">);</span></span>
+<span id="algo-topological-cb1-9">    <span class="op">}</span></span>
+<span id="algo-topological-cb1-10">    <span class="co">// all descendants explored</span></span>
+<span id="algo-topological-cb1-11">    res<span class="op">.</span>push_back<span class="op">(</span>node<span class="op">);</span></span>
+<span id="algo-topological-cb1-12"><span class="op">}</span></span>
+<span id="algo-topological-cb1-13"></span>
+<span id="algo-topological-cb1-14"><span class="co">// Given a directed acyclic graph, return a valid</span></span>
+<span id="algo-topological-cb1-15"><span class="co">// topological ordering of the graph</span></span>
+<span id="algo-topological-cb1-16">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> topologicalSortDFS<span class="op">(</span>vector<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">2</span><span class="op">&gt;&gt;</span> edges<span class="op">,</span> <span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-topological-cb1-17">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> adjList<span class="op">;</span></span>
+<span id="algo-topological-cb1-18">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>n1<span class="op">,</span> n2<span class="op">]</span> <span class="op">:</span> edges<span class="op">){</span></span>
+<span id="algo-topological-cb1-19">        adjList<span class="op">[</span>n1<span class="op">].</span>push_back<span class="op">(</span>n2<span class="op">);</span></span>
+<span id="algo-topological-cb1-20">    <span class="op">}</span></span>
+<span id="algo-topological-cb1-21">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> res<span class="op">;</span></span>
+<span id="algo-topological-cb1-22">    unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> visit<span class="op">;</span></span>
+<span id="algo-topological-cb1-23">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-topological-cb1-24">        dfs<span class="op">(</span>i<span class="op">,</span> visit<span class="op">,</span> res<span class="op">,</span> adjList<span class="op">);</span></span>
+<span id="algo-topological-cb1-25">    <span class="op">}</span></span>
+<span id="algo-topological-cb1-26">    reverse<span class="op">(</span>res<span class="op">.</span>begin<span class="op">(),</span> res<span class="op">.</span>end<span class="op">());</span></span>
+<span id="algo-topological-cb1-27">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-topological-cb1-28"><span class="op">}</span></span></code></pre></div>
+<p>The examples use vertices numbered from zero to n − 1. The first algorithm assumes a DAG.</p>
+<p>
+The implementation above assumes that our graph is acyclic, but what if we weren’t guaranteed that our graph doesn’t contain a cycle, how can we modify our code to check if we detect a cycle. One way to do that is to actually maintain a second hash set to keep track of our path. This would be passed into our dfs function, and right where we insert the current node into our visit hash set, we’d also insert into our path. However before doing this at the top of the dfs function we have a second base case to ensure we don’t run into a cycle which is to check if the current node is in our path, if it is we can return false to indicate that a cycle was found. In order for this to work we need to also backtrack our path at the end of our dfs function by removing the current node from the path.
+</p>
+<div class="sourceCode" id="algo-topological-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-topological-cb2-1"><span class="dt">bool</span> dfs<span class="op">(</span><span class="dt">int</span> node<span class="op">,</span> unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> visit<span class="op">,</span> unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> path<span class="op">,</span></span>
+<span id="algo-topological-cb2-2">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> res<span class="op">,</span> unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;&amp;</span> adjList<span class="op">){</span></span>
+<span id="algo-topological-cb2-3">    <span class="co">// base case</span></span>
+<span id="algo-topological-cb2-4">    <span class="cf">if</span><span class="op">(</span>path<span class="op">.</span>count<span class="op">(</span>node<span class="op">))</span> <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span> <span class="co">// cycle exists</span></span>
+<span id="algo-topological-cb2-5">    <span class="co">// if already visited, skip</span></span>
+<span id="algo-topological-cb2-6">    <span class="cf">if</span><span class="op">(</span>visit<span class="op">.</span>count<span class="op">(</span>node<span class="op">))</span> <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-topological-cb2-7"></span>
+<span id="algo-topological-cb2-8">    visit<span class="op">.</span>insert<span class="op">(</span>node<span class="op">);</span> <span class="co">// mark as visited</span></span>
+<span id="algo-topological-cb2-9">    path<span class="op">.</span>insert<span class="op">(</span>node<span class="op">);</span> <span class="co">// add to path</span></span>
+<span id="algo-topological-cb2-10"></span>
+<span id="algo-topological-cb2-11">    <span class="co">// explore neighbors</span></span>
+<span id="algo-topological-cb2-12">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> n <span class="op">:</span> adjList<span class="op">[</span>node<span class="op">]){</span></span>
+<span id="algo-topological-cb2-13">        <span class="cf">if</span><span class="op">(!</span>dfs<span class="op">(</span>n<span class="op">,</span> visit<span class="op">,</span> path<span class="op">,</span> res<span class="op">,</span> adjList<span class="op">))</span></span>
+<span id="algo-topological-cb2-14">            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span> <span class="co">// cycle detected</span></span>
+<span id="algo-topological-cb2-15">    <span class="op">}</span></span>
+<span id="algo-topological-cb2-16"></span>
+<span id="algo-topological-cb2-17">    <span class="co">// all descendants explored</span></span>
+<span id="algo-topological-cb2-18">    res<span class="op">.</span>push_back<span class="op">(</span>node<span class="op">);</span></span>
+<span id="algo-topological-cb2-19">    <span class="co">// backtrack path</span></span>
+<span id="algo-topological-cb2-20">    path<span class="op">.</span>erase<span class="op">(</span>node<span class="op">);</span></span>
+<span id="algo-topological-cb2-21"></span>
+<span id="algo-topological-cb2-22">    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-topological-cb2-23"><span class="op">}</span></span>
+<span id="algo-topological-cb2-24"></span>
+<span id="algo-topological-cb2-25"><span class="co">// Given a directed graph, return a valid</span></span>
+<span id="algo-topological-cb2-26"><span class="co">// topological ordering of the graph,</span></span>
+<span id="algo-topological-cb2-27"><span class="co">// if it is impossible to do so (cycle found) return empty array</span></span>
+<span id="algo-topological-cb2-28">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> topologicalSortDFS<span class="op">(</span>vector<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">2</span><span class="op">&gt;&gt;</span> edges<span class="op">,</span> <span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-topological-cb2-29">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> adjList<span class="op">;</span></span>
+<span id="algo-topological-cb2-30">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>n1<span class="op">,</span> n2<span class="op">]</span> <span class="op">:</span> edges<span class="op">){</span></span>
+<span id="algo-topological-cb2-31">        adjList<span class="op">[</span>n1<span class="op">].</span>push_back<span class="op">(</span>n2<span class="op">);</span></span>
+<span id="algo-topological-cb2-32">    <span class="op">}</span></span>
+<span id="algo-topological-cb2-33">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> res<span class="op">;</span></span>
+<span id="algo-topological-cb2-34">    unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> visit<span class="op">;</span></span>
+<span id="algo-topological-cb2-35">    unordered_set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> path<span class="op">;</span> <span class="co">// for cycle detection</span></span>
+<span id="algo-topological-cb2-36"></span>
+<span id="algo-topological-cb2-37">    <span class="co">// perform dfs on each node</span></span>
+<span id="algo-topological-cb2-38">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-topological-cb2-39">        <span class="cf">if</span><span class="op">(!</span>dfs<span class="op">(</span>i<span class="op">,</span> visit<span class="op">,</span> path<span class="op">,</span> res<span class="op">,</span> adjList<span class="op">))</span></span>
+<span id="algo-topological-cb2-40">            <span class="cf">return</span> <span class="op">{};</span> <span class="co">// cycle detected</span></span>
+<span id="algo-topological-cb2-41">    <span class="op">}</span></span>
+<span id="algo-topological-cb2-42">    <span class="co">// Reverse the result to get the topological order</span></span>
+<span id="algo-topological-cb2-43">    reverse<span class="op">(</span>res<span class="op">.</span>begin<span class="op">(),</span> res<span class="op">.</span>end<span class="op">());</span></span>
+<span id="algo-topological-cb2-44">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-topological-cb2-45"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-topological-kahns-algorithm-bfs-based-approach">2. Kahn’s Algorithm (BFS-Based Approach)</h2>
+<p>
+Kahn’s Algorithm uses a Breadth-First Search (BFS) approach and an in-degree array to perform the topological sort. It is efficient and works as follows:
+</p>
+<p>
+<strong>Compute In-Degree</strong>
+</p>
+<ul>
+<li>
+Calculate the in-degree (number of incoming edges) for each vertex. Vertices with an in-degree of 0 have no dependencies.
+</li>
+</ul>
+<p>
+<strong>Initialize Queue</strong>
+</p>
+<ul>
+<li>
+Add all vertices with an in-degree of 0 to a queue (these vertices can be processed first).
+</li>
+</ul>
+<p>
+<strong>Process the Queue</strong>
+</p>
+<p>
+<strong>While the queue is not empty</strong>
+</p>
+<ul>
+<li>
+Remove a vertex v from the queue and add it to the topological order.
+</li>
+<li>
+For each adjacent vertex u of v, reduce its in-degree by 1 (removing the “dependency” from v to u).
+</li>
+<li>
+If u’s in-degree becomes 0, add u to the queue.
+</li>
+<li>
+Repeat until the queue is empty.
+</li>
+</ul>
+<p>
+<strong>Check for Cycles</strong>
+</p>
+<ul>
+<li>
+If the topological order contains fewer vertices than the graph, a cycle exists (the graph is not a DAG, so a topological sort isn’t possible).
+</li>
+</ul>
+<div class="sourceCode" id="algo-topological-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-topological-cb3-1"><span class="co">// Given a directed graph, return a valid</span></span>
+<span id="algo-topological-cb3-2"><span class="co">// topological ordering of the graph,</span></span>
+<span id="algo-topological-cb3-3"><span class="co">// if it is impossible to do so (cycle found) return empty array</span></span>
+<span id="algo-topological-cb3-4">vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> kahnTopologicalSort<span class="op">(</span>vector<span class="op">&lt;</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">2</span><span class="op">&gt;&gt;</span> edges<span class="op">,</span> <span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="algo-topological-cb3-5">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> inDegree<span class="op">(</span>n<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="algo-topological-cb3-6">    vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> res<span class="op">;</span></span>
+<span id="algo-topological-cb3-7">    <span class="co">// build adjacency list</span></span>
+<span id="algo-topological-cb3-8">    unordered_map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> adjList<span class="op">;</span></span>
+<span id="algo-topological-cb3-9">    <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>n1<span class="op">,</span> n2<span class="op">]</span> <span class="op">:</span> edges<span class="op">){</span></span>
+<span id="algo-topological-cb3-10">        adjList<span class="op">[</span>n1<span class="op">].</span>push_back<span class="op">(</span>n2<span class="op">);</span></span>
+<span id="algo-topological-cb3-11">    <span class="op">}</span></span>
+<span id="algo-topological-cb3-12">    <span class="co">// calculate indegree for each vertex</span></span>
+<span id="algo-topological-cb3-13">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-topological-cb3-14">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> nei <span class="op">:</span> adjList<span class="op">[</span>i<span class="op">])</span></span>
+<span id="algo-topological-cb3-15">            inDegree<span class="op">[</span>nei<span class="op">]++;</span></span>
+<span id="algo-topological-cb3-16">    <span class="op">}</span></span>
+<span id="algo-topological-cb3-17">    <span class="co">// enqueue all vertices with 0-indegree</span></span>
+<span id="algo-topological-cb3-18">    queue<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> q<span class="op">;</span></span>
+<span id="algo-topological-cb3-19">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++){</span></span>
+<span id="algo-topological-cb3-20">        <span class="cf">if</span><span class="op">(</span>inDegree<span class="op">[</span>i<span class="op">]==</span><span class="dv">0</span><span class="op">)</span> q<span class="op">.</span>push<span class="op">(</span>i<span class="op">);</span></span>
+<span id="algo-topological-cb3-21">    <span class="op">}</span></span>
+<span id="algo-topological-cb3-22">    <span class="co">// run bfs</span></span>
+<span id="algo-topological-cb3-23">    <span class="cf">while</span><span class="op">(!</span>q<span class="op">.</span>empty<span class="op">()){</span></span>
+<span id="algo-topological-cb3-24">        <span class="dt">int</span> node <span class="op">=</span> q<span class="op">.</span>front<span class="op">();</span></span>
+<span id="algo-topological-cb3-25">        q<span class="op">.</span>pop<span class="op">();</span></span>
+<span id="algo-topological-cb3-26">        res<span class="op">.</span>push_back<span class="op">(</span>node<span class="op">);</span></span>
+<span id="algo-topological-cb3-27">        <span class="co">// decrease indegree of neighbors</span></span>
+<span id="algo-topological-cb3-28">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> nei <span class="op">:</span> adjList<span class="op">[</span>node<span class="op">]){</span></span>
+<span id="algo-topological-cb3-29">            inDegree<span class="op">[</span>nei<span class="op">]--;</span></span>
+<span id="algo-topological-cb3-30">            <span class="cf">if</span><span class="op">(</span>inDegree<span class="op">[</span>nei<span class="op">]==</span><span class="dv">0</span><span class="op">)</span> q<span class="op">.</span>push<span class="op">(</span>nei<span class="op">);</span></span>
+<span id="algo-topological-cb3-31">        <span class="op">}</span></span>
+<span id="algo-topological-cb3-32">    <span class="op">}</span></span>
+<span id="algo-topological-cb3-33">    <span class="co">// check for cycle</span></span>
+<span id="algo-topological-cb3-34">    <span class="cf">if</span><span class="op">(</span>res<span class="op">.</span>size<span class="op">()</span> <span class="op">!=</span> n<span class="op">)</span></span>
+<span id="algo-topological-cb3-35">        <span class="cf">return</span> <span class="op">{};</span></span>
+<span id="algo-topological-cb3-36">    <span class="cf">return</span> res<span class="op">;</span></span>
+<span id="algo-topological-cb3-37"><span class="op">}</span></span></code></pre></div>
+<p>
+Both BFS and DFS algorithms have a time complexity of O(V+E), where V is the number of vertices and E is the number of edges, because each node and edge is processed once.
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What if the queue empties with vertices still unprocessed?
+</summary>
+<p>
+The remaining graph contains a directed cycle. Every remaining vertex has an unmet prerequisite.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 51 of 60</a><a href="/blog/algo-kruskal/">← Previous · Kruskal’s algorithm and cycle checks</a><a href="/blog/algo-fibonacci/">Next · From Fibonacci to dynamic programming</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

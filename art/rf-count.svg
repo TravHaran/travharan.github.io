@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 208">
+<rect width="440" height="208" rx="14" fill="#13262e"/>
+<text x="83" y="39" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">First tick</text>
+<g transform="translate(44,62)">
+<path d="M3 0H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(44,62)">
+<path d="M34 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(44,62)">
+<path d="M34 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(44,62)">
+<path d="M3 68H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(44,62)">
+<path d="M0 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(44,62)">
+<path d="M0 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(44,62)">
+<path d="M3 34H31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M3 0H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M34 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M34 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M3 68H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M0 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M0 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(88,62)">
+<path d="M3 34H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="83" y="175" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="15">0000  1000</text>
+<text x="220" y="39" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">Carry high</text>
+<g transform="translate(181,62)">
+<path d="M3 0H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(181,62)">
+<path d="M34 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(181,62)">
+<path d="M34 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(181,62)">
+<path d="M3 68H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(181,62)">
+<path d="M0 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(181,62)">
+<path d="M0 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(181,62)">
+<path d="M3 34H31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M3 0H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M34 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M34 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M3 68H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M0 37V65" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M0 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(225,62)">
+<path d="M3 34H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="220" y="175" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="15">0000  1001</text>
+<text x="357" y="39" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">Next tick</text>
+<g transform="translate(318,62)">
+<path d="M3 0H31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(318,62)">
+<path d="M34 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(318,62)">
+<path d="M34 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(318,62)">
+<path d="M3 68H31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(318,62)">
+<path d="M0 37V65" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(318,62)">
+<path d="M0 3V31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(318,62)">
+<path d="M3 34H31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M3 0H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M34 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M34 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M3 68H31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M0 37V65" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M0 3V31" stroke="#ff985e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(362,62)">
+<path d="M3 34H31" stroke="#344248" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="357" y="175" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="15">0001  0000</text>
+</svg>

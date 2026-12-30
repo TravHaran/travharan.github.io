@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — A trie for shared prefixes | Travis Ratnaharan</title>
+<meta name="description" content="Build a word dictionary one character at a time and use it for autocomplete and grid searches.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-trie/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 31 of 60</a><h1>A trie for shared prefixes</h1><small><time datetime="2024-11">Nov 2024</time> · Tries and range queries</small><p class="lead">Build a word dictionary one character at a time and use it for autocomplete and grid searches.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-trie-trie-prefix-tree">Trie (Prefix Tree)</a></li><li><a href="#algo-trie-key-characteristics-of-a-trie">Key Characteristics of a Trie</a></li><li><a href="#algo-trie-trie-structure">Trie Structure</a></li><li><a href="#algo-trie-example">Example</a></li><li><a href="#algo-trie-trie-operations">Trie Operations</a></li><li><a href="#algo-trie-trie-implementation">Trie Implementation</a></li><li><a href="#algo-trie-complexity-analysis">Complexity Analysis</a></li><li><a href="#algo-trie-time-complexity">Time complexity</a></li><li><a href="#algo-trie-applications-of-trie">Applications of Trie</a></li><li><a href="#algo-trie-efficient-prefix-search">1. Efficient Prefix Search</a></li><li><a href="#algo-trie-autocomplete-systems">2. Autocomplete Systems</a></li><li><a href="#algo-trie-word-dictionary-with-fast-insert-and-search">3. Word Dictionary with Fast Insert and Search</a></li><li><a href="#algo-trie-spell-checkers">4. Spell Checkers</a></li><li><a href="#algo-trie-longest-prefix-matching">5. Longest Prefix Matching</a></li><li><a href="#algo-trie-word-search-in-a-grid-backtracking-trie">6. Word Search in a Grid (Backtracking + Trie)</a></li><li><a href="#algo-trie-counting-distinct-substrings">7. Counting Distinct Substrings</a></li><li><a href="#algo-trie-summary">Summary</a></li></ol></details><div class="lesson"><h2 id="algo-trie-trie-prefix-tree">Trie (Prefix Tree)</h2>
+<p>
+A Trie (also known as a prefix tree) is a special type of tree data structure used to store a dynamic set of strings, where the keys are usually sequences of characters. It is especially useful for operations involving string prefixes, making it popular for applications like autocomplete, spell-checking, and dictionary implementations.
+</p>
+<h2 id="algo-trie-key-characteristics-of-a-trie">Key Characteristics of a Trie</h2>
+<ul>
+<li>
+<strong>Nodes Represent Prefixes</strong> · Each node in a Trie represents a prefix of some string.
+</li>
+<li>
+<strong>Common Prefix Sharing</strong> · Nodes with common prefixes share a path, which minimizes redundancy.
+</li>
+<li>
+<strong>End of Word Indicators</strong> · Each node can have a marker to indicate the end of a word. This allows us to distinguish between a prefix and a full word.
+</li>
+<li>
+<strong>Alphabet Size</strong> · The branching factor of each node is equal to the size of the alphabet (e.g., 26 for lowercase English letters).
+</li>
+</ul>
+<h2 id="algo-trie-trie-structure">Trie Structure</h2>
+<p>
+<strong>Each node typically stores</strong>
+</p>
+<ul>
+<li>
+<strong>An array or hash map of child nodes</strong> · This represents the characters that can follow the current prefix.
+</li>
+<li>
+A boolean flag to indicate if the current node represents the end of a word.
+</li>
+</ul>
+<h2 id="algo-trie-example">Example</h2>
+<p>
+Let’s build a Trie with the words “cat”, “car”, “cart”, “dog”, and “dart”. The Trie would look something like this:
+</p>
+<figure class="note">
+<img src="/figures/67.webp" alt="Shared prefixes occupy one path. Circled nodes mark complete words." loading="lazy" decoding="async">
+<figcaption>
+Shared prefixes occupy one path. Circled nodes mark complete words.
+</figcaption>
+</figure>
+<p>
+We store each letter of a word in a trie, and also make the last letter as the end of a word. This way when we traverse a trie we can identify when we reach the end of a word, and check if the letters encountered so far make up the word we’re searching for.
+</p>
+<h2 id="algo-trie-trie-operations">Trie Operations</h2>
+<p>
+<strong>Insert a Word</strong>
+</p>
+<ul>
+<li>
+Start from the root node.
+</li>
+<li>
+For each character in the word, move to the child node corresponding to that character.
+</li>
+<li>
+If a character node doesn’t exist, create it.
+</li>
+<li>
+After the last character, mark the node as the end of a word.
+</li>
+</ul>
+<p>
+<strong>Search for a Word</strong>
+</p>
+<ul>
+<li>
+Start from the root node and navigate through the nodes corresponding to each character of the word.
+</li>
+<li>
+If all characters are found and the last node is marked as an end of a word, the word exists in the Trie.
+</li>
+</ul>
+<p>
+<strong>Prefix Search</strong>
+</p>
+<ul>
+<li>
+This is similar to searching for a word, but you only need to check if the prefix path exists in the Trie.
+</li>
+<li>
+Useful for applications like autocomplete, where you find all words starting with a given prefix.
+</li>
+</ul>
+<h2 id="algo-trie-trie-implementation">Trie Implementation</h2>
+<div class="sourceCode" id="algo-trie-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-trie-cb1-1"><span class="kw">class</span> TrieNode<span class="op">{</span></span>
+<span id="algo-trie-cb1-2"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-trie-cb1-3">    unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> TrieNode<span class="op">*&gt;</span> children<span class="op">;</span></span>
+<span id="algo-trie-cb1-4">    <span class="dt">bool</span> isEndOfWord<span class="op">;</span></span>
+<span id="algo-trie-cb1-5">    TrieNode<span class="op">(){</span></span>
+<span id="algo-trie-cb1-6">        isEndOfWord<span class="op">=</span><span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-trie-cb1-7">    <span class="op">}</span></span>
+<span id="algo-trie-cb1-8"><span class="op">};</span></span>
+<span id="algo-trie-cb1-9"></span>
+<span id="algo-trie-cb1-10"><span class="kw">class</span> Trie<span class="op">{</span></span>
+<span id="algo-trie-cb1-11"><span class="kw">private</span><span class="op">:</span></span>
+<span id="algo-trie-cb1-12">    TrieNode<span class="op">*</span> root<span class="op">;</span></span>
+<span id="algo-trie-cb1-13">    vector<span class="op">&lt;</span>unique_ptr<span class="op">&lt;</span>TrieNode<span class="op">&gt;&gt;</span> nodes<span class="op">;</span></span>
+<span id="algo-trie-cb1-14">    TrieNode<span class="op">*</span> makeNode<span class="op">()</span> <span class="op">{</span></span>
+<span id="algo-trie-cb1-15">        nodes<span class="op">.</span>push_back<span class="op">(</span>make_unique<span class="op">&lt;</span>TrieNode<span class="op">&gt;());</span></span>
+<span id="algo-trie-cb1-16">        <span class="cf">return</span> nodes<span class="op">.</span>back<span class="op">().</span>get<span class="op">();</span></span>
+<span id="algo-trie-cb1-17">    <span class="op">}</span></span>
+<span id="algo-trie-cb1-18"></span>
+<span id="algo-trie-cb1-19"><span class="kw">public</span><span class="op">:</span></span>
+<span id="algo-trie-cb1-20">    Trie<span class="op">(){</span></span>
+<span id="algo-trie-cb1-21">        root <span class="op">=</span> makeNode<span class="op">();</span></span>
+<span id="algo-trie-cb1-22">    <span class="op">}</span></span>
+<span id="algo-trie-cb1-23"></span>
+<span id="algo-trie-cb1-24">    <span class="co">// insert word in trie</span></span>
+<span id="algo-trie-cb1-25">    <span class="dt">void</span> insert<span class="op">(</span>string word<span class="op">){</span></span>
+<span id="algo-trie-cb1-26">        TrieNode<span class="op">*</span> cur <span class="op">=</span> root<span class="op">;</span></span>
+<span id="algo-trie-cb1-27">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> letter <span class="op">:</span> word<span class="op">){</span></span>
+<span id="algo-trie-cb1-28">            <span class="cf">if</span><span class="op">(!</span>cur<span class="op">-&gt;</span>children<span class="op">.</span>count<span class="op">(</span>letter<span class="op">))</span></span>
+<span id="algo-trie-cb1-29">                cur<span class="op">-&gt;</span>children<span class="op">[</span>letter<span class="op">]</span> <span class="op">=</span> makeNode<span class="op">();</span></span>
+<span id="algo-trie-cb1-30">            cur <span class="op">=</span> cur<span class="op">-&gt;</span>children<span class="op">[</span>letter<span class="op">];</span></span>
+<span id="algo-trie-cb1-31">        <span class="op">}</span></span>
+<span id="algo-trie-cb1-32">        cur<span class="op">-&gt;</span>isEndOfWord <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-trie-cb1-33">    <span class="op">}</span></span>
+<span id="algo-trie-cb1-34"></span>
+<span id="algo-trie-cb1-35">    <span class="co">// search word in trie</span></span>
+<span id="algo-trie-cb1-36">    <span class="dt">bool</span> search<span class="op">(</span>string word<span class="op">){</span></span>
+<span id="algo-trie-cb1-37">        TrieNode<span class="op">*</span> cur <span class="op">=</span> root<span class="op">;</span></span>
+<span id="algo-trie-cb1-38">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> letter <span class="op">:</span> word<span class="op">){</span></span>
+<span id="algo-trie-cb1-39">            <span class="cf">if</span><span class="op">(!</span>cur<span class="op">-&gt;</span>children<span class="op">.</span>count<span class="op">(</span>letter<span class="op">))</span></span>
+<span id="algo-trie-cb1-40">                <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-trie-cb1-41">            cur <span class="op">=</span> cur<span class="op">-&gt;</span>children<span class="op">[</span>letter<span class="op">];</span></span>
+<span id="algo-trie-cb1-42">        <span class="op">}</span></span>
+<span id="algo-trie-cb1-43">        <span class="cf">return</span> cur<span class="op">-&gt;</span>isEndOfWord<span class="op">;</span></span>
+<span id="algo-trie-cb1-44">    <span class="op">}</span></span>
+<span id="algo-trie-cb1-45"></span>
+<span id="algo-trie-cb1-46">    <span class="co">// search for prefix in trie</span></span>
+<span id="algo-trie-cb1-47">    <span class="dt">bool</span> startsWith<span class="op">(</span>string prefix<span class="op">){</span></span>
+<span id="algo-trie-cb1-48">        TrieNode<span class="op">*</span> cur  <span class="op">=</span> root<span class="op">;</span></span>
+<span id="algo-trie-cb1-49">        <span class="cf">for</span><span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> letter <span class="op">:</span> prefix<span class="op">){</span></span>
+<span id="algo-trie-cb1-50">            <span class="cf">if</span><span class="op">(!</span>cur<span class="op">-&gt;</span>children<span class="op">.</span>count<span class="op">(</span>letter<span class="op">))</span></span>
+<span id="algo-trie-cb1-51">                <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="algo-trie-cb1-52">            cur <span class="op">=</span> cur<span class="op">-&gt;</span>children<span class="op">[</span>letter<span class="op">];</span></span>
+<span id="algo-trie-cb1-53">        <span class="op">}</span></span>
+<span id="algo-trie-cb1-54">        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="algo-trie-cb1-55">    <span class="op">}</span></span>
+<span id="algo-trie-cb1-56"><span class="op">};</span></span></code></pre></div>
+<h2 id="algo-trie-complexity-analysis">Complexity Analysis</h2>
+<h2 id="algo-trie-time-complexity">Time complexity</h2>
+<ul>
+<li>
+<strong>Insert</strong> · O(m), where m is the length of the word. Each character leads to a child node lookup or insertion.
+</li>
+<li>
+<strong>Search</strong> · O(m) for each word, as we traverse each character.
+</li>
+<li>
+<strong>Prefix Search</strong> · O(m) for the length of the prefix.
+</li>
+</ul>
+<p>
+<strong>Space Complexity</strong> · The worst-case space complexity is O(m×n), where m is the average word length, and n is the number of words. This is because each unique character might lead to a new node in the Trie.
+</p>
+<h2 id="algo-trie-applications-of-trie">Applications of Trie</h2>
+<ul>
+<li>
+<strong>Autocomplete Systems</strong> · Quickly retrieve words based on prefixes.
+</li>
+<li>
+<strong>Spell Checker</strong> · Search if a word exists in a dictionary efficiently.
+</li>
+<li>
+<strong>IP Routing</strong> · Uses binary tries (also known as radix tries) to store IP addresses in networks.
+</li>
+<li>
+<strong>Dictionary Word Matching</strong> · Useful in word games like Scrabble and Boggle to check for valid words.
+</li>
+</ul>
+<p>
+<strong>Here are some situations where using a Trie is beneficial</strong>
+</p>
+<h2 id="algo-trie-efficient-prefix-search">1. Efficient Prefix Search</h2>
+<ul>
+<li>
+If a problem involves quickly finding all words that start with a specific prefix or checking if any word starts with a given prefix, Tries are optimal.
+</li>
+<li>
+<strong>Example Problem</strong> · Given a large set of words, efficiently find all words starting with a specific prefix.
+</li>
+</ul>
+<h2 id="algo-trie-autocomplete-systems">2. Autocomplete Systems</h2>
+<ul>
+<li>
+Tries are frequently used in autocomplete or predictive text systems, where the structure allows for rapid searching and prefix matching.
+</li>
+<li>
+<strong>Example Problem</strong> · Build a system that suggests words based on typed prefixes.
+</li>
+</ul>
+<h2 id="algo-trie-word-dictionary-with-fast-insert-and-search">3. Word Dictionary with Fast Insert and Search</h2>
+<ul>
+<li>
+For building dictionaries with many words, where you need to insert and search frequently, Tries outperform other data structures like hash tables in terms of prefix-based search and ordered retrieval.
+</li>
+<li>
+<strong>Example Problem</strong> · Design a dictionary that can search words with special conditions, such as words with wildcard characters like “.” (matches any single character).
+</li>
+</ul>
+<h2 id="algo-trie-spell-checkers">4. Spell Checkers</h2>
+<ul>
+<li>
+Tries enable efficient spell-checking by storing words and finding possible matches or corrections based on prefixes and edit distances.
+</li>
+<li>
+<strong>Example Problem</strong> · Find potential corrections or suggestions for a misspelled word.
+</li>
+</ul>
+<h2 id="algo-trie-longest-prefix-matching">5. Longest Prefix Matching</h2>
+<ul>
+<li>
+Tries can be used to find the longest prefix match, such as in IP routing or determining the longest common prefix in a set of strings.
+</li>
+<li>
+<strong>Example Problem</strong> · Given a dictionary of strings, find the longest common prefix among them or the longest prefix of a word that exists in the dictionary.
+</li>
+</ul>
+<h2 id="algo-trie-word-search-in-a-grid-backtracking-trie">6. Word Search in a Grid (Backtracking + Trie)</h2>
+<ul>
+<li>
+In problems that involve searching words in a 2D grid of characters, combining backtracking with a Trie to hold the dictionary of words reduces search complexity and avoids redundant operations.
+</li>
+<li>
+<strong>Example Problem</strong> · Given a board of characters, find all words from a dictionary that can be formed by traversing the board.
+</li>
+</ul>
+<h2 id="algo-trie-counting-distinct-substrings">7. Counting Distinct Substrings</h2>
+<ul>
+<li>
+For problems that involve counting unique substrings or distinct words in a list, Tries can help store all unique substrings.
+</li>
+<li>
+<strong>Example Problem</strong> · Count the number of unique substrings of a given string.
+</li>
+</ul>
+<h2 id="algo-trie-summary">Summary</h2>
+<p>
+<strong>A Trie is suitable when</strong>
+</p>
+<ul>
+<li>
+Prefix or substring-based searches are needed.
+</li>
+<li>
+Fast insert and search times for ordered sequences like words.
+</li>
+<li>
+Handling large dictionaries or word lists efficiently.
+</li>
+<li>
+Performing autocomplete, spell checking, or pattern matching where prefix-based data organization is advantageous.
+</li>
+</ul>
+<p>
+In these scenarios, Tries offer significant speed advantages over other data structures, especially for ordered or prefix-based queries.
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>If “cart” is stored, is “car” a word?
+</summary>
+<p>
+Only if the node for r is marked as a word ending. The path alone proves a prefix.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 31 of 60</a><a href="/blog/algo-ordered-maps/">← Previous · Ordered sets and maps in C++</a><a href="/blog/algo-dsu/">Next · Union-find and path compression</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

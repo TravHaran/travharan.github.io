@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder — Send eight cycles, then listen | Travis Ratnaharan</title>
+<meta name="description" content="Use a pair of one-shot timers to send a short acoustic burst and ignore the first part of the return.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/rangefinder-transmit/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/rangefinder/">← Playlist · Part 4 of 7</a><h1>Ultrasonic Rangefinder — Send eight cycles, then listen</h1><small><time datetime="2020-12-14">Est. Dec 14, 2020</time> · Electronics · Build 4 of 7</small><p>Put two ultrasonic transducers side by side. The first sound the
+receiver hears may travel directly from the transmitter. It can also
+travel through the board holding them. Neither path goes anywhere near
+the target.</p>
+<p>That gives us two timing decisions. How long should the transmitter
+run? How soon should we trust the receiver?</p>
+<figure>
+<img src="/art/rf-burst.svg"
+alt="The transmit burst ends near 198 microseconds. The receiver stays inhibited until about 396 microseconds, before the ideal ten-centimetre echo." />
+<figcaption aria-hidden="true">The transmit burst ends near 198
+microseconds. The receiver stays inhibited until about 396 microseconds,
+before the ideal ten-centimetre echo.</figcaption>
+</figure>
+<h2 id="choose-a-window">Choose a window</h2>
+<p>At 41 kHz, eight cycles last about 195 µs. A 10 cm target returns an
+echo after about 583 µs. Let’s aim for a burst near 200 µs and ignore
+the first 396 µs after launch. That leaves about 190 µs between opening
+the receiver and the earliest intended echo.</p>
+<p>These are starting values. A vibrating transducer continues ringing
+after its drive stops. If ringing lasts longer than the available gap, a
+reliable 10 cm reading may be impossible with that mounting.</p>
+<h2 id="make-a-falling-edge-trigger">Make a falling-edge trigger</h2>
+<p>A monostable 555 produces one timed pulse when pin 2 falls below
+about one-third of the supply. Holding the trigger low can extend the
+pulse. We need a short dip, even if someone holds the button down.</p>
+<p>Use <strong>HELD</strong> from Part 2. On release it falls from 5 V
+to 0 V. Connect U1.2 through a 1 nF capacitor and a 1 kΩ series resistor
+to a new node called TRIG. Pull TRIG up to +5 V with 10 kΩ. Fit a BAT54
+with its anode at TRIG and cathode at +5 V to clamp the positive kick on
+button press. Join TRIG to pin 2 of both U2 and U3.</p>
+<p>Probe TRIG on release. It should dip below 1.67 V and return high
+well before the burst ends.</p>
+<h2 id="wire-the-two-one-shots">Wire the two one-shots</h2>
+<p>For each TLC555, take pin 4 high and bypass pin 5 to ground with 10
+nF. Join pins 6 and 7. Connect R from +5 V to this junction and the
+timing capacitor from the junction to ground. The pulse at pin 3 lasts
+approximately <strong>1.1 RC</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Timer</th>
+<th>R</th>
+<th>Timing C</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>U2</td>
+<td>18 kΩ</td>
+<td>10 nF</td>
+<td>BURST ≈ 198 µs</td>
+</tr>
+<tr class="even">
+<td>U3</td>
+<td>36 kΩ</td>
+<td>10 nF</td>
+<td>BLANK ≈ 396 µs</td>
+</tr>
+</tbody>
+</table>
+<p>Use a second 36 kΩ resistor for U3. Disconnect U4.4 from +5 V and
+connect it to U2.3. This controls the carrier through its reset input
+while its supply stays steady. U3.3 will inhibit the receiver logic in
+Part 6.</p>
+<h2 id="drive-the-transmitter">Drive the transmitter</h2>
+<p>With power off, connect U4.3 through 470 Ω to the marked drive
+terminal of the MA40S4S transmitter. Connect the other terminal to
+ground. Use the transmitter, not its similarly shaped receiver. Check
+the <a
+href="https://www.murata.com/products/productdata/8797589340190/MASPOPSE.pdf">Murata
+drive specification</a> for your exact part.</p>
+<p>My original driver used a non-inverting op amp. The resistor ratio
+gives a nominal gain of 1 + 2000/680 ≈ 3.94. A 5 V supply cannot produce
+a 19.7 V output just because the gain equation asks for it. This
+revision starts with a modest direct drive and a series resistor. Its
+usable range needs measuring.</p>
+<p><strong>Bench check.</strong> Trigger the scope on U2.3 rising.
+Observe U4.3 on the other channel. Expect roughly eight cycles per
+release, with the first cycle slightly different as the oscillator
+starts. Then check U3.3. Its falling edge should come later than the end
+of the burst. Space manual launches by at least 100 ms.</p>
+<h2 id="why-i-changed-the-automatic-trigger">Why I changed the automatic
+trigger</h2>
+<p>Figure 6 uses 20 kΩ, 1 kΩ and 470 µF. Those values give a repetition
+period near 7.2 seconds. Inverting the output gives a high interval of
+about 326 ms, far longer than the 5.77 ms round trip to 99 cm. The
+revised pushbutton keeps the repetition rate independent of the burst
+length.</p>
+<nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/rangefinder/">View playlist · 4 of 7</a><a href="/blog/rangefinder-clock/">← Previous · Give the 555 two jobs</a><a href="/blog/rangefinder-receiver/">Next · Find a millivolt echo</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

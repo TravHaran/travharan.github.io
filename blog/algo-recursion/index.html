@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — A base case is only the beginning | Travis Ratnaharan</title>
+<meta name="description" content="Use factorial to separate a missing stopping condition from excessive recursion depth.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-recursion/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 13 of 60</a><h1>A base case is only the beginning</h1><small><time datetime="2024-10">Oct 2024</time> · Recursion</small><p class="lead">Use factorial to separate a missing stopping condition from excessive recursion depth.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-recursion-factorial">Factorial</a></li><li><a href="#algo-recursion-infinite-recursion">Infinite recursion</a></li><li><a href="#algo-recursion-excessive-recursion">Excessive recursion</a></li></ol></details><div class="lesson"><p>
+Recursion is a programming technique where a function calls itself in order to solve smaller instances of the same problem. It’s a way of breaking down a complex problem into simpler, more manageable sub-problems, with each recursive call solving a smaller part of the problem.
+</p>
+<p>
+<strong>A recursive function typically has two key components</strong>
+</p>
+<ul>
+<li>
+<strong>Base Case</strong> · This is the condition that stops the recursion, preventing it from going on infinitely. The base case defines the simplest version of the problem that can be solved directly.
+</li>
+<li>
+<strong>Recursive Case</strong> · This is where the function calls itself with a slightly smaller or simpler version of the problem, gradually moving towards the base case.
+</li>
+<li>
+<strong>Function prologue and epilogue</strong> · the prologue consists of the operations we perform before issuing a new recursive call, and the epilogue includes the operations we perform after the recursive calls
+</li>
+</ul>
+<h2 id="algo-recursion-factorial">Factorial</h2>
+<p>
+Let’s explore the concept of recursion by taking a look at a classic recursive problem:
+</p>
+<p>
+Given an integer n, compute its factorial denoted as n!, which is the product of all positive integers up to n.
+</p>
+<p>
+This can be solved recursively by establishing our base case which is that 0! = 1. From there we can apply a recursive formula: n! = n* (n-1)!
+</p>
+<p>
+<strong>Implementing this recursive function can be done as shown below</strong>
+</p>
+<div class="sourceCode" id="algo-recursion-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-recursion-cb1-1"><span class="dt">int</span> factorial<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-recursion-cb1-2">    <span class="cf">if</span><span class="op">(</span>n<span class="op">==</span><span class="dv">0</span><span class="op">)</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="co">// base case</span></span>
+<span id="algo-recursion-cb1-3">    <span class="cf">return</span> n<span class="op">*</span>factorial<span class="op">(</span>n<span class="op">-</span><span class="dv">1</span><span class="op">);</span> <span class="co">// recursive case</span></span>
+<span id="algo-recursion-cb1-4"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-recursion-infinite-recursion">Infinite recursion</h2>
+<p>This deliberately broken example never reaches the base case on positive input. Trace it on paper.</p>
+<div class="sourceCode" id="algo-recursion-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-recursion-cb2-1"><span class="co">// Intentional bug. Trace this on paper only.</span></span>
+<span id="algo-recursion-cb2-2"><span class="dt">void</span> decrementToZero<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
+<span id="algo-recursion-cb2-3">    cout<span class="op">&lt;&lt;</span>n<span class="op">&lt;&lt;</span>endl<span class="op">;</span></span>
+<span id="algo-recursion-cb2-4">    <span class="cf">if</span><span class="op">(</span>n <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="algo-recursion-cb2-5">        decrementToZero<span class="op">(</span>n<span class="op">);</span></span>
+<span id="algo-recursion-cb2-6"><span class="op">}</span></span></code></pre></div>
+<p><strong>Repair it on paper.</strong> For a positive input, which value does the second frame receive?</p>
+<p>
+The above function will infinitely call itself as the recursive case never makes any progress towards the base case. This can be fixed by changing the recursive call to decrementToZero(n-1)
+</p>
+<p>
+This leads to an exception known as Stack Overflow
+</p>
+<h2 id="algo-recursion-excessive-recursion">Excessive recursion</h2>
+<p>
+In the context of recursion, a call stack is a mechanism that keeps track of function calls in a program. It’s an important part of recursion because it helps keep track of where the program should return after a function call is completed.
+</p>
+<p>
+When a function calls itself, each call to the function is added to the call stack. This includes the values of any parameters and variables. The program uses the call stack to keep track of these function calls.
+</p>
+<p>
+Then when a base case is reached (which is the condition that stops the recursion), the program starts to unwind the stack. In other words it starts to take function calls off the stack and finishes them off one by one, using the variables and parameter values that were stored. This process continues until the stack is empty, which means all the function calls have been completed.
+</p>
+<p>
+Since each function call adds a stack frame over the call stack, naively underestimating the recursion depth can lead to excessive load on the call stack. This can lead to the stack-overflow exception.
+</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>Can a terminating function still overflow the stack?
+</summary>
+<p>
+Yes. A million pending calls may exhaust the stack before reaching the base case.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 13 of 60</a><a href="/blog/algo-floyd/">← Previous · Fast and slow pointers</a><a href="/blog/algo-call-stack/">Next · Reading a recursion tree and a call stack</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

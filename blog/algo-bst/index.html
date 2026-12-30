@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — Search, insert and delete in a BST | Travis Ratnaharan</title>
+<meta name="description" content="Preserve the ordering rule while deleting a leaf, a parent or a node with two children.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-bst/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 26 of 60</a><h1>Search, insert and delete in a BST</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Preserve the ordering rule while deleting a leaf, a parent or a node with two children.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-bst-intuition-and-properties">Intuition and Properties</a></li><li><a href="#algo-bst-common-operations">Common Operations</a></li><li><a href="#algo-bst-example-of-a-binary-search-tree">Example of a Binary Search Tree</a></li><li><a href="#algo-bst-common-operations-1">Common Operations</a></li><li><a href="#algo-bst-search">Search</a></li><li><a href="#algo-bst-insert">Insert</a></li><li><a href="#algo-bst-delete">Delete</a></li><li><a href="#algo-bst-intuition">Intuition</a></li><li><a href="#algo-bst-cases-for-deletion">Cases for Deletion</a></li><li><a href="#algo-bst-time-complexity-of-bst-operations">Time Complexity of BST Operations</a></li><li><a href="#algo-bst-space-complexity">Space Complexity</a></li><li><a href="#algo-bst-types-of-binary-search-trees">Types of Binary Search Trees</a></li></ol></details><div class="lesson"><p>
+A Binary Search Tree (BST) is a type of binary tree where each node has the following properties:
+</p>
+<ul>
+<li>
+<strong>Node structure</strong> · Each node contains a key (or value), and pointers to its left and right children.
+</li>
+</ul>
+<p>Left subtree. Every key in it is smaller than the current key.</p>
+<p>Right subtree. Every key in it is larger than the current key.</p>
+<ul>
+<li>
+<strong>No duplicate values</strong> · Generally, BSTs do not allow duplicate values, though this can vary depending on the implementation.
+</li>
+</ul>
+<h2 id="algo-bst-intuition-and-properties">Intuition and Properties</h2>
+<ul>
+<li>
+A BST allows for efficient searching, insertion, and deletion of elements because the tree is structured in such a way that for any node, all values in its left subtree are smaller and all values in its right subtree are larger.
+</li>
+<li>
+This structure allows binary search operations to be applied, reducing the time complexity to O(log n) for balanced trees. However, in the worst case, the time complexity can degrade to O(n) if the tree becomes unbalanced (e.g., if all elements are inserted in increasing order, making the tree effectively a linked list).
+</li>
+</ul>
+<h2 id="algo-bst-common-operations">Common Operations</h2>
+<ul>
+<li>
+<strong>Search</strong> · Look for a value by comparing it to the node, and decide whether to go left or right based on the comparison.
+</li>
+<li>
+<strong>Insertion</strong> · Start from the root and recursively find the correct position to insert a new node, maintaining the BST properties.
+</li>
+<li>
+<strong>Deletion</strong> · Remove a node while ensuring the BST properties are preserved. This can involve replacing the deleted node with its in-order predecessor or successor.
+</li>
+<li>
+<strong>Traversal</strong> · Methods to visit all the nodes in a BST, such as in-order traversal, which visits nodes in ascending order.
+</li>
+</ul>
+<h2 id="algo-bst-example-of-a-binary-search-tree">Example of a Binary Search Tree</h2>
+<figure class="note">
+<img src="/figures/50.webp" alt="All keys left of 10 are smaller and all keys right of 10 are larger." loading="lazy" decoding="async">
+<figcaption>
+All keys left of 10 are smaller and all keys right of 10 are larger.
+</figcaption>
+</figure>
+<p>
+We see that from the root node 10, everything to the left of it is less than itself, and everything to the right is greater than it. Additionally we see this property applied recursively for every node in the tree.
+</p>
+<h2 id="algo-bst-common-operations-1">Common Operations</h2>
+<ul>
+<li>
+<strong>Search</strong> · Look for a value by comparing it to the node, and decide whether to go left or right based on the comparison.
+</li>
+<li>
+<strong>Insertion</strong> · Start from the root and recursively find the correct position to insert a new node, maintaining the BST properties.
+</li>
+<li>
+<strong>Deletion</strong> · Remove a node while ensuring the BST properties are preserved. This can involve replacing the deleted node with its in-order predecessor or successor.
+</li>
+</ul>
+<h2 id="algo-bst-search">Search</h2>
+<p>
+<strong>To search for a value in a BST</strong>
+</p>
+<ul>
+<li>
+Start at the root and compare the value with the node’s value.
+</li>
+<li>
+If it’s smaller, search the left subtree; if larger, search the right subtree.
+</li>
+<li>
+Repeat until the value is found or the subtree is empty.
+</li>
+</ul>
+<div class="sourceCode" id="algo-bst-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb1-1"><span class="dt">bool</span> search<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">,</span> <span class="dt">int</span> target<span class="op">){</span></span>
+<span id="algo-bst-cb1-2">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span> <span class="co">// target not found</span></span>
+<span id="algo-bst-cb1-3">    <span class="cf">if</span><span class="op">(</span>target <span class="op">&lt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb1-4">        <span class="cf">return</span> search<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">,</span> target<span class="op">);</span></span>
+<span id="algo-bst-cb1-5">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>target <span class="op">&gt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb1-6">        <span class="cf">return</span> search<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> target<span class="op">);</span></span>
+<span id="algo-bst-cb1-7">    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span> <span class="co">// target found</span></span>
+<span id="algo-bst-cb1-8"><span class="op">}</span></span></code></pre></div>
+<p>
+The time complexity for searching a node in a BST is O(h), where h is the height of the tree. This is O(n) in the worst case for an unbalanced tree and O(log n) for a balanced tree. The space complexity is O(h) when using recursion due to the recursion stack, which is O(n) in the worst case and O(log n) for balanced trees.
+</p>
+<h2 id="algo-bst-insert">Insert</h2>
+<p>
+To insert a value in a BST, traverse the tree in a similar way as the search operation and insert the new node where the tree becomes empty.
+</p>
+<div class="sourceCode" id="algo-bst-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb2-1">TreeNode<span class="op">*</span> insert<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">,</span> <span class="dt">int</span> val<span class="op">){</span></span>
+<span id="algo-bst-cb2-2">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span> <span class="kw">new</span> TreeNode<span class="op">(</span>val<span class="op">);</span> <span class="co">// insert at empty spot</span></span>
+<span id="algo-bst-cb2-3">    <span class="cf">if</span><span class="op">(</span>val <span class="op">&lt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb2-4">        root<span class="op">-&gt;</span>left <span class="op">=</span> insert<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-bst-cb2-5">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>val <span class="op">&gt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb2-6">        root<span class="op">-&gt;</span>right <span class="op">=</span> insert<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> val<span class="op">);</span></span>
+<span id="algo-bst-cb2-7">    <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb2-8"><span class="op">}</span></span></code></pre></div>
+<p>The return value matters. Each caller attaches the returned subtree to its own child link. This preserves ordering but does not rebalance the tree. AVL trees and red-black trees add balancing rules. The partial deletion examples build on one another. The final version handles all three cases.</p>
+<p>
+The time complexity for inserting a node in a BST is O(h), where h is the height of the tree. In the worst case, this is O(n) for an unbalanced tree and O(log n) for a balanced tree. The space complexity is also O(h) for the recursion stack in a recursive implementation, translating to O(n) for unbalanced trees and O(log n) for balanced trees.
+</p>
+<h2 id="algo-bst-delete">Delete</h2>
+<p>
+The deletion operation in a Binary Search Tree (BST) can be tricky due to the need to maintain the BST properties after deletion. Let’s walk through the intuition, cases involved, the implementation, and the time and space complexity.
+</p>
+<h2 id="algo-bst-intuition">Intuition</h2>
+<p>
+The key challenge in BST deletion is maintaining the BST’s property: “For any node, all nodes in its left subtree are smaller, and all nodes in its right subtree are larger.” When we delete a node, we need to make sure the tree still satisfies this property. Depending on the node being deleted, there are three main cases to handle.
+</p>
+<h2 id="algo-bst-cases-for-deletion">Cases for Deletion</h2>
+<p>
+<strong>Deleting a leaf node (node with no children)</strong>
+</p>
+<ul>
+<li>
+This is the simplest case. You can just remove the node, and since it has no children, no further restructuring is needed.
+</li>
+</ul>
+<p>
+<strong>Deleting a node with one child</strong>
+</p>
+<ul>
+<li>
+In this case, the child replaces the node being deleted. The child is either a left or right child, and we simply “bypass” the node and link its parent directly to its child.
+</li>
+</ul>
+<p>
+<strong>Deleting a node with two children</strong>
+</p>
+<p>
+This is the most complex case. We need to find a node that can replace the deleted node while still maintaining the BST properties. The two most common strategies are:
+</p>
+<ul>
+<li>
+<strong>Inorder Successor</strong> · The smallest node in the right subtree (the leftmost node in the right subtree).
+</li>
+<li>
+<strong>Inorder Predecessor</strong> · The largest node in the left subtree (the rightmost node in the left subtree).
+</li>
+<li>
+Once we find the successor or predecessor, we copy its value to the node to be deleted and then delete the successor/predecessor, which will now be either a leaf node or have at most one child.
+</li>
+</ul>
+<p>
+Deleting a leaf node
+</p>
+<p>
+Let’s consider case 1 with the following example
+</p>
+<figure class="note">
+<img src="/figures/51.webp" alt="Removing a leaf disconnects one parent link." loading="lazy" decoding="async">
+<figcaption>
+Removing a leaf disconnects one parent link.
+</figcaption>
+</figure>
+<p>
+This is the most simple case of delete where if the node we want to delete is a leaf we can simply remove it by setting it to null.
+</p>
+<div class="sourceCode" id="algo-bst-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb3-1"><span class="co">// Remove a node and return the root of the tree.</span></span>
+<span id="algo-bst-cb3-2">TreeNode<span class="op">*</span> remove<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">,</span> <span class="dt">int</span> key<span class="op">){</span></span>
+<span id="algo-bst-cb3-3">    <span class="co">// base case key not found so return tree</span></span>
+<span id="algo-bst-cb3-4">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb3-5">    <span class="cf">if</span><span class="op">(</span>key <span class="op">&lt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb3-6">        root<span class="op">-&gt;</span>left <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb3-7">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>key <span class="op">&gt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb3-8">        root<span class="op">-&gt;</span>right <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb3-9">    <span class="cf">else</span> <span class="op">{</span> <span class="co">// node found</span></span>
+<span id="algo-bst-cb3-10">        <span class="co">// Case 1: leaf node</span></span>
+<span id="algo-bst-cb3-11">        <span class="cf">if</span><span class="op">(!</span>root<span class="op">-&gt;</span>left <span class="op">&amp;&amp;</span> <span class="op">!</span>root<span class="op">-&gt;</span>right<span class="op">)</span></span>
+<span id="algo-bst-cb3-12">            <span class="op">{</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb3-13">    <span class="op">}</span></span>
+<span id="algo-bst-cb3-14">    <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb3-15"><span class="op">}</span></span></code></pre></div>
+<p>
+Deleting a node with one child
+</p>
+<p>
+Let’s consider case 2 with the following example
+</p>
+<figure class="note">
+<img src="/figures/52.webp" alt="The only child takes the deleted node’s place." loading="lazy" decoding="async">
+<figcaption>
+The only child takes the deleted node’s place.
+</figcaption>
+</figure>
+<p>
+We see that the node we want to delete has a child, but since we know that the child will still be greater than the parent of the node we want to delete, we can simply set the node to be equal to the child.
+</p>
+<div class="sourceCode" id="algo-bst-cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb4-1"><span class="co">// Remove a node and return the root of the tree.</span></span>
+<span id="algo-bst-cb4-2">TreeNode<span class="op">*</span> remove<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">,</span> <span class="dt">int</span> key<span class="op">){</span></span>
+<span id="algo-bst-cb4-3">    <span class="co">// base case key not found so return tree</span></span>
+<span id="algo-bst-cb4-4">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb4-5">    <span class="cf">if</span><span class="op">(</span>key <span class="op">&lt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb4-6">        root<span class="op">-&gt;</span>left <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb4-7">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>key <span class="op">&gt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb4-8">        root<span class="op">-&gt;</span>right <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb4-9">    <span class="cf">else</span> <span class="op">{</span> <span class="co">// node found</span></span>
+<span id="algo-bst-cb4-10">        <span class="co">// Case 1: leaf node</span></span>
+<span id="algo-bst-cb4-11">        <span class="cf">if</span><span class="op">(!</span>root<span class="op">-&gt;</span>left <span class="op">&amp;&amp;</span> <span class="op">!</span>root<span class="op">-&gt;</span>right<span class="op">)</span></span>
+<span id="algo-bst-cb4-12">            <span class="op">{</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb4-13">        <span class="co">// Case 2: 1 child</span></span>
+<span id="algo-bst-cb4-14">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>root<span class="op">-&gt;</span>left <span class="op">&amp;&amp;</span> <span class="op">!</span>root<span class="op">-&gt;</span>right<span class="op">){</span></span>
+<span id="algo-bst-cb4-15">            <span class="op">{</span> <span class="kw">auto</span> next <span class="op">=</span> root<span class="op">-&gt;</span>left<span class="op">;</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> next<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb4-16">        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>root<span class="op">-&gt;</span>right <span class="op">&amp;&amp;</span> <span class="op">!</span>root<span class="op">-&gt;</span>left<span class="op">){</span></span>
+<span id="algo-bst-cb4-17">            <span class="op">{</span> <span class="kw">auto</span> next <span class="op">=</span> root<span class="op">-&gt;</span>right<span class="op">;</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> next<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb4-18">        <span class="op">}</span></span>
+<span id="algo-bst-cb4-19">    <span class="op">}</span></span>
+<span id="algo-bst-cb4-20">    <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb4-21"><span class="op">}</span></span></code></pre></div>
+<p>
+One important thing to note here is that this case also applies to case 1, in the sense that if a node to be deleted has no children, then we can also delete it by setting the node to either the left or right pointer of its null children. In other words we can combine the code for case 1 and case 2, and simplify our implementation as shown below:
+</p>
+<div class="sourceCode" id="algo-bst-cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb5-1"><span class="co">// Remove a node and return the root of the tree.</span></span>
+<span id="algo-bst-cb5-2">TreeNode<span class="op">*</span> remove<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">,</span> <span class="dt">int</span> key<span class="op">){</span></span>
+<span id="algo-bst-cb5-3">    <span class="co">// base case key not found so return tree</span></span>
+<span id="algo-bst-cb5-4">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb5-5">    <span class="cf">if</span><span class="op">(</span>key <span class="op">&lt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb5-6">        root<span class="op">-&gt;</span>left <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb5-7">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>key <span class="op">&gt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb5-8">        root<span class="op">-&gt;</span>right <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb5-9">    <span class="cf">else</span> <span class="op">{</span> <span class="co">// node found</span></span>
+<span id="algo-bst-cb5-10">        <span class="co">// Case 1&amp;2: leaf node or 1 child</span></span>
+<span id="algo-bst-cb5-11">        <span class="cf">if</span><span class="op">(!</span>root<span class="op">-&gt;</span>left<span class="op">)</span></span>
+<span id="algo-bst-cb5-12">            <span class="op">{</span> <span class="kw">auto</span> next <span class="op">=</span> root<span class="op">-&gt;</span>right<span class="op">;</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> next<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb5-13">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(!</span>root<span class="op">-&gt;</span>right<span class="op">)</span></span>
+<span id="algo-bst-cb5-14">            <span class="op">{</span> <span class="kw">auto</span> next <span class="op">=</span> root<span class="op">-&gt;</span>left<span class="op">;</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> next<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb5-15">    <span class="op">}</span></span>
+<span id="algo-bst-cb5-16">    <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb5-17"><span class="op">}</span></span></code></pre></div>
+<p>
+Deleting a node with two children
+</p>
+<p>
+Let’s consider case 3 with the following example
+</p>
+<figure class="note">
+<img src="/figures/53.webp" alt="The smallest key in the right subtree replaces a node with two children." loading="lazy" decoding="async">
+<figcaption>
+The smallest key in the right subtree replaces a node with two children.
+</figcaption>
+</figure>
+<p>
+In order to delete the root node, and still maintain the BST ordered property we notice that the node we replace it with must still be greater than or equal to 3 but less than 6. The simplest approach to ensure that the node we select always falls within this range is to get the smallest element in the right subtree (or the largest element in the left subtree). We see in this case that is 5, so we replace it with that.
+</p>
+<p>
+In order to get the minimum element in a BST, the idea is very similar to traversing a linked list except we keep going left until we reach a leaf node. So we can use a simple while loop as shown below:
+</p>
+<div class="sourceCode" id="algo-bst-cb6"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb6-1">TreeNode<span class="op">*</span> findMin<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">){</span></span>
+<span id="algo-bst-cb6-2">    TreeNode<span class="op">*</span> cur <span class="op">=</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb6-3">    <span class="cf">while</span><span class="op">(</span>cur <span class="op">&amp;&amp;</span> cur<span class="op">-&gt;</span>left<span class="op">){</span></span>
+<span id="algo-bst-cb6-4">        cur <span class="op">=</span> cur<span class="op">-&gt;</span>left<span class="op">;</span></span>
+<span id="algo-bst-cb6-5">    <span class="op">}</span></span>
+<span id="algo-bst-cb6-6">    <span class="cf">return</span> cur<span class="op">;</span></span>
+<span id="algo-bst-cb6-7"><span class="op">}</span></span></code></pre></div>
+<p>
+Now that we can get the minimum value from a tree, in order to get the minimum of the right subtree all we need to do is call findMin on the right child of the node we want to delete. Then we can set our node value to be the min node value. Then we can remove the min node, by calling the remove function on the right subtree recursively since we know our min node will fall under the simple case (the min node is either a leaf or has a right child).
+</p>
+<div class="sourceCode" id="algo-bst-cb7"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-bst-cb7-1"><span class="co">// Remove a node and return the root of the tree.</span></span>
+<span id="algo-bst-cb7-2">TreeNode<span class="op">*</span> remove<span class="op">(</span>TreeNode<span class="op">*</span> root<span class="op">,</span> <span class="dt">int</span> key<span class="op">){</span></span>
+<span id="algo-bst-cb7-3">    <span class="cf">if</span><span class="op">(!</span>root<span class="op">)</span> <span class="cf">return</span> root<span class="op">;</span> <span class="co">// key not found</span></span>
+<span id="algo-bst-cb7-4">    <span class="cf">if</span><span class="op">(</span>key <span class="op">&lt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb7-5">        root<span class="op">-&gt;</span>left <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>left<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb7-6">    <span class="cf">else</span> <span class="cf">if</span><span class="op">(</span>key <span class="op">&gt;</span> root<span class="op">-&gt;</span>val<span class="op">)</span></span>
+<span id="algo-bst-cb7-7">        root<span class="op">-&gt;</span>right <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> key<span class="op">);</span></span>
+<span id="algo-bst-cb7-8">    <span class="cf">else</span> <span class="op">{</span> <span class="co">// key found</span></span>
+<span id="algo-bst-cb7-9">        <span class="co">// 0 or 1 child</span></span>
+<span id="algo-bst-cb7-10">        <span class="cf">if</span><span class="op">(!</span>root<span class="op">-&gt;</span>left<span class="op">)</span></span>
+<span id="algo-bst-cb7-11">            <span class="op">{</span> <span class="kw">auto</span> next <span class="op">=</span> root<span class="op">-&gt;</span>right<span class="op">;</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> next<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb7-12">        <span class="cf">else</span> <span class="cf">if</span><span class="op">(!</span>root<span class="op">-&gt;</span>right<span class="op">)</span></span>
+<span id="algo-bst-cb7-13">            <span class="op">{</span> <span class="kw">auto</span> next <span class="op">=</span> root<span class="op">-&gt;</span>left<span class="op">;</span> <span class="kw">delete</span> root<span class="op">;</span> <span class="cf">return</span> next<span class="op">;</span> <span class="op">}</span></span>
+<span id="algo-bst-cb7-14">        <span class="co">// 2 children</span></span>
+<span id="algo-bst-cb7-15">        <span class="cf">else</span> <span class="op">{</span></span>
+<span id="algo-bst-cb7-16">            <span class="co">// find minimum node from right subtree</span></span>
+<span id="algo-bst-cb7-17">            TreeNode<span class="op">*</span> minNode <span class="op">=</span> findMin<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">);</span></span>
+<span id="algo-bst-cb7-18">            root<span class="op">-&gt;</span>val <span class="op">=</span> minNode<span class="op">-&gt;</span>val<span class="op">;</span> <span class="co">// update node value to min</span></span>
+<span id="algo-bst-cb7-19">            root<span class="op">-&gt;</span>right <span class="op">=</span> remove<span class="op">(</span>root<span class="op">-&gt;</span>right<span class="op">,</span> minNode<span class="op">-&gt;</span>val<span class="op">);</span> <span class="co">// remove min</span></span>
+<span id="algo-bst-cb7-20">        <span class="op">}</span></span>
+<span id="algo-bst-cb7-21">    <span class="op">}</span></span>
+<span id="algo-bst-cb7-22">    <span class="cf">return</span> root<span class="op">;</span></span>
+<span id="algo-bst-cb7-23"><span class="op">}</span></span></code></pre></div>
+<p>The examples assume nodes allocated individually with new and owned by the tree. Always keep the returned root, including when removing the original root.</p>
+<p>
+The time complexity for deleting a node in a BST is O(h), where h is the height of the tree. In the worst case (unbalanced tree), this is O(n), and for a balanced tree, it is O(log n). The space complexity is also O(h) due to the recursion stack in a recursive implementation, which is O(n) for an unbalanced tree and O(log n) for a balanced tree.
+</p>
+<h2 id="algo-bst-time-complexity-of-bst-operations">Time Complexity of BST Operations</h2>
+<ul>
+<li>
+<strong>Search, Insert, and Delete</strong> · O(h), where h is the height of the tree.
+</li>
+<li>
+<strong>Best case (balanced tree)</strong> · O(log n), where n is the number of nodes.
+</li>
+<li>
+<strong>Worst case (unbalanced tree)</strong> · O(n) if the tree degenerates into a linked list.
+</li>
+</ul>
+<h2 id="algo-bst-space-complexity">Space Complexity</h2>
+<ul>
+<li>
+The space complexity is O(h), where h is the height of the tree.
+</li>
+<li>
+In a balanced tree, the space complexity is O(log n) (due to recursion stack).
+</li>
+<li>
+In the worst case (unbalanced tree), it can be O(n).
+</li>
+</ul>
+<h2 id="algo-bst-types-of-binary-search-trees">Types of Binary Search Trees</h2>
+<ul>
+<li>
+<strong>Balanced Binary Search Trees</strong> · These trees maintain a self-balance property to ensure the height remains logarithmic, such as AVL trees and Red-Black trees.
+</li>
+<li>
+<strong>Unbalanced Binary Search Trees</strong> · If nodes are inserted in sorted order, the tree can become skewed, resulting in poor time complexity for operations.
+</li>
+</ul>
+<details class="recall">
+<summary>
+<small>Quick check</small>Why replace a two-child node with its successor?
+</summary>
+<p>
+The smallest key on the right is larger than everything on the left. It has no left child, making the second deletion simpler.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 26 of 60</a><a href="/blog/algo-binary-trees/">← Previous · The shape of a binary tree</a><a href="/blog/algo-traversals/">Next · Four ways to visit a tree</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

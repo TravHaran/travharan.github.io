@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Fundamentals — When to start a new subarray | Travis Ratnaharan</title>
+<meta name="description" content="Derive Kadane’s algorithm from the quadratic search and recover the winning indices.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/algo-kadane/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+<script defer src="/study.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 4 of 60</a><h1>When to start a new subarray</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Derive Kadane’s algorithm from the quadratic search and recover the winning indices.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-kadane-brute-force">Brute Force</a></li><li><a href="#algo-kadane-optimized-approach-kadanes-algorithm">Optimized Approach (Kadane’s algorithm)</a></li><li><a href="#algo-kadane-sliding-window-variation">Sliding Window Variation</a></li></ol></details><div class="lesson"><p>Given positive and negative integers, which nonempty contiguous stretch has the largest sum? I’ll start with the brute-force search, then keep just enough information to decide what to do with the next value.</p>
+<h2 id="algo-kadane-brute-force">Brute Force</h2>
+<p>Fix the left endpoint. Add one element at a time as the right endpoint advances, and record the largest total. Repeat for every possible start. There are n(n + 1)/2 intervals, so this takes O(n²) time.</p>
+<div class="sourceCode" id="algo-kadane-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-kadane-cb1-1"><span class="co">// Brute Force O(n^2)</span></span>
+<span id="algo-kadane-cb1-2"><span class="dt">int</span> bruteForce<span class="op">(</span><span class="at">const</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-kadane-cb1-3">    <span class="dt">int</span> maxSum <span class="op">=</span> nums<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="algo-kadane-cb1-4">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> nums<span class="op">.</span>size<span class="op">();</span> i<span class="op">++){</span></span>
+<span id="algo-kadane-cb1-5">        <span class="dt">int</span> curSum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-kadane-cb1-6">        <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> i<span class="op">;</span> j <span class="op">&lt;</span> nums<span class="op">.</span>size<span class="op">();</span> j<span class="op">++){</span></span>
+<span id="algo-kadane-cb1-7">            curSum <span class="op">+=</span> nums<span class="op">[</span>j<span class="op">];</span></span>
+<span id="algo-kadane-cb1-8">            maxSum <span class="op">=</span> max<span class="op">(</span>maxSum<span class="op">,</span> curSum<span class="op">);</span></span>
+<span id="algo-kadane-cb1-9">        <span class="op">}</span></span>
+<span id="algo-kadane-cb1-10">    <span class="op">}</span></span>
+<span id="algo-kadane-cb1-11">    <span class="cf">return</span> maxSum<span class="op">;</span></span>
+<span id="algo-kadane-cb1-12"><span class="op">}</span></span></code></pre></div>
+<p>Two consecutive candidate subarrays share most of their values. The useful question is whether the best sum ending one position earlier helps the next value. A negative running total hurts every extension. A negative element on its own can still connect two profitable stretches.</p>
+<h2 id="algo-kadane-optimized-approach-kadanes-algorithm">Optimized Approach (Kadane’s algorithm)</h2>
+<p>
+The key idea here is that as you scan through the array, you want to keep track of the best subarray sum at each position. The trick is to realize that when you’re at a particular element, you only have two choices:
+</p>
+<ul>
+<li>
+start a new subarray from this element
+</li>
+<li>
+continue the subarray from the previous element
+</li>
+</ul>
+<p>For a value x, compare x with x plus the best sum ending at the previous index. Store the larger of the two, then update the overall best.</p>
+<p>
+Let’s walk through Kadane’s Algorithm step by step with the array [4, -1, 2, -7, 3, 4] to see how it decides when to continue the current subarray and when to start a new one.
+</p>
+<figure class="note">
+<img src="/figures/6.webp" alt="Kadane’s running sum on [4, −1, 2, −7, 3, 4]. Restarting at 3 makes the final pair worth 7." loading="lazy" decoding="async">
+<figcaption>
+Kadane’s running sum on [4, −1, 2, −7, 3, 4]. Restarting at 3 makes the final pair worth 7.
+</figcaption>
+</figure>
+<div data-trace="kadane">
+
+</div>
+<p>
+We see from the above example that the only time it makes sense to start a fresh subarray is at i=4, and continuing that subarray to the end gives us [3, 4] with a max_sum of 7, which is our final answer.
+</p>
+<p>
+<strong>This linear algorithm can be implemented as follows</strong>
+</p>
+<div class="sourceCode" id="algo-kadane-cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-kadane-cb2-1"><span class="co">// kadane&#39;s algo O(n)</span></span>
+<span id="algo-kadane-cb2-2"><span class="dt">int</span> kadanes<span class="op">(</span><span class="at">const</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-kadane-cb2-3">    <span class="co">// initial state</span></span>
+<span id="algo-kadane-cb2-4">    <span class="dt">int</span> max_sum <span class="op">=</span> INT_MIN<span class="op">;</span></span>
+<span id="algo-kadane-cb2-5">    <span class="dt">int</span> cur_sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-kadane-cb2-6">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> nums<span class="op">.</span>size<span class="op">();</span> i<span class="op">++){</span></span>
+<span id="algo-kadane-cb2-7">        <span class="co">// continue subarray or start fresh</span></span>
+<span id="algo-kadane-cb2-8">        cur_sum <span class="op">=</span> max<span class="op">(</span>cur_sum <span class="op">+</span> nums<span class="op">[</span>i<span class="op">],</span> nums<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="algo-kadane-cb2-9">        <span class="co">// update max</span></span>
+<span id="algo-kadane-cb2-10">        max_sum <span class="op">=</span> max<span class="op">(</span>max_sum<span class="op">,</span> cur_sum<span class="op">);</span></span>
+<span id="algo-kadane-cb2-11">    <span class="op">}</span></span>
+<span id="algo-kadane-cb2-12">    <span class="cf">return</span> max_sum<span class="op">;</span></span>
+<span id="algo-kadane-cb2-13"><span class="op">}</span></span></code></pre></div>
+<h2 id="algo-kadane-sliding-window-variation">Sliding Window Variation</h2>
+<p>The sum tells us how good the answer is. I also want to know which elements produced it.</p>
+<p>
+You are given an array of integers which could be positive or negative, and you want to find a non-empty subarray with the largest sum, and return the left and right index of the max subarray sum, assuming there’s exactly one result (no ties).
+</p>
+<p>
+We can have two pointers l and r, and modify our approach above to simply return the window of the max subarray we have. This can be simply implemented as follows:
+</p>
+<div class="sourceCode" id="algo-kadane-cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-kadane-cb3-1"><span class="co">// kadane&#39;s algo O(n)</span></span>
+<span id="algo-kadane-cb3-2">pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> kadanes<span class="op">(</span><span class="at">const</span> vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> nums<span class="op">){</span></span>
+<span id="algo-kadane-cb3-3">    <span class="co">// initial state</span></span>
+<span id="algo-kadane-cb3-4">    <span class="dt">int</span> max_sum <span class="op">=</span> INT_MIN<span class="op">;</span></span>
+<span id="algo-kadane-cb3-5">    <span class="dt">int</span> cur_sum <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> l <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="algo-kadane-cb3-6">    pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> result<span class="op">;</span></span>
+<span id="algo-kadane-cb3-7">    <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> r <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> r <span class="op">&lt;</span> nums<span class="op">.</span>size<span class="op">();</span> r<span class="op">++){</span></span>
+<span id="algo-kadane-cb3-8">        <span class="co">// continue subarray or start fresh</span></span>
+<span id="algo-kadane-cb3-9">        <span class="cf">if</span><span class="op">(</span>nums<span class="op">[</span>r<span class="op">]</span> <span class="op">&gt;</span> cur_sum <span class="op">+</span> nums<span class="op">[</span>r<span class="op">]){</span> <span class="co">// start fresh</span></span>
+<span id="algo-kadane-cb3-10">            l <span class="op">=</span> r<span class="op">;</span></span>
+<span id="algo-kadane-cb3-11">            cur_sum <span class="op">=</span> nums<span class="op">[</span>r<span class="op">];</span></span>
+<span id="algo-kadane-cb3-12">        <span class="op">}</span> <span class="cf">else</span> cur_sum <span class="op">+=</span> nums<span class="op">[</span>r<span class="op">];</span> <span class="co">// continue subarray</span></span>
+<span id="algo-kadane-cb3-13"></span>
+<span id="algo-kadane-cb3-14">        <span class="co">// update max sum if needed</span></span>
+<span id="algo-kadane-cb3-15">        <span class="cf">if</span><span class="op">(</span>cur_sum <span class="op">&gt;</span> max_sum<span class="op">){</span></span>
+<span id="algo-kadane-cb3-16">            max_sum <span class="op">=</span> cur_sum<span class="op">;</span></span>
+<span id="algo-kadane-cb3-17">            result <span class="op">=</span> <span class="op">{</span>l<span class="op">,</span> r<span class="op">};</span> <span class="co">// store indices of max subarray</span></span>
+<span id="algo-kadane-cb3-18">        <span class="op">}</span></span>
+<span id="algo-kadane-cb3-19">    <span class="op">}</span></span>
+<span id="algo-kadane-cb3-20">    <span class="cf">return</span> result<span class="op">;</span></span>
+<span id="algo-kadane-cb3-21"><span class="op">}</span></span></code></pre></div>
+<p>The right boundary moves on every iteration. Move the left boundary only when restarting gives a better sum. Save both indices whenever the best improves.</p>
+<details class="recall">
+<summary>
+<small>Quick check</small>What does [−4, −2, −7] return?
+</summary>
+<p>
+−2. Initializing the best sum to zero would allow an empty answer.
+</p>
+</details>
+</div><nav class="chapters" aria-label="Playlist navigation"><a href="/blog/playlists/algo/">View playlist · 4 of 60</a><a href="/blog/algo-monotonic-stack/">← Previous · A stack of unanswered questions</a><a href="/blog/algo-fixed-window/">Next · A fixed sliding window</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

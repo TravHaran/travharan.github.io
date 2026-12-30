@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathLab — How should we replay a growing tree? | Travis Ratnaharan</title>
+<meta name="description" content="A design note on adding RRT to a visualizer built around graph search.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/replaying-rrt/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>PathLab — How should we replay a growing tree?</h1><small><time datetime="2026-12-30">Dec 30, 2026</time> · Motion planning</small><p>When I pause A* in PathLab, I can point to a node on the screen and
+ask why the algorithm expanded it. I want to be able to ask the same
+question about a branch in a rapidly exploring random tree.</p>
+<h2 id="what-changes-with-rrt">What changes with RRT?</h2>
+<p>In the visibility graph demos, the graph exists before the search
+begins. I can draw every edge in grey and highlight the ones the planner
+explores.</p>
+<p>With RRT, the planner constructs the tree as it runs. Imagine a
+sample on the far side of a wall. The planner finds the nearest tree
+node and takes a limited step toward the sample. If that short segment
+crosses the wall, it rejects the step. In a replay that only draws
+accepted edges, the entire attempt disappears.</p>
+<h2 id="the-frame-i-want-to-see">The frame I want to see</h2>
+<p>I’d show the sample as a small cross, highlight its nearest node, and
+draw the proposed step as a dashed segment. On rejection, the segment
+would flash at the obstacle before fading. On acceptance, it would
+become a permanent edge.</p>
+<p>That gives me a concrete design for the event log. Each attempt needs
+the sample, the parent node, the proposed endpoint and the collision
+result. I can then scrub through recorded events without asking the
+planner to sample again.</p>
+<h2 id="a-first-test">A first test</h2>
+<p>I’ll put two rooms on the map with a narrow doorway between them. If
+the tree stalls, I want the replay to tell me whether samples rarely
+land near the opening or whether promising attempts keep colliding with
+the frame. Those observations would lead me to different
+experiments.</p>
+<p><a href="/projects/pathlab/">Explore PathLab →</a></p>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>
