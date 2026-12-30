@@ -1,4 +1,4 @@
-Which route is shorter?
+PathLab — Which route is shorter?
 PathLab · Part 5
 One triangular obstacle gives BFS and Dijkstra different answers to the same question.
 

@@ -1,6 +1,6 @@
 # Travis Ratnaharan · Portfolio
 
-[travharan.github.io](https://travharan.github.io/) serves static HTML from the root. The only client script draws the homepage interactive particle wave and TR monogram. The PathLab demo on its project page is a separate recording pinned to the project repository.
+[travharan.github.io](https://travharan.github.io/) serves static HTML from the root. The homepage uses an interactive particle wave and TR monogram. The first rangefinder chapter includes a timing model from bench.html. The PathLab demo on its project page is a separate recording pinned to the project repository.
 
 ## Editing the site
 
@@ -16,3 +16,5 @@ Posts use `YYYY-MM-DD-slug.md` and three header lines (title, topic, summary). U
 Projects use `01-slug.md` with a two-digit display order. The six header lines are title, category, technologies, GitHub repository name under TravHaran, illustration path relative to the root, and summary. Use a 400 by 220 illustration. For research updates, add a section to the project Markdown and link the paper, code or datasets there.
 
 Edit the shared navigation, About section and page templates in `build.py`. Styling lives in `css/styles.css`. The web server must serve the site at the domain root.
+
+For project posts, begin the title with the project name followed by an em dash and the article title. Rangefinder chapters use the `NN-rangefinder-slug` filename convention after the date. Keep the sequence numbers in order. The generator builds the chapter links and inserts the timing widget at the first chapter’s `<!--bench-->` marker. The build guide describes a proposed revision to the December 2020 instrument. Keep the distinction between calculated and measured results in future edits.

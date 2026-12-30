@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder — Remember the first echo | Travis Ratnaharan</title>
+<meta name="description" content="Use flip-flops and logic gates to count during flight, ignore early noise and hold the result.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/rangefinder-logic/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>Ultrasonic Rangefinder — Remember the first echo</h1><small><time datetime="2026-12-30">Dec 30, 2026</time> · Electronics · Build 6 of 7</small><p>A single reflection can produce several comparator pulses. The first
+useful edge tells us when the sound arrived. The others belong to the
+same measurement. How do we make a circuit remember just one event?</p>
+<h2 id="start-with-the-truth-table">Start with the truth table</h2>
+<p>In my report, a pair of JK flip-flops recorded whether sound had been
+transmitted and received. Call those bits T and R. The circuit computed
+T AND (T XOR R).</p>
+<table>
+<thead>
+<tr class="header">
+<th>T</th>
+<th>R</th>
+<th>T XOR R</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Only one row counts. We can say the same thing more simply as
+<strong>sent AND not received</strong>. The revision uses READY as the
+launch state and a D flip-flop to remember receipt. This also avoids
+relying on the edge polarity of the JK device in Figure 8.</p>
+<figure>
+<img src="/art/rf-logic.svg"
+alt="Echo pulses during blanking are ignored. The first later rising edge sets the memory and the next clock sample ends counting." />
+<figcaption aria-hidden="true">Echo pulses during blanking are ignored.
+The first later rising edge sets the memory and the next clock sample
+ends counting.</figcaption>
+</figure>
+<h2 id="finish-the-inverter-connections">Finish the inverter
+connections</h2>
+<p>Remove each temporary ground from Part 2 before connecting its
+signal. U1.1–4 handle the button and U1.11–10 handle the comparator.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>U1 input → output</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>U5.3</td>
+<td>5 → 6</td>
+<td>Inverted count clock</td>
+</tr>
+<tr class="even">
+<td>U3.3</td>
+<td>9 → 8</td>
+<td>Blanking has ended</td>
+</tr>
+<tr class="odd">
+<td>U11.15</td>
+<td>13 → 12</td>
+<td>Below 99</td>
+</tr>
+</tbody>
+</table>
+<p>When both digits are nine, the units terminal count enables the tens
+terminal count. Inverting that last signal gives us a way to stop before
+the next rising edge wraps the display back to 00.</p>
+<h2 id="two-and-gates-and-two-memory-bits">Two AND gates and two memory
+bits</h2>
+<p>Use <a href="https://www.ti.com/product/SN74HC08">SN74HC08</a> for U8
+and <a href="https://www.ti.com/product/SN74HC74">SN74HC74</a> for U9.
+Work with power disconnected. Check the supply pairs in Part 1.</p>
+<ol type="1">
+<li><strong>Arm the receiver.</strong> Wire READY to U8.1 and U1.8 to
+U8.2. U8.3 goes to U9.1, the active-low clear of the first flip-flop.
+Pressing the button or asserting BLANK clears the memory.</li>
+<li><strong>Save the first return.</strong> Tie U9.2 (data) and U9.4
+(inactive preset) high. Connect ECHO to U9.3. The first rising edge
+after clear is released stores a one at U9.5. More edges simply store
+one again. U9.6 gives the inverse, meaning “still waiting.”</li>
+<li><strong>Sample between counts.</strong> Connect U9.6 to U9.12, U1.6
+to U9.11, READY to U9.13 and +5 V to U9.10. The second flip-flop samples
+“still waiting” on the falling edge of the original clock. U9.9 is the
+run request. This gives the enable signal time to settle before the
+counters’ rising edge. An echo very near a sampling edge can still shift
+the result by a tick.</li>
+<li><strong>Stop at 99.</strong> Connect U9.9 to U8.4 and U1.12 to U8.5.
+Remove the temporary grounds from U10.7 and U11.7. Join both to U8.6.
+Ground unused U8 inputs 9, 10, 12 and 13. Leave unused outputs
+open.</li>
+<li><strong>Reset both digits.</strong> Remove the temporary reset
+jumper and pull-up from Part 2. Connect READY directly to pin 1 of U10
+and U11. The count clock remains connected to pin 2 of both. Keep the
+carry wiring from Part 2.</li>
+</ol>
+<p>The clock runs continuously. Only the enable changes. In particular,
+<strong>counting starts during blanking</strong>. If we waited 396 µs to
+start the clock, every reading would lose almost seven centimetres.</p>
+<h2 id="trace-the-wires-before-power-up">Trace the wires before
+power-up</h2>
+<p>Here’s my final check for leftover test jumpers. Each row names one
+signal with a single driver. The receiving pins share that wire.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Driver</th>
+<th>Receiving pins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>READY · U1.4</td>
+<td>U8.1, U9.13, U10.1, U11.1</td>
+</tr>
+<tr class="even">
+<td>BURST · U2.3</td>
+<td>U4.4</td>
+</tr>
+<tr class="odd">
+<td>BLANK · U3.3</td>
+<td>U1.9</td>
+</tr>
+<tr class="even">
+<td>CLOCK · U5.3</td>
+<td>U1.5, U10.2, U11.2</td>
+</tr>
+<tr class="odd">
+<td>Comparator · U7.1</td>
+<td>U1.11</td>
+</tr>
+<tr class="even">
+<td>ECHO · U1.10</td>
+<td>U9.3</td>
+</tr>
+<tr class="odd">
+<td>Units carry · U10.15</td>
+<td>U11.10</td>
+</tr>
+<tr class="even">
+<td>Tens carry · U11.15</td>
+<td>U1.13</td>
+</tr>
+<tr class="odd">
+<td>Count enable · U8.6</td>
+<td>U10.7, U11.7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="test-without-sound">Test without sound</h2>
+<p>With power off, disconnect U1.10 from U9.3. Temporarily ground U9.3.
+Power up, press and hold the button for at least 50 ms, then release.
+The display should clear to 00 while pressed and stop at 99 about 5.8 ms
+after release. Check the timing with a scope, since the transition is
+too fast to follow by eye.</p>
+<p>For a second test, power down and move U9.3 from ground to an
+external delayed pulse source if available. Trigger that source from
+READY rising. Verify a ground-referenced 0–5 V positive pulse about 20
+µs wide at the actual load before connecting. A delay of 1.75 ms should
+produce about 30 counts. A lone pulse at 100 µs should be ignored and
+give 99.</p>
+<p>Remove the test source and reconnect U1.10 to U9.3 with power off.
+Press and release once before interpreting the display after each
+power-up.</p>
+<nav class="chapters" aria-label="Build guide"><a href="/projects/rangefinder/#guide">All seven parts</a><a href="/blog/rangefinder-receiver/">← Previous · Find a millivolt echo</a><a href="/blog/rangefinder-calibration/">Next · Why did 60 cm become 16?</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

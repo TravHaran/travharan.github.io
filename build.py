@@ -49,10 +49,31 @@ def read(file):
     return [escape(s) for s in meta.splitlines()], html
 
 
+# Use one ordered list for the project page, chapter links and blog index.
+chapters = sorted((root / 'content/posts').glob('*-rangefinder-*.md'))
+
+
+def post_path(file):
+    return 'blog/' + re.sub(r'^\d{2}-', '', file.stem[11:])
+
+
+def chapter_link(file, label=''):
+    title = file.read_text(encoding='utf8').splitlines()[0].split(' — ')[-1]
+    return f'<a href="/{post_path(file)}/">{label}{escape(title)}</a>'
+
+
+def build_guide():
+    items = ''.join(f'<li>{chapter_link(f)}</li>' for f in chapters)
+    return f'<section id="guide"><h2>Build the rangefinder</h2><p>Seven bench sessions, from a pair of digits to a timed echo. The revised 5 V circuit is a design for testing, based on my 2020 prototype.</p><ol>{items}</ol></section>'
+
+
 cards = []
 for file in sorted((root / 'content/projects').glob('*.md')):
     (name, topic, stack, repo, art, summary), body = read(file)
     path = 'projects/' + file.stem.split('-', 1)[1]
+    if repo == 'Ultrasonic-RangeFinder':
+        intro, rest = body.split('</p>', 1)
+        body = intro + '</p>' + build_guide() + rest
     cards.append(f"""<a class="card" href="/{path}/">
 <img loading="lazy" src="/{art}" width="400" height="220" alt="">
 <div><small>{topic}</small><h3>{name} <span>↗</span></h3>
@@ -69,7 +90,17 @@ post_files = sorted((root / 'content/posts').glob('*.md'))
 for file in sorted(post_files, key=lambda f: f.name[:10], reverse=True):
     (name, topic, summary), body = read(file)
     stamp = date.fromisoformat(file.stem[:10])
-    path = 'blog/' + re.sub(r'^\d{2}-', '', file.stem[11:])
+    path = post_path(file)
+    if file in chapters:
+        i = chapters.index(file)
+        if i == 0:
+            body = body.replace('<!--bench-->', (root/'bench.html').read_text(encoding='utf8'))
+        nav = ['<a href="/projects/rangefinder/#guide">All seven parts</a>']
+        if i:
+            nav.append(chapter_link(chapters[i-1], '← Previous · '))
+        if i+1 < len(chapters):
+            nav.append(chapter_link(chapters[i+1], 'Next · '))
+        body += '<nav class="chapters" aria-label="Build guide">' + ''.join(nav) + '</nav>'
     meta = f'<small><time datetime="{stamp}">{stamp:%b %d, %Y}</time> · {topic}</small>'
     posts.append(f"""<a class="entry" href="/{path}/">{meta}
 <h3>{name} <span>→</span></h3><p>{summary}</p></a>""")
@@ -80,6 +111,7 @@ page('blog', 'Blog', 'Engineering notes on robotics, geometry and software.', f"
 <section class="wrap blog"><h1>Blog<span>.</span></h1>
 <p>Engineering and computer science notes, dated by when I worked on each topic.</p>
 <a class="series" href="/projects/pathlab/#theory">Read the PathLab series in order →</a>
+<a class="series" href="/projects/rangefinder/#guide">Build the ultrasonic rangefinder →</a>
 {''.join(posts)}</section>""")
 page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, computational geometry and software engineering.', f"""
 <section class="hero"><div class="wrap intro">

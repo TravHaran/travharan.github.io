@@ -1,4 +1,4 @@
-How should PathLab replay a growing tree?
+PathLab — How should we replay a growing tree?
 Motion planning
 A design note on adding RRT to a visualizer built around graph search.
 

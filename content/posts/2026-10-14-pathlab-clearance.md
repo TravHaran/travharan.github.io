@@ -1,4 +1,4 @@
-Will the robot fit through the gap?
+PathLab — Will the robot fit through the gap?
 PathLab · Part 6
 What changes when the robot has a radius, and why two safe waypoints can still make an unsafe move.
 

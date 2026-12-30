@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 238">
+<rect width="440" height="238" rx="14" fill="#13262e"/>
+<path d="M89 17V196" stroke="#77949d" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="89" y="218" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">0</text>
+<path d="M192 17V196" stroke="#77949d" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="192" y="218" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">198</text>
+<path d="M295 17V196" stroke="#77949d" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="295" y="218" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">396</text>
+<path d="M392 17V196" stroke="#77949d" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="392" y="218" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">583 µs</text>
+<text x="77" y="52" fill="#e3e9ed" text-anchor="end" font-family="Arial,sans-serif" font-size="15">Carrier</text>
+<text x="77" y="108" fill="#e3e9ed" text-anchor="end" font-family="Arial,sans-serif" font-size="15">Blank</text>
+<text x="77" y="164" fill="#e3e9ed" text-anchor="end" font-family="Arial,sans-serif" font-size="15">Echo</text>
+<path d="M89 64v-31h6.44v31h6.44v-31h6.44v31h6.44v-31h6.44v31h6.44v-31h6.44v31h6.44v-31h6.44v31h6.44v-31h6.44v31h6.44v-31h6.44v31h6.44v-31h6.44v31h6.44H420" stroke="#ff985e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M89 122V91H295V122H420" stroke="#ff985e" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M89 175H392V144H400V175H420" stroke="#85dec9" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</svg>

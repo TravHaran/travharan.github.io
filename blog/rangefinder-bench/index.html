@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder — How long is a centimetre? | Travis Ratnaharan</title>
+<meta name="description" content="Set up the bench and explore how a sound wave turns into a two-digit distance without a microcontroller.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/rangefinder-bench/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>Ultrasonic Rangefinder — How long is a centimetre?</h1><small><time datetime="2026-12-30">Dec 30, 2026</time> · Electronics · Build 1 of 7</small><p>Hold a baking sheet 30 cm in front of an ultrasonic transmitter. How
+long should we wait for the echo?</p>
+<p>The sound has to travel <strong>60 cm</strong>. At about 343 m/s,
+that takes 1.75 milliseconds. Now imagine a clock that ticks exactly 30
+times in that interval. If we start counting when we send the sound and
+stop when it returns, the counter already contains the answer in
+centimetres.</p>
+<section class="bench" aria-label="Interactive time-of-flight model">
+<small>Ideal timing model · 343 m/s</small>
+<div class="meter"><label for="cm">Target distance</label><output for="cm" id="cm-value">30 cm</output></div>
+<input id="cm" type="range" min="10" max="99" value="30">
+<svg viewBox="0 0 380 192" aria-label="Trigger, blanking interval, returning echo and counter window on one time axis" role="img">
+<defs><pattern id="ticks" width="46" height="140" patternUnits="userSpaceOnUse" x="84"><path d="M0 0V140" stroke="#749194" opacity=".6"/></pattern></defs>
+<rect x="84" y="6" width="277" height="140" fill="url(#ticks)"/>
+<g fill="#ddd" font-size="14"><text x="5" y="29">Send</text><text x="5" y="64">Ignore</text><text x="5" y="99">Echo</text><text x="5" y="134">Count</text><text x="80" y="166">0</text><text x="172" y="166">2</text><text x="264" y="166">4</text><text x="353" y="166">6</text><text x="184" y="186">milliseconds</text></g>
+<g stroke-width="2.5" stroke="#ff985b" fill="none">
+<path d="M75 32H84V13H93.1V32H360M75 67H84V48H102V67H360"/>
+<path id="echo-wave" stroke="#79decb"/><path id="gate-wave"/>
+</g></svg>
+<div class="meter"><span id="delay"></span><output id="count" for="cm mute"></output></div>
+<label class="switch"><input type="checkbox" id="mute"> Remove the echo</label>
+<p>Orange shows the transmit, blanking and counting windows. Teal marks first detection. The readout rounds the ideal delay to ticks. At 99 the counter saturates.</p>
+</section>
+<script>
+(() => {
+  const box = document.currentScript.previousElementSibling;
+  const find = id => box.querySelector('#'+id);
+  function update() {
+    const cm = Number(find('cm').value);
+    const lost = find('mute').checked;
+    const delay = cm / 17.15;
+    const x = 84 + 46 * (lost ? 99 / 17.15 : delay);
+    find('cm-value').value = cm + ' cm';
+    find('delay').textContent = lost ? 'No return' : delay.toFixed(3) + ' ms';
+    find('count').value = lost || cm === 99 ? '99 · limit' : cm + ' ticks';
+    find('echo-wave').setAttribute('d', lost ? 'M75 102H360' : 'M75 102H'+x+'v-19h3v19H360');
+    find('gate-wave').setAttribute('d','M75 137H84V118H'+x+'V137H360');
+  }
+  box.addEventListener('input',update);
+  update();
+})();
+</script>
+
+<h2 id="design-the-clock-before-the-circuit">Design the clock before the
+circuit</h2>
+<p>One centimetre of target distance adds 0.02 m to the round trip.
+Divide by 343 m/s and you get <strong>58.31 µs per centimetre</strong>.
+Its reciprocal is <strong>17,150 ticks per second</strong>. This is a
+different frequency from the roughly 40 kHz sound we send through the
+air.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th>Echo delay</th>
+<th>Ideal ticks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10 cm</td>
+<td>583 µs</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>30 cm</td>
+<td>1.749 ms</td>
+<td>30</td>
+</tr>
+<tr class="odd">
+<td>60 cm</td>
+<td>3.499 ms</td>
+<td>60</td>
+</tr>
+<tr class="even">
+<td>99 cm</td>
+<td>5.773 ms</td>
+<td>99</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-were-building">What we’re building</h2>
+<p>In December 2020 I built this instrument on breadboards. <a
+href="https://github.com/TravHaran/Ultrasonic-RangeFinder/blob/main/UltrasonicRangeFInder_Report.pdf">Pages
+5–8 of my report</a> show the blocks, Multisim circuit, timing diagram
+and physical build. The interesting part of the experiment was getting
+the receiver to distinguish the target from everything else it
+heard.</p>
+<p>This series explains that prototype and proposes a <strong>revised,
+untested 5 V build</strong>. The wiring below belongs to the revision.
+Keep it separate from the Multisim drawings. I’ve replaced the slow
+automatic trigger with a pushbutton, added a short interval that ignores
+transmitter leakage, and given the decimal counter a stop at 99. Treat
+99 as a limit indication. A missing echo and a target at the upper limit
+look identical.</p>
+<h2 id="lay-out-the-bench">Lay out the bench</h2>
+<p>Use a regulated, current-limited 5 V supply, several linked
+solderless breadboards, jumpers, a multimeter and a two-channel
+oscilloscope with ×10 probes. A function generator makes the receiver
+test easier. Use 5 V logic throughout. Disconnect power before changing
+wiring. Connect scope ground clips only to circuit ground. Check for
+split breadboard rails with power off.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>References</th>
+<th>Parts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>U1</td>
+<td>SN74HC14N Schmitt inverter</td>
+</tr>
+<tr class="even">
+<td>U2–U5</td>
+<td>Four TLC555CP CMOS timers</td>
+</tr>
+<tr class="odd">
+<td>U6</td>
+<td>MCP6024-I/P quad op amp</td>
+</tr>
+<tr class="even">
+<td>U7</td>
+<td>LM393P dual comparator</td>
+</tr>
+<tr class="odd">
+<td>U8, U9</td>
+<td>SN74HC08N AND gates and SN74HC74N dual D flip-flop</td>
+</tr>
+<tr class="even">
+<td>U10, U11</td>
+<td>Two 74HC160 BCD counters, SO16 on breakout boards if needed</td>
+</tr>
+<tr class="odd">
+<td>U12, U13</td>
+<td>Two CD4511BE decoders and two red common-cathode seven-segment
+digits</td>
+</tr>
+<tr class="even">
+<td>TX, RX</td>
+<td>Matched 40 kHz air transducers, e.g. Murata MA40S4S and MA40S4R</td>
+</tr>
+<tr class="odd">
+<td>Controls</td>
+<td>Normally open button, BAT54 Schottky diode on adapter, two 10 kΩ
+multiturn trimmers</td>
+</tr>
+</tbody>
+</table>
+<p>For the wiring in Parts 2–6, set aside the following. Use 1%
+resistors and stable C0G or film timing capacitors where possible.</p>
+<ul>
+<li>Resistors: 14 × 1.5 kΩ, 2 × 2.2 kΩ, 2 × 1 kΩ, 1 × 470 Ω, 1 × 16.5
+kΩ, 2 × 36 kΩ, 1 × 18 kΩ, 2 × 3.9 kΩ, 1 × 100 kΩ, 1 × 47 kΩ, 1 × 4.7 kΩ,
+1 × 470 kΩ. Stock at least 15 × 10 kΩ and 4 × 82 kΩ.</li>
+<li>Capacitors: 13 × 100 nF for local bypassing plus four more 100 nF
+for the button, reference and spares. Bring 7 × 10 nF, 6 × 1 nF, 1 × 10
+µF and 1 × 47 µF. Keep extra 1 nF and 10 nF parts for adjustments. For
+the optional generator test, add one 100 Ω resistor.</li>
+</ul>
+<h2 id="wire-power-first">Wire power first</h2>
+<p>Read pin numbers from the top of each package, counting
+counterclockwise from the pin-one mark. Ux.y means pin y of chip Ux. A
+high connection means +5 V and a low connection means ground unless a
+different signal is named.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Chips</th>
+<th>+5 V</th>
+<th>Ground</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>U1, U8, U9</td>
+<td>14</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>U2–U5</td>
+<td>8</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>U7</td>
+<td>8</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>U6</td>
+<td>4</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>U10–U13</td>
+<td>16</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Fit 100 nF directly across each chip’s supply pins and 47 µF across
+the rail at the supply entry, positive lead to +5 V. Keep the receiver
+at the opposite end from the displays and transmitter. Run separate
+return wires from those sections to the supply ground. Install one stage
+at a time. Tie unused logic inputs to defined levels and leave unused
+outputs open.</p>
+<p><strong>Bench check.</strong> Before inserting the chips, confirm 5 V
+at every intended supply pair. Remove power. In the next session we’ll
+build the readout first, so the rest of the circuit has a visible test
+instrument.</p>
+<nav class="chapters" aria-label="Build guide"><a href="/projects/rangefinder/#guide">All seven parts</a><a href="/blog/rangefinder-digits/">Next · Make 09 become 10</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

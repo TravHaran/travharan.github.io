@@ -1,4 +1,4 @@
-Can a path touch an obstacle?
+PathLab — Can a path touch an obstacle?
 PathLab · Part 3
 Why a collision test and a visibility test can disagree about the same line.
 

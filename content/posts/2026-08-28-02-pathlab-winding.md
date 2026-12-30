@@ -1,4 +1,4 @@
-Is the robot inside the polygon?
+PathLab — Is the robot inside the polygon?
 PathLab · Part 2
 Count directed crossings to distinguish the inside of an obstacle from a gap in its outline.
 

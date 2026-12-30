@@ -1,4 +1,4 @@
-Generating perfect numbers
+Perfect Number Generator — From divisors to Mersenne primes
 Algorithms
 How I used Mersenne primes to solve a COMP 1400 lab problem, starting with the factors of 6, 28, 496 and 8128.
 

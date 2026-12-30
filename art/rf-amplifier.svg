@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 296">
+<rect width="440" height="296" rx="14" fill="#13262e"/>
+<path d="M16 102H55M55 87V117M63 87V117M63 102H208M121 102V140M121 188V220M208 72V198L330 135Z" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="121" cy="102" r="4" fill="#85dec9"/>
+<text x="38" y="75" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">Input</text>
+<text x="79" y="79" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">C</text>
+<g transform="translate(121 140) rotate(90)">
+<path d="M0 0H6L10 -6 17 6 24 -6 31 6 38 -6 42 0H48" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="85" y="170" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">Bias</text>
+<text x="121" y="238" fill="#ff985e" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">MID</text>
+<text x="225" y="108" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="20">+</text>
+<text x="225" y="174" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="20">−</text>
+<path d="M208 166H182V256H215M263 256H358V135M330 135H412M182 256H163M115 256H63" stroke="#85dec9" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="182" cy="256" r="4" fill="#85dec9"/>
+<circle cx="358" cy="135" r="4" fill="#85dec9"/>
+<g transform="translate(215 256) rotate(0)">
+<path d="M0 0H6L10 -6 17 6 24 -6 31 6 38 -6 42 0H48" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<g transform="translate(115 256) rotate(0)">
+<path d="M0 0H6L10 -6 17 6 24 -6 31 6 38 -6 42 0H48" stroke="#e3e9ed" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<text x="237" y="283" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">82 kΩ</text>
+<text x="138" y="283" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">10 kΩ</text>
+<text x="43" y="262" fill="#ff985e" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">MID</text>
+<text x="378" y="120" fill="#85dec9" text-anchor="middle" font-family="Arial,sans-serif" font-size="16">OUT</text>
+<text x="220" y="36" fill="#e3e9ed" text-anchor="middle" font-family="Arial,sans-serif" font-size="20">One receiver stage</text>
+</svg>

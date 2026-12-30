@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder — Why did 60 cm become 16? | Travis Ratnaharan</title>
+<meta name="description" content="Calibrate against a ruler and learn to distinguish clock error from a false echo using the original measurements.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/rangefinder-calibration/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>Ultrasonic Rangefinder — Why did 60 cm become 16?</h1><small><time datetime="2026-12-30">Dec 30, 2026</time> · Electronics · Build 7 of 7</small><p>On page 21 of my report, I measured a target at 60 cm twice. The
+first reading was 63. The second was 16.</p>
+<p>If I adjust the clock until 63 becomes 60, what happens to 16? It
+becomes roughly 15. That’s a useful clue. One calibration adjustment
+can’t explain both measurements.</p>
+<figure>
+<img src="/art/rf-results.svg"
+alt="Two trials at each distance from the report. Large downward jumps appear at 60, 70, 90 and 99 centimetres." />
+<figcaption aria-hidden="true">Two trials at each distance from the
+report. Large downward jumps appear at 60, 70, 90 and 99
+centimetres.</figcaption>
+</figure>
+<h2 id="first-check-the-electrical-timing">First, check the electrical
+timing</h2>
+<p>Disconnect power before moving a wire. Start each test with the
+button held for at least 50 ms, then release. Trigger the scope on READY
+rising. Keep the scope reference at circuit ground and use the second
+channel to walk through the circuit.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Probe</th>
+<th>What to expect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>U2.3</td>
+<td>About 198 µs high</td>
+</tr>
+<tr class="even">
+<td>U4.3</td>
+<td>Roughly eight carrier cycles</td>
+</tr>
+<tr class="odd">
+<td>U3.3</td>
+<td>About 396 µs high</td>
+</tr>
+<tr class="even">
+<td>U5.3</td>
+<td>Continuous 17.15 kHz</td>
+</tr>
+<tr class="odd">
+<td>U6.8 or U6.14</td>
+<td>A delayed packet around 2.5 V bias</td>
+</tr>
+<tr class="even">
+<td>U9.5</td>
+<td>Low until first accepted echo, then high</td>
+</tr>
+<tr class="odd">
+<td>U8.6</td>
+<td>High during counting, then low</td>
+</tr>
+</tbody>
+</table>
+<p>If U9.5 never rises and the display stops at 99, the limit circuit is
+doing its job. It hasn’t proved that a target exists at 99 cm.</p>
+<h2 id="give-the-sound-a-predictable-path">Give the sound a predictable
+path</h2>
+<p>Mount TX and RX side by side, facing forward at the same height. Keep
+their faces clear of the breadboard and use a soft divider to reduce
+direct coupling. Measure from the plane of the transducer faces to a
+flat sheet perpendicular to the beam. I found a baking sheet more
+reliable than a textbook in the original experiment.</p>
+<p>Start at 30 cm, then move the sheet to 40 cm. A real echo should move
+about <strong>583 µs later</strong>. A spike that stays put is probably
+tied to the electronics, mounting or direct sound. Look for that
+distinction before turning the threshold knob.</p>
+<h2 id="separate-three-kinds-of-error">Separate three kinds of
+error</h2>
+<ul>
+<li><strong>A fixed offset.</strong> If every reading is about two
+centimetres high, compare the first arrival with the accepted edge.
+Ring-up and the comparator threshold can delay detection. Also check
+where the ruler starts.</li>
+<li><strong>A scale error.</strong> If the error grows proportionally
+with distance, verify the clock. For stable readings m₁ and m₂ at known
+distances d₁ and d₂, a first correction is new frequency = old frequency
+× (d₂ − d₁)/(m₂ − m₁). Never use this on a saturated or erratic
+pair.</li>
+<li><strong>An occasional implausible result.</strong> Watch U7.1 and
+U9.5. At 60 cm the expected echo arrives near 3.50 ms. A 16-count stop
+corresponds to roughly 0.93 ms. Look for an earlier threshold crossing.
+The old table alone can’t identify its cause.</li>
+</ul>
+<h2 id="measure-the-range-you-actually-get">Measure the range you
+actually get</h2>
+<p>Try 10, 20, 30, 40, 50, 60, 70, 80 and 90 cm. Take ten readings at
+each position. Record the reference, all ten readings, limit
+indications, target material and room temperature. Repeat the near end
+in smaller steps to find the first distance where ringing no longer
+masks the echo. If you lengthen blanking, retest that minimum.</p>
+<p>There’s one correction I’d make to my original analysis. The
+calculation on page 22 sums absolute errors and divides by 18. That’s a
+<strong>mean absolute error</strong> of about 1.44 cm on the selected
+readings. It isn’t a standard deviation. Including all 22 entries from
+Table 2 gives a mean absolute error of about <strong>13.73 cm</strong>,
+with four errors over 40 cm.</p>
+<p>A useful final result is a pair of numbers. Report how often the
+instrument gives a usable reading, and how far those readings are from
+the ruler. State the rejection rule in advance. For this revision I’d
+count 99 as unresolved and report it separately. A one-centimetre
+display step alone tells us nothing about accuracy.</p>
+<p><a
+href="https://github.com/TravHaran/Ultrasonic-RangeFinder/blob/main/UltrasonicRangeFInder_Report.pdf">Compare
+the original measurements and discussion on pages 20–24</a></p>
+<nav class="chapters" aria-label="Build guide"><a href="/projects/rangefinder/#guide">All seven parts</a><a href="/blog/rangefinder-logic/">← Previous · Remember the first echo</a></nav></article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>
