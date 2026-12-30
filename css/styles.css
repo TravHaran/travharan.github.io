@@ -27,12 +27,12 @@ nav {height: 82px}
   isolation: isolate;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse at 78% 45%, #54281c66, transparent 60%);
+  background: radial-gradient(ellipse at 78% 45%, #8f3b2580, transparent 60%);
 }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(90deg,#111113 2%,#111113ee 34%,#11111366), linear-gradient(0deg,#111113,transparent 70%), url(/Images/background.jpg) center/cover;
-  opacity: .52;
+  opacity: .77;
 }
 .intro {display: grid; grid-template-columns: 49% 51%; align-items: center; min-height: 485px; padding-block: 34px}
 small, .stack, button {font: .76rem/1.5 ui-monospace, "Courier New", monospace}
@@ -121,7 +121,17 @@ pre {padding: 20px; overflow: auto}
   .heading {align-items: flex-start; flex-direction: column}
   .intro small::before {display: none}
 }
-@media(prefers-reduced-motion: reduce) { .intro figcaption {display: none} }
 article figcaption {font-size: .92rem; color: var(--muted)}
 article figure {margin: 30px auto}
 .arrow {width: .9em; height: .9em; vertical-align: -.06em; stroke: currentColor; stroke-width: 1.6; fill: none}
+.intro figcaption {bottom: 0; display: flex; right: 4%; gap: 6px}
+.intro button {border: 1px solid #ffffff30; border-radius: 18px; padding: 7px 13px; background: #191618b0}
+.intro button:hover {border-color: var(--accent)}
+article table {width: 100%; border-collapse: collapse; margin: 24px 0; font-size: .95em}
+article td, article th {border-bottom: 1px solid var(--line); padding: 8px; text-align: left}
+article th, article strong {color: #ffae80}
+article sup {line-height: 0}
+@media(max-width: 950px) {
+  .intro figcaption {position: static; justify-content: center}
+  .intro p {font-size: 1rem}
+}

@@ -1,80 +1,112 @@
-// A projected height field with an illustrative route over the saddle.
-const canvas = document.querySelector('canvas');
+// Each surface sample has a corresponding point on the original circular TR mark.
+const canvas = document.querySelector('.intro canvas');
 const ctx = canvas.getContext('2d');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-function draw(progress) {
-  const scale = canvas.width / 640;
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.clearRect(0, 0, 640, 430);
-  // A fixed star field keeps the backdrop stable during playback.
-  for (let i=1; i<120; i++) {
-    ctx.fillStyle = i%4 ? "#facaa744" : "#ffdcb98a";
-    ctx.fillRect((i*107.3)%640, (i*i*47.9)%420, i%2+1, i%2+1);
+const shape = document.querySelector('#shape');
+const motion = document.querySelector('#motion');
+const cols = 49, rows = 25;
+const pointer = {x: -200, y: -200};
+let logo = false, blend = 0, paused = false, visible = false;
+let frame, previous = 0, time = 0;
+
+function mark(i) {
+  const t = (i * 577 % (rows * cols)) / (rows * cols);
+  if (t < .51) {
+    const angle = t * 2 * Math.PI / .51;
+    return [320 + 153*Math.cos(angle), 207 + 153*Math.sin(angle)];
   }
-  const peak = (x, y, r) => Math.exp(-(x*x + y*y) / r);
-  function project(x,y) {
-    const height = 171*peak(x-7,y+9,48) + 97*peak(x+9,y+7,42)
-      + 83*peak(x-10,y-9,34) + 54*peak(x+11,y-10,49)
-      + (3*Math.sin(x*.8+y*.6)+4*Math.cos(y*.9-x*.2)+3*Math.cos(x*.6-y*.7))
-        * peak(x,y,500);
-    return [320+10*x-5.3*y, 257+3.05*x+5.7*y-height];
+  const strokes = [[224,136,411,136], [264,136,264,290],
+                   [306,136,306,290], [411,136,306,210], [306,210,411,290]];
+  const k = (t-.51)*5/.49;
+  const [x,y,u,v] = strokes[Math.floor(k)];
+  return [x+(u-x)*(k%1),y+(v-y)*(k%1)];
+}
+const dots = Array.from({length: rows*cols}, (_,i) => ({
+  target: mark(i), phase: i*23.67, x:0, y:0
+}));
+
+function draw() {
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,640,430);
+  ctx.strokeStyle = '#ff9b6a';
+  ctx.lineWidth = .85;
+  for (let i=0; i<dots.length; i++) {
+    const d = dots[i], u = i%cols/48, v = Math.floor(i/cols)/24;
+    const edge = Math.pow(Math.abs(2*u-1),5);
+    const height = 62*Math.sin(6.6*u+3*v+time) + 28*Math.cos(10*u-4*v-time*.7);
+    const x = 33+525*u+56*v + edge*34*Math.sin(d.phase+time);
+    const y = 107+187*v+height + edge*64*Math.cos(d.phase-time);
+    const drift = i%9===0 ? 1 : 0;
+    d.x = x + blend*(d.target[0]-x + drift*90*Math.sin(d.phase+time));
+    d.y = y + blend*(d.target[1]-y + drift*68*Math.cos(d.phase-time));
+    const dx=d.x-pointer.x, dy=d.y-pointer.y;
+    const force=Math.max(0,1-Math.hypot(dx,dy)/106);
+    d.x += dx*force*.68;
+    d.y += dy*force*.68;
+    d.light = .35 + .48*v + force;
+    d.radius = .7 + .85*v + (i%31===0?1.5:0) + force*1.5;
   }
-  // Render the far rows first to hide the grid behind each ridge.
-  ctx.lineWidth = .8;
-  for (let y=-20; y<20; y++) {
-    for (let x=-20; x<20; x++) {
-      const points = [project(x,y),project(x+1,y),project(x+1,y+1),project(x,y+1)];
-      const lift = (257+3.05*x+5.7*y-points[0][1])/170;
-      ctx.fillStyle = 'rgb('+(28+69*lift)+','+(26+16*lift)+',27)';
-      ctx.strokeStyle = 'rgba(255,153,98,'+(.34+lift*.55)+')';
-      ctx.beginPath();
-      points.forEach(p=>ctx.lineTo(...p));
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
-  const route = [[-16,14],[-12,5],[-5,2],[-1,5],[4,3],[9,0],[15,-4],[17,-14]];
-  ctx.strokeStyle='#ff874b';
-  ctx.fillStyle='#fff4df';
-  ctx.lineWidth=3;
-  ctx.shadowColor='#ff6222';
-  ctx.shadowBlur=10*scale;
-  ctx.beginPath();
-  for(let i=0;i<=140*progress;i++) {
-    const k=Math.min(6,Math.floor(i/20)), f=i/20-k;
-    const p=project(...route[k].map((v,j)=>v+(route[k+1][j]-v)*f));
-    ctx.lineTo(...p);
-  }
-  ctx.stroke();
-  route.forEach(([x,y],i)=>{
-    if(i>7*progress) return;
-    const p=project(x,y);
-    const end = i===0 || i===7;
+  function connect(a,b) {
+    const length = Math.hypot(a.x-b.x,a.y-b.y);
+    if(length>52) return;
+    ctx.globalAlpha = (1-length/52)*.52*(1-blend);
     ctx.beginPath();
-    ctx.arc(...p,end?6:3,0,Math.PI*2);
-    ctx.fill();
+    ctx.moveTo(a.x,a.y);
+    ctx.lineTo(b.x,b.y);
     ctx.stroke();
-    if(end){
-      ctx.beginPath();
-      ctx.arc(...p,13,0,Math.PI*2);
-      ctx.lineWidth=1.5;
-      ctx.stroke();
-      ctx.lineWidth=3;
-    }
-  });
-  ctx.shadowBlur=0;
-}
-let frame;
-function replay() {
-  cancelAnimationFrame(frame);
-  const start=performance.now();
-  function step(t) {
-    const progress=reduced.matches?1:Math.min(1,Math.max(0,(t-start)/1500));
-    draw(progress);
-    if(progress<1) frame=requestAnimationFrame(step);
   }
-  frame=requestAnimationFrame(step);
+  if(blend<1) dots.forEach((d,i)=>{
+    if(i%cols) connect(d,dots[i-1]);
+    if(i>=cols) connect(d,dots[i-cols]);
+  });
+  dots.forEach((d,i)=>{
+    ctx.globalAlpha = Math.min(1,d.light);
+    ctx.fillStyle = i%31===0 ? '#ffe0bf' : '#ff914f';
+    ctx.beginPath();
+    ctx.arc(d.x,d.y,d.radius,0,Math.PI*2);
+    ctx.fill();
+  });
 }
-draw(1);
-document.querySelector('#replay').addEventListener('click',replay);
+
+function animate(now) {
+  frame = null;
+  if (!visible || paused || reduced.matches) return;
+  if (now - previous >= 32) {
+    const dt = Math.min(now-previous,60)/1000;
+    time += dt*.52;
+    blend = Math.max(0, Math.min(1, blend + (logo?1:-1)*dt*1.35));
+    draw();
+    previous = now;
+  }
+  frame = requestAnimationFrame(animate);
+}
+function refresh() {
+  cancelAnimationFrame(frame);
+  motion.hidden = reduced.matches;
+  if (reduced.matches || paused) blend = Number(logo);
+  draw();
+  if (visible && !paused && !reduced.matches) frame = requestAnimationFrame(animate);
+}
+shape.onclick = () => {
+  logo = !logo;
+  shape.textContent = logo ? 'Form wave' : 'Form monogram';
+  refresh();
+};
+motion.onclick = () => {
+  paused = !paused;
+  motion.textContent = paused ? 'Play' : 'Pause';
+  refresh();
+};
+canvas.onpointermove = event => {
+  if (reduced.matches || paused) return;
+  const rect=canvas.getBoundingClientRect();
+  pointer.x=(event.clientX-rect.left)*640/rect.width;
+  pointer.y=(event.clientY-rect.top)*430/rect.height;
+};
+canvas.onpointerleave = () => {pointer.x = pointer.y = -200;};
+reduced.addEventListener('change',refresh);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  refresh();
+}).observe(canvas);
+refresh();

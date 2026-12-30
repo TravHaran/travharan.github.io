@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#f9a55e" stroke-opacity=".15" fill="none"/></pattern>
+<linearGradient id="silver"><stop stop-color="#77645c"/><stop offset=".4" stop-color="#fff2e7"/><stop offset="1" stop-color="#a07961"/></linearGradient>
+<pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#0e1011"/></pattern>
+<g id="sensor"><circle r="33" stroke="#100e0e" stroke-width="4" fill="url(#silver)"/><circle r="27" fill="#675e58"/><circle r="26" fill="url(#mesh)" stroke="#15181c" stroke-width="2"/></g>
+</defs>
+<path fill="#291f1e" d="M0 0H400V220H0z"/><path fill="url(#grid)" d="M0 0H400V220H0z"/>
+<g fill="none" stroke="#d77c4b" stroke-width="2"><path d="M0 87H47L79 55H172L203 86H259M0 102H54L83 73H165L196 104H258M0 147H38L60 169H177L202 144H255M0 160H29L51 182H183L208 157H256"/></g>
+<rect x="56" y="37" width="121" height="145" rx="10" fill="#174645" stroke="#51aaa1"/>
+<g fill="#a5d3bc"><circle cx="67" cy="49" r="4"/><circle cx="166" cy="49" r="4"/><circle cx="67" cy="170" r="4"/><circle cx="166" cy="170" r="4"/></g>
+<use href="#sensor" x="124" y="74"/><use href="#sensor" x="124" y="146"/>
+<rect x="67" y="82" width="17" height="55" fill="#171616" stroke="#9d9a8f" stroke-width="4" stroke-dasharray="4 3"/>
+<g fill="none" stroke="#ff995e" stroke-width="3" stroke-linecap="round"><path d="M194 88Q210 110 194 132M210 74Q236 110 210 146M226 60Q262 110 226 160"/></g>
+<rect x="266" y="71" width="105" height="78" rx="6" fill="#160f0f" stroke="#9a6754"/>
+<path d="M283 86V110H311M311 86V134M328 86H356V110H328V134H356" stroke="#ff8043" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

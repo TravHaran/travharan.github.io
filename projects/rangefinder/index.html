@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Rangefinder | Travis Ratnaharan</title>
+<meta name="description" content="Measure distance with a burst of ultrasound, a pair of transducers and a breadboard full of logic.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/projects/rangefinder/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/#projects">← All projects</a>
+<h1>Ultrasonic Rangefinder</h1><small>Analog circuits · Digital logic</small>
+<p><a class="button" href="https://github.com/TravHaran/Ultrasonic-RangeFinder">View on GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></p>
+<p>I wanted to see how much of a distance sensor I could build from
+individual components. My design target was a readout from 10 to 99 cm
+with 1 cm resolution. The whole instrument runs without a
+microcontroller.</p>
+<h2 id="turning-time-into-centimetres">Turning time into
+centimetres</h2>
+<p>I tested frequencies around the transducer’s nominal 40 kHz and got
+the strongest response at 41 kHz. A 555 timer drives the burst. The
+transmitter sends it out, and the receiver picks up the reflection. The
+pulse travels to the object and back, so the distance is half the speed
+of sound multiplied by the elapsed time.</p>
+<p>At 343 metres per second, a centimetre of distance adds about 58
+microseconds to the round trip. That gave me a way to build the
+calculation into the hardware. Set the counting clock to roughly one
+tick per 58 microseconds, count until the echo arrives, then decode the
+count for the display.</p>
+<h2 id="when-the-display-jumps">When the display jumps</h2>
+<p>At the far end of the range, the readout sometimes jumped to
+seemingly random values. A weak echo made it harder to distinguish the
+return from electrical noise. Even a perfectly calibrated clock gives
+the wrong distance if the receiver stops it at the wrong time.</p>
+<p><a
+href="https://github.com/TravHaran/Ultrasonic-RangeFinder/blob/main/UltrasonicRangeFInder_Report.pdf">See
+the circuit diagrams, breadboard and measurements in my report (PDF)
+→</a></p>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>

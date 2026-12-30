@@ -79,22 +79,21 @@ page('blog', 'Blog', 'Engineering notes on robotics, geometry and software.', f"
 {''.join(posts)}</section>""")
 page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, computational geometry and software engineering.', f"""
 <section class="hero"><div class="wrap intro">
-<div><small>Robotics &amp; Software Engineering</small>
+<div><small>Robotics &amp; Engineering</small>
 <h1>Hi, I’m Travis<span>.</span></h1>
-<p>I build motion planners, robot simulators and tools for understanding code. I study computer science at the University of Windsor.</p>
+<p>I enjoy solving hard problems in robotics.</p>
 <div class="actions"><a class="button" href="#projects">View projects ↓</a>
 <a href="/blog/">Read the blog →</a></div></div>
-<figure><canvas width="1280" height="860" role="img" aria-label="Illustration of a route over a wireframe terrain"></canvas>
-<figcaption><button id="replay">↻ &nbsp;Replay route</button></figcaption></figure>
+<figure><canvas width="1280" height="860" role="img" aria-label="A wave of connected particles that can form my TR monogram"></canvas>
+<figcaption><button id="shape">Form monogram</button> <button id="motion" hidden>Pause</button></figcaption></figure>
 </div></section>
 <script defer src="/terrain.js"></script>
 <section class="wrap block" id="projects">
 <div class="heading"><h2>Selected projects<span>.</span></h2><a href="{github}?tab=repositories">All on GitHub ↗</a></div>
 <div class="cards">{''.join(cards)}</div></section>
-<section class="wrap block"><div class="heading"><h2>From the blog<span>.</span></h2><a href="/blog/">All posts →</a></div>{''.join(posts[:2])}</section>
+<section class="wrap block"><div class="heading"><h2>From the blog<span>.</span></h2><a href="/blog/">All posts →</a></div>{''.join(posts[:3])}</section>
 <section class="wrap block about" id="about">
 <img src="/Images/profile.png" width="190" height="190" loading="lazy" alt="Travis Ratnaharan">
 <div><h2>About me<span>.</span></h2>
-<p>I’m Travis Ratnaharan. I graduated from McMaster University in Engineering Physics and expect to finish my computer science degree at Windsor in 2027.</p>
-<p>At Windsor’s Mechatronics &amp; Robotics Lab, I worked on robot arm simulation and inverse kinematics. I’ve also taught C and C++ as a teaching assistant, built monitoring software at Amazon and profiled machine learning models on embedded hardware at Deeplite.</p>
-<p>I’m interested in graduate research and internships in robotics and motion planning. <a href="{email}">Get in touch ↗</a></p></div></section>""")
+<p>I hold a B.Eng. in Engineering Physics from McMaster University. I’m pursuing a Bachelor of Computer Science at the University of Windsor and expect to graduate in 2027.</p>
+<p>I enjoy tackling challenging engineering problems, especially those that bring together physics, mathematics and computer science.</p></div></section>""")

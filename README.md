@@ -1,6 +1,6 @@
 # Travis Ratnaharan · Portfolio
 
-[travharan.github.io](https://travharan.github.io/) serves static HTML from the root. The only client script draws the homepage terrain illustration. The PathLab demo on its project page is a separate recording pinned to the project repository.
+[travharan.github.io](https://travharan.github.io/) serves static HTML from the root. The only client script draws the homepage interactive particle wave and TR monogram. The PathLab demo on its project page is a separate recording pinned to the project repository.
 
 ## Editing the site
 
@@ -11,7 +11,7 @@ Use Python 3.9+ and Pandoc 2.17+ locally. On macOS with Homebrew, run `brew inst
 3. Run `python3 build.py` and then `python3 -m http.server 8000` from this directory. Visit http://localhost:8000/ and check new links.
 4. Commit the source and generated HTML together. GitHub Pages only needs the static files. Remove the old generated folder manually if renaming or deleting an entry.
 
-Posts use `YYYY-MM-DD-slug.md` and three header lines (title, topic, summary). Use unique slugs. The blog lists every post by filename, newest first. The latest two appear on the homepage. Keep drafts outside the repo until ready to share.
+Posts use `YYYY-MM-DD-slug.md` and three header lines (title, topic, summary). Use unique slugs. The blog lists every post by filename, newest first. The latest three appear on the homepage. Keep drafts outside the repo until ready to share.
 
 Projects use `01-slug.md` with a two-digit display order. The six header lines are title, category, technologies, GitHub repository name under TravHaran, illustration path relative to the root, and summary. Use a 400 by 220 illustration. For research updates, add a section to the project Markdown and link the paper, code or datasets there.
 

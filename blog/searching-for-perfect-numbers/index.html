@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I stopped checking every number | Travis Ratnaharan</title>
+<meta name="description" content="A COMP 1400 lab, four circled divisors and a faster way to generate perfect numbers in C++.">
+<meta name="theme-color" content="#121214">
+<link rel="canonical" href="https://travharan.github.io/blog/searching-for-perfect-numbers/">
+<link rel="icon" href="/Images/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a href="/#projects">Projects</a><a href="/blog/" >Blog</a><a href="/#about">About</a>
+<a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
+</nav></header>
+<main id="main"><article>
+<a href="/blog/">← Blog</a><h1>How I stopped checking every number</h1><small>Dec 30, 2026 · Algorithms</small><p>The first thing I did was write a loop. In Lab 3 of COMP 1400 at the
+University of Windsor, the task was to print every perfect number
+between two bounds. We already had pseudocode for
+<code>isPerfect(n)</code>. All I had to do was call it for each number
+in the range.</p>
+<p>On my original run from 0 to 100,000, the program took <strong>9,615
+milliseconds</strong> to print four numbers.</p>
+<pre><code>6    28    496    8128</code></pre>
+<p>I wanted to know what those four had in common. So I went back to
+pencil and paper.</p>
+<h2 id="the-numbers-i-circled">The numbers I circled</h2>
+<p>A perfect number equals the sum of its positive divisors smaller than
+itself. For example, 28 = 1 + 2 + 4 + 7 + 14. If I include 28 in that
+sum, I get 56. This second way of looking at it turned out to be the
+useful one.</p>
+<p>On page two of <a
+href="https://github.com/TravHaran/generate_perfects/blob/main/generate_perfect_nums.pdf">my
+handwritten notes</a>, I circled one prime factor in each row. Here’s
+what happened when I divided it out.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Number</th>
+<th>Circled factor</th>
+<th>What’s left</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>7</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>496</td>
+<td>31</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>8128</td>
+<td>127</td>
+<td>64</td>
+</tr>
+</tbody>
+</table>
+<p>The middle column is always one less than a power of two. The last
+column is a power of two. Better yet, I could get from the last column
+to the middle one by doubling and subtracting one.</p>
+<p>For 496, that’s <strong>16 × (32 − 1)</strong>. Could I use this
+relationship to generate the answers directly?</p>
+<h2 id="why-496-works">Why 496 works</h2>
+<p>I wrote every divisor of 496, including 496 itself, in two rows.</p>
+<pre><code>1    2     4     8     16
+31   62    124   248   496</code></pre>
+<p>Each entry in the second row is 31 times the one above it. Since 496
+= 2⁴ × 31 and 31 is prime, those two rows cover every divisor exactly
+once.</p>
+<p>The first row adds up to 31. Together the rows add up to (1 + 31) ×
+31 = 992. Subtract 496 itself and I’m left with exactly 496.</p>
+<p>The same argument works for any prime <strong>M = 2<sup>p</sup> −
+1</strong>, called a Mersenne prime. Set <strong>N = 2<sup>p−1</sup> ×
+M</strong>. The powers of two from 1 through 2<sup>p−1</sup> sum to M.
+Multiply that row by M to get the other divisors. Their combined sum is
+M(1 + M) = M × 2<sup>p</sup> = 2N.</p>
+<p>That proves the construction. The converse is the other half of the
+Euclid–Euler theorem. Every <strong>even</strong> perfect number has
+this form. My generator covers that family. The proof in my notebook
+doesn’t rule out odd perfect numbers.</p>
+<h2 id="the-trap-at-11">The trap at 11</h2>
+<p>My first few examples suggested that any prime exponent would work.
+Then I hit 11.</p>
+<p><strong>2¹¹ − 1 = 2047 = 23 × 89.</strong></p>
+<p>A prime exponent is necessary because if p = ab with a and b greater
+than one, then 2<sup>a</sup> − 1 divides 2<sup>ab</sup> − 1. But 11
+shows why I still have to check the resulting number.</p>
+<p>That gave me the three stages in <a
+href="https://github.com/TravHaran/generate_perfects/blob/main/generate_perfects.cpp">my
+C++ implementation</a>.</p>
+<ol type="1">
+<li>Use a sieve to get candidate prime exponents.</li>
+<li>Compute 2<sup>p</sup> − 1 for each candidate and test it for
+primality by trial division.</li>
+<li>Multiply each surviving prime by 2<sup>p−1</sup> and keep the
+results inside the requested interval.</li>
+</ol>
+<h2 id="what-the-stopwatch-missed">What the stopwatch missed</h2>
+<p>In <a
+href="https://github.com/TravHaran/generate_perfects/blob/main/generate_perfect_nums_output.png">the
+original run</a>, the second method took <strong>2 milliseconds</strong>
+and printed the same four numbers. Those timings describe one run on one
+machine. The biggest change was the amount of work. Testing every
+divisor up to n/2 for each n through B takes quadratic time in B. My
+generator still initializes a table proportional to B, but it does
+expensive primality checks for only a handful of candidates.</p>
+<p>A smaller test revealed something the big benchmark missed. Set the
+upper bound to 6. The original loop finds 6, but the optimized version
+returns nothing. Its sieve stops before the integer square root of the
+upper bound. For 6, that means it stops before it even tries the
+exponent 2.</p>
+<p>If I rewrote it today, I’d use the formula itself as the stopping
+condition. Start at p = 2 and stop once 2<sup>p−1</sup>(2<sup>p</sup> −
+1) exceeds the upper bound, using checked arithmetic. The expression
+grows with every step, so no later candidate can fit.</p>
+<p>That would also settle the question mark I left next to 8191 on page
+two. Its exponent is 13, so the next answer is 4096 × 8191 =
+<strong>33,550,336</strong>. Now I know why the last 91,872 iterations
+of my first loop came up empty.</p>
+<p><a href="https://github.com/TravHaran/generate_perfects">Explore the
+repository →</a></p>
+</article></main>
+<footer class="wrap"><span>© Travis Ratnaharan</span><a href="https://github.com/TravHaran">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="https://www.linkedin.com/in/travis-ratnaharan/">LinkedIn <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="mailto:travharan@gmail.com">Email <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
+</body></html>
