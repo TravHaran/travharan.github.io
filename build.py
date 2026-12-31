@@ -34,7 +34,7 @@ def page(path, title, description, body):
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" {blog}>Blog</a><a href="/#about">About</a>
 <a class="contact" href="{email}">Contact ↗</a>
 </nav></header>
@@ -134,6 +134,25 @@ def playlist_card(key):
 <b>View playlist →</b></div></a>"""
 
 
+def series_bar(file, key):
+    files = series[key]
+    i = files.index(file)
+    name = escape(playlists[key][0])
+    links = []
+    for j, rel, label in [(i-1, 'prev', '← Previous'), (i+1, 'next', 'Next →')]:
+        if 0 <= j < len(files):
+            target = files[j]
+            title = escape(target.read_text(encoding='utf8').splitlines()[0].split(' — ')[-1])
+            links.append(f'<a rel="{rel}" href="/{post_path(target)}/" '
+                         f'aria-label="{label} · {title}" title="{title}">{label}</a>')
+    return f"""<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/{playlist_path(key)}/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>{name}</strong>Part {i+1} of {len(files)}</span></a>
+{''.join(links)}</nav>"""
+
+
 def article_nav(file, key):
     files = series[key]
     i = files.index(file)
@@ -207,14 +226,11 @@ for file in post_files:
     key = next((k for k, files in series.items() if file in files), None)
     back = '<a href="/blog/">← Blog</a>'
     if key:
-        files = series[key]
-        n = files.index(file) + 1
-        back = f'<a href="/{playlist_path(key)}/">← Playlist · Part {n} of {len(files)}</a>'
+        back = series_bar(file, key)
         if file == chapters[0]:
             body = body.replace('<!--bench-->', (root/'bench.html').read_text(encoding='utf8'))
         if key == 'algo':
             body = study_article(body, summary)
-            back = back.replace('← Playlist', '← Algo Fundamentals')
         body += article_nav(file, key)
     meta = f'<small>{date_label(file)} · {topic}</small>'
     posts[file] = f"""<a class="entry" href="/{path}/">{meta}
@@ -265,7 +281,6 @@ page('', 'Robotics & Software', 'Travis Ratnaharan’s projects in robotics, com
 <section class="hero"><div class="wrap intro">
 <div><small>Robotics &amp; Engineering</small>
 <h1>Hi, I’m Travis<span>.</span></h1>
-<p>I enjoy solving hard problems in robotics.</p>
 <div class="actions"><a class="button" href="#projects">View projects ↓</a>
 <a href="/blog/">Read the blog →</a></div></div>
 <figure><button id="shape" type="button" aria-label="Show particle wave">

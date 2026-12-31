@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 12 of 60</a><h1>Fast and slow pointers</h1><small><time datetime="2024-10">Oct 2024</time> · Linked lists</small><p class="lead">Use Floyd’s tortoise and hare to find a midpoint, detect a cycle and locate its entry.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-floyd-find-middle-element">Find Middle Element</a></li><li><a href="#algo-floyd-cycle-detection">Cycle Detection</a></li><li><a href="#algo-floyd-cycle-head">Cycle Head</a></li></ol></details><div class="lesson"><h2 id="algo-floyd-find-middle-element">Find Middle Element</h2>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 12 of 60</span></a>
+<a rel="prev" href="/blog/algo-queues/" aria-label="← Previous · A queue from two pointers" title="A queue from two pointers">← Previous</a><a rel="next" href="/blog/algo-recursion/" aria-label="Next → · A base case is only the beginning" title="A base case is only the beginning">Next →</a></nav><h1>Fast and slow pointers</h1><small><time datetime="2024-10">Oct 2024</time> · Linked lists</small><p class="lead">Use Floyd’s tortoise and hare to find a midpoint, detect a cycle and locate its entry.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-floyd-find-middle-element">Find Middle Element</a></li><li><a href="#algo-floyd-cycle-detection">Cycle Detection</a></li><li><a href="#algo-floyd-cycle-head">Cycle Head</a></li></ol></details><div class="lesson"><h2 id="algo-floyd-find-middle-element">Find Middle Element</h2>
 <p>
 <strong>Suppose you were given the following problem</strong>
 </p>

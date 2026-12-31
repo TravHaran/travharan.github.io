@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 13 of 60</a><h1>A base case is only the beginning</h1><small><time datetime="2024-10">Oct 2024</time> · Recursion</small><p class="lead">Use factorial to separate a missing stopping condition from excessive recursion depth.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-recursion-factorial">Factorial</a></li><li><a href="#algo-recursion-infinite-recursion">Infinite recursion</a></li><li><a href="#algo-recursion-excessive-recursion">Excessive recursion</a></li></ol></details><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 13 of 60</span></a>
+<a rel="prev" href="/blog/algo-floyd/" aria-label="← Previous · Fast and slow pointers" title="Fast and slow pointers">← Previous</a><a rel="next" href="/blog/algo-call-stack/" aria-label="Next → · Reading a recursion tree and a call stack" title="Reading a recursion tree and a call stack">Next →</a></nav><h1>A base case is only the beginning</h1><small><time datetime="2024-10">Oct 2024</time> · Recursion</small><p class="lead">Use factorial to separate a missing stopping condition from excessive recursion depth.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-recursion-factorial">Factorial</a></li><li><a href="#algo-recursion-infinite-recursion">Infinite recursion</a></li><li><a href="#algo-recursion-excessive-recursion">Excessive recursion</a></li></ol></details><div class="lesson"><p>
 Recursion is a programming technique where a function calls itself in order to solve smaller instances of the same problem. It’s a way of breaking down a complex problem into simpler, more manageable sub-problems, with each recursive call solving a smaller part of the problem.
 </p>
 <p>

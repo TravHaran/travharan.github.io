@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 51 of 60</a><h1>Topological order by DFS and Kahn’s algorithm</h1><small><time datetime="2025-01">Jan 2025</time> · Graphs</small><p class="lead">Schedule dependencies, handle disconnected components and detect cycles two ways.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-topological-applications">Applications</a></li><li><a href="#algo-topological-key-concepts-of-topological-sort">Key Concepts of Topological Sort</a></li><li><a href="#algo-topological-example-of-kahns-algorithm">Example of Kahn’s Algorithm</a></li><li><a href="#algo-topological-algorithms-for-topological-sorting">Algorithms for Topological Sorting</a></li><li><a href="#algo-topological-depth-first-search-dfs-based-approach">1. Depth-First Search (DFS)-Based Approach</a></li><li><a href="#algo-topological-kahns-algorithm-bfs-based-approach">2. Kahn’s Algorithm (BFS-Based Approach)</a></li></ol></details><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 51 of 60</span></a>
+<a rel="prev" href="/blog/algo-kruskal/" aria-label="← Previous · Kruskal’s algorithm and cycle checks" title="Kruskal’s algorithm and cycle checks">← Previous</a><a rel="next" href="/blog/algo-fibonacci/" aria-label="Next → · From Fibonacci to dynamic programming" title="From Fibonacci to dynamic programming">Next →</a></nav><h1>Topological order by DFS and Kahn’s algorithm</h1><small><time datetime="2025-01">Jan 2025</time> · Graphs</small><p class="lead">Schedule dependencies, handle disconnected components and detect cycles two ways.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-topological-applications">Applications</a></li><li><a href="#algo-topological-key-concepts-of-topological-sort">Key Concepts of Topological Sort</a></li><li><a href="#algo-topological-example-of-kahns-algorithm">Example of Kahn’s Algorithm</a></li><li><a href="#algo-topological-algorithms-for-topological-sorting">Algorithms for Topological Sorting</a></li><li><a href="#algo-topological-depth-first-search-dfs-based-approach">1. Depth-First Search (DFS)-Based Approach</a></li><li><a href="#algo-topological-kahns-algorithm-bfs-based-approach">2. Kahn’s Algorithm (BFS-Based Approach)</a></li></ol></details><div class="lesson"><p>
 Topological Sorting is a way of ordering the vertices in a Directed Acyclic Graph (DAG) such that for every directed edge u→v, vertex u appears before v in the ordering. This ordering is only possible for a DAG because if the graph contains cycles, there’s no way to impose such an ordering.
 </p>
 <h2 id="algo-topological-applications">Applications</h2>

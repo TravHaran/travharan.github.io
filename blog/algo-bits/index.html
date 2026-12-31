@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 59 of 60</a><h1>Masks, shifts and XOR</h1><small><time datetime="2025-02">Feb 2025</time> · Bit manipulation</small><p class="lead">Read individual bits, cancel paired values and build an unsigned adder from XOR and carry.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-bits-reading-the-operators">Reading the operators</a></li><li><a href="#algo-bits-xor-cancels-pairs">XOR cancels pairs</a></li><li><a href="#algo-bits-shifting-an-unsigned-value">Shifting an unsigned value</a></li><li><a href="#algo-bits-building-a-mask">Building a mask</a></li><li><a href="#algo-bits-adding-with-a-carry">Adding with a carry</a></li></ol></details><div class="lesson"><p><small class="extension">Study extension</small></p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 59 of 60</span></a>
+<a rel="prev" href="/blog/algo-palindrome/" aria-label="← Previous · Longest palindromic substring" title="Longest palindromic substring">← Previous</a><a rel="next" href="/blog/algo-math/" aria-label="Next → · The math behind the algorithms" title="The math behind the algorithms">Next →</a></nav><h1>Masks, shifts and XOR</h1><small><time datetime="2025-02">Feb 2025</time> · Bit manipulation</small><p class="lead">Read individual bits, cancel paired values and build an unsigned adder from XOR and carry.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-bits-reading-the-operators">Reading the operators</a></li><li><a href="#algo-bits-xor-cancels-pairs">XOR cancels pairs</a></li><li><a href="#algo-bits-shifting-an-unsigned-value">Shifting an unsigned value</a></li><li><a href="#algo-bits-building-a-mask">Building a mask</a></li><li><a href="#algo-bits-adding-with-a-carry">Adding with a carry</a></li></ol></details><div class="lesson"><p><small class="extension">Study extension</small></p>
 <p>Suppose I need one flag per feature. Four flags fit in the low four bits of an unsigned integer. I’ll number them from zero at the right. A value of 10 is 1010 in binary, so flags 1 and 3 are on.</p>
 <h2 id="algo-bits-reading-the-operators">Reading the operators</h2>
 <div class="data-table" tabindex="0">

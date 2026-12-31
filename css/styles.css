@@ -41,7 +41,7 @@ small {color: var(--accent); text-transform: uppercase; letter-spacing: .105em; 
 h1, h2, h3 {letter-spacing: -.045em; line-height: 1.12}
 h1 {font-size: clamp(3rem, 6.25vw, 5.3rem); margin: 18px 0 22px; letter-spacing: -.065em}
 p {color: var(--muted)}
-.intro p, .blog>p {font-size: clamp(1.05rem,1.45vw,1.24rem); max-width: 49ch}
+.blog>p {font-size: clamp(1.05rem,1.45vw,1.24rem); max-width: 49ch}
 .actions {gap: 30px; margin-top: 32px; font-weight: 600; font-size: .96rem}
 .button {display: inline-block; padding: 12px 21px; background: var(--accent); color: #1d110d; border-radius: 7px; font-weight: bold}
 .button:hover {color: #111; background: #ffac85}
@@ -152,7 +152,6 @@ article td, article th {border-bottom: 1px solid var(--line); padding: 8px; text
 article th, article strong {color: #ffae80}
 article sup {line-height: 0}
 @media(max-width: 950px) {
-  .intro p {font-size: 1rem}
 }
 #shape {display: block; width: 100%; padding: 0; background: transparent; border: 0; cursor: pointer}
 .demo {display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; margin-top: 26px; background: #1a1a1d}
@@ -173,6 +172,21 @@ article figcaption {margin-top: 10px}
 }
 @media(pointer: coarse) {
   button, a {touch-action: manipulation}
+}
+.series-bar {height: auto; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--line)}
+.series-bar a {display: flex; align-items: center; min-height: 44px; gap: 10px; line-height: 1.4}
+.series-index {margin-right: auto}
+.series-index span {color: var(--muted); font-size: .83rem}
+.series-index strong {display: block; color: var(--accent); font-size: .96rem}
+.series-bar a[rel] {border: 1px solid #50413b; border-radius: 8px; padding: 0 14px; font-weight: 600}
+.series-bar a[rel="next"] {background: var(--accent); color: #21140d}
+.series-bar a[rel]:hover {border-color: var(--accent); text-decoration: none; filter: brightness(1.1)}
+@media(max-width: 560px) {
+  .series-bar {gap: 6px; padding-bottom: 12px}
+  .series-index strong {display: none}
+  .series-index span::before {content: "Playlist"; display: block; color: var(--accent); font-weight: 600}
+  .series-bar a[rel] {padding: 0 9px}
+  .series-index {gap: 6px}
 }
 .chapters {display: grid; height: auto; gap: 8px; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 18px}
 .chapters a, #guide a {display: flex; align-items: center; min-height: 44px; justify-content: flex-start}

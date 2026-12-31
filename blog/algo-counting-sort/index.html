@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 20 of 60</a><h1>Counting keys instead of comparing them</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Rebuild a sequence from frequencies, then preserve the order of equal keys.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-counting-sort-how-counting-sort-works">How Counting Sort Works</a></li><li><a href="#algo-counting-sort-steps-to-make-counting-sort-stable">Steps to Make Counting Sort Stable</a></li><li><a href="#algo-counting-sort-time-complexity">Time Complexity</a></li><li><a href="#algo-counting-sort-space-complexity">Space Complexity</a></li><li><a href="#algo-counting-sort-efficiency">Efficiency</a></li></ol></details><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 20 of 60</span></a>
+<a rel="prev" href="/blog/algo-heapsort/" aria-label="← Previous · Building a heap to sort in place" title="Building a heap to sort in place">← Previous</a><a rel="next" href="/blog/algo-radix-bucket/" aria-label="Next → · Radix sort and bucket sort" title="Radix sort and bucket sort">Next →</a></nav><h1>Counting keys instead of comparing them</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Rebuild a sequence from frequencies, then preserve the order of equal keys.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-counting-sort-how-counting-sort-works">How Counting Sort Works</a></li><li><a href="#algo-counting-sort-steps-to-make-counting-sort-stable">Steps to Make Counting Sort Stable</a></li><li><a href="#algo-counting-sort-time-complexity">Time Complexity</a></li><li><a href="#algo-counting-sort-space-complexity">Space Complexity</a></li><li><a href="#algo-counting-sort-efficiency">Efficiency</a></li></ol></details><div class="lesson"><p>
 counting sort is a non-comparative sorting algorithm ideal for sorting integers within a known, small range. Instead of comparing elements like comparison-based sorts (e.g., QuickSort or MergeSort), Counting Sort works by counting the occurrences of each unique element and then using that count to place elements in their correct position in the output array.
 </p>
 <p>
