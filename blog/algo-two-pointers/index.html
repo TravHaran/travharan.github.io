@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 7 of 60</a><h1>Two pointers moving inward</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Use the same pair of indices for palindrome checks and a target sum in sorted data.</p><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 7 of 60</span></a>
+<a rel="prev" href="/blog/algo-variable-window/" aria-label="← Previous · When a window should shrink" title="When a window should shrink">← Previous</a><a rel="next" href="/blog/algo-prefix-sums/" aria-label="Next → · Answering range sums in constant time" title="Answering range sums in constant time">Next →</a></nav><h1>Two pointers moving inward</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Use the same pair of indices for palindrome checks and a target sum in sorted data.</p><div class="lesson"><p>
 While the two pointer approach is similar to the sliding window approach in concept it does have its distinction. The sliding window pattern maintains a dynamic, contiguous subarray or substring (the “window”) and adjusts its size by expanding or shrinking the window to meet specific conditions. On the other hand,The two-pointer pattern typically involves two pointers moving independently, often towards each other, to compare elements or find pairs, without necessarily focusing on a contiguous range.
 </p>
 <h2 id="algo-two-pointers-opposing-two-pointer">Opposing Two-Pointer</h2>

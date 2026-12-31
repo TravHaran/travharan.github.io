@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 37 of 60</a><h1>A running median with two heaps</h1><small><time datetime="2024-12">Dec 2024</time> · Heaps</small><p class="lead">Balance a lower and upper half so the middle is always available.</p><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 37 of 60</span></a>
+<a rel="prev" href="/blog/algo-heapify/" aria-label="← Previous · Heapify and C++ priority queues" title="Heapify and C++ priority queues">← Previous</a><a rel="next" href="/blog/algo-tree-maze/" aria-label="Next → · Backtracking through a tree maze" title="Backtracking through a tree maze">Next →</a></nav><h1>A running median with two heaps</h1><small><time datetime="2024-12">Dec 2024</time> · Heaps</small><p class="lead">Balance a lower and upper half so the middle is always available.</p><div class="lesson"><p>
 Suppose you wanted to find the median of an array. This can be done by sorting the array and getting the middle element. We know that if the array is of even length then we need to get the average of the two middle elements, and if it’s odd then we simply get the single middle element as our median. The time complexity of this solution would be O(n log n) to sort the array, and O(1) to get the median. So clearly getting the median item can be done in constant time if the sorted property is maintained. However, suppose instead of being given the entire array, we are given a stream of numbers as our input where we are given one number at a time, and at any point we have to return the median of the numbers we have collected so far.
 </p>
 <p>To solve this the naive approach would be to maintain a sorted array, where every time we receive a value we scan the entire array to figure out where it’s supposed to be inserted in sorted order, and then shift our elements to make place for that item. Now each time we insert an element we can maintain the sorted property which takes O(n) time, but still finding the median can be done in O(1) time. This isn’t a terrible solution however, we can do better and reduce the time complexity of our insert operation to O(logn) while still maintaining a find median operation of O(1) time. We can do this by using two heaps.</p>

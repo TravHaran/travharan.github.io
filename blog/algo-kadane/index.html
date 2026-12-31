@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 4 of 60</a><h1>When to start a new subarray</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Derive Kadane’s algorithm from the quadratic search and recover the winning indices.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-kadane-brute-force">Brute Force</a></li><li><a href="#algo-kadane-optimized-approach-kadanes-algorithm">Optimized Approach (Kadane’s algorithm)</a></li><li><a href="#algo-kadane-sliding-window-variation">Sliding Window Variation</a></li></ol></details><div class="lesson"><p>Given positive and negative integers, which nonempty contiguous stretch has the largest sum? I’ll start with the brute-force search, then keep just enough information to decide what to do with the next value.</p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 4 of 60</span></a>
+<a rel="prev" href="/blog/algo-monotonic-stack/" aria-label="← Previous · A stack of unanswered questions" title="A stack of unanswered questions">← Previous</a><a rel="next" href="/blog/algo-fixed-window/" aria-label="Next → · A fixed sliding window" title="A fixed sliding window">Next →</a></nav><h1>When to start a new subarray</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Derive Kadane’s algorithm from the quadratic search and recover the winning indices.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-kadane-brute-force">Brute Force</a></li><li><a href="#algo-kadane-optimized-approach-kadanes-algorithm">Optimized Approach (Kadane’s algorithm)</a></li><li><a href="#algo-kadane-sliding-window-variation">Sliding Window Variation</a></li></ol></details><div class="lesson"><p>Given positive and negative integers, which nonempty contiguous stretch has the largest sum? I’ll start with the brute-force search, then keep just enough information to decide what to do with the next value.</p>
 <h2 id="algo-kadane-brute-force">Brute Force</h2>
 <p>Fix the left endpoint. Add one element at a time as the right endpoint advances, and record the largest total. Repeat for every possible start. There are n(n + 1)/2 intervals, so this takes O(n²) time.</p>
 <div class="sourceCode" id="algo-kadane-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-kadane-cb1-1"><span class="co">// Brute Force O(n^2)</span></span>

@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 2 of 60</a><h1>Stacks and the cost of undo</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Build a stack on a vector and compare it with a chain of nodes.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-stacks-basic-operations">Basic Operations</a></li><li><a href="#algo-stacks-stack-implementations">Stack Implementations</a></li><li><a href="#algo-stacks-use-cases-of-stacks">Use Cases of Stacks</a></li><li><a href="#algo-stacks-limitations">Limitations</a></li></ol></details><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 2 of 60</span></a>
+<a rel="prev" href="/blog/algo-memory/" aria-label="← Previous · How arrays live in RAM" title="How arrays live in RAM">← Previous</a><a rel="next" href="/blog/algo-monotonic-stack/" aria-label="Next → · A stack of unanswered questions" title="A stack of unanswered questions">Next →</a></nav><h1>Stacks and the cost of undo</h1><small><time datetime="2024-09">Sep 2024</time> · Arrays</small><p class="lead">Build a stack on a vector and compare it with a chain of nodes.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-stacks-basic-operations">Basic Operations</a></li><li><a href="#algo-stacks-stack-implementations">Stack Implementations</a></li><li><a href="#algo-stacks-use-cases-of-stacks">Use Cases of Stacks</a></li><li><a href="#algo-stacks-limitations">Limitations</a></li></ol></details><div class="lesson"><p>
 A stack is a linear data structure that follows the Last In, First Out (LIFO) principle. This means the last element added to the stack is the first one to be removed. You can think of a stack like a stack of plates—each new plate is placed on top, and when you need one, you take the top plate first.
 </p>
 <h2 id="algo-stacks-basic-operations">Basic Operations</h2>

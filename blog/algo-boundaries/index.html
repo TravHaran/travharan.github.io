@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 23 of 60</a><h1>First, last and lower bound</h1><small><time datetime="2024-10">Oct 2024</time> · Binary search</small><p class="lead">Adapt one binary search to three questions about duplicate values.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-boundaries-find-first-occurrence">Find First Occurrence</a></li><li><a href="#algo-boundaries-intuition">Intuition</a></li><li><a href="#algo-boundaries-implementation">Implementation</a></li><li><a href="#algo-boundaries-find-last-occurrence">Find Last Occurrence</a></li><li><a href="#algo-boundaries-intuition-1">Intuition</a></li><li><a href="#algo-boundaries-implementation-1">Implementation</a></li><li><a href="#algo-boundaries-find-smallest-element-greater-than-or-equal-to-value">Find Smallest Element Greater than or equal to value</a></li><li><a href="#algo-boundaries-intuition-2">Intuition</a></li><li><a href="#algo-boundaries-implementation-2">Implementation</a></li></ol></details><div class="lesson"><h2 id="algo-boundaries-find-first-occurrence">Find First Occurrence</h2>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 23 of 60</span></a>
+<a rel="prev" href="/blog/algo-binary-search/" aria-label="← Previous · Binary search without overflow" title="Binary search without overflow">← Previous</a><a rel="next" href="/blog/algo-search-range/" aria-label="Next → · Searching an answer space" title="Searching an answer space">Next →</a></nav><h1>First, last and lower bound</h1><small><time datetime="2024-10">Oct 2024</time> · Binary search</small><p class="lead">Adapt one binary search to three questions about duplicate values.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-boundaries-find-first-occurrence">Find First Occurrence</a></li><li><a href="#algo-boundaries-intuition">Intuition</a></li><li><a href="#algo-boundaries-implementation">Implementation</a></li><li><a href="#algo-boundaries-find-last-occurrence">Find Last Occurrence</a></li><li><a href="#algo-boundaries-intuition-1">Intuition</a></li><li><a href="#algo-boundaries-implementation-1">Implementation</a></li><li><a href="#algo-boundaries-find-smallest-element-greater-than-or-equal-to-value">Find Smallest Element Greater than or equal to value</a></li><li><a href="#algo-boundaries-intuition-2">Intuition</a></li><li><a href="#algo-boundaries-implementation-2">Implementation</a></li></ol></details><div class="lesson"><h2 id="algo-boundaries-find-first-occurrence">Find First Occurrence</h2>
 <p>
 In this problem, we need to find the first occurrence of a target element in a sorted array. The key difference is that even after finding the target, you have to continue searching in the left half to ensure that there isn’t an earlier occurrence.
 </p>

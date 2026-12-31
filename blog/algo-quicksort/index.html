@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 18 of 60</a><h1>Quicksort and the pivot</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Partition [6, 2, 4, 1, 3] by hand and see what median-of-three changes.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-quicksort-time-complexity">Time Complexity</a></li><li><a href="#algo-quicksort-space-complexity">Space Complexity</a></li></ol></details><div class="lesson"><p>Merge sort splits by position. Quicksort chooses a pivot value and partitions the data around it. For the first trace I’ll take the rightmost element and keep all strictly smaller elements in a prefix.</p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 18 of 60</span></a>
+<a rel="prev" href="/blog/algo-merge-sort/" aria-label="← Previous · Merge sort, from leaves to root" title="Merge sort, from leaves to root">← Previous</a><a rel="next" href="/blog/algo-heapsort/" aria-label="Next → · Building a heap to sort in place" title="Building a heap to sort in place">Next →</a></nav><h1>Quicksort and the pivot</h1><small><time datetime="2024-10">Oct 2024</time> · Sorting</small><p class="lead">Partition [6, 2, 4, 1, 3] by hand and see what median-of-three changes.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-quicksort-time-complexity">Time Complexity</a></li><li><a href="#algo-quicksort-space-complexity">Space Complexity</a></li></ol></details><div class="lesson"><p>Merge sort splits by position. Quicksort chooses a pivot value and partitions the data around it. For the first trace I’ll take the rightmost element and keep all strictly smaller elements in a prefix.</p>
 <p>
 Let’s illustrate this process with the example input array: [6, 2, 4, 1, 3]
 </p>

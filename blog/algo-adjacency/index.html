@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 46 of 60</a><h1>DFS and BFS on adjacency lists</h1><small><time datetime="2024-12">Dec 2024</time> · Graphs</small><p class="lead">Build the graph from edges, then compare counting routes with finding a shortest one.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-adjacency-counting-paths-with-dfs">Counting paths with DFS</a></li><li><a href="#algo-adjacency-shortest-paths-with-bfs">Shortest paths with BFS</a></li></ol></details><div class="lesson"><p>In an adjacency list I map each vertex to its neighbors. A traversal can then go straight to the outgoing edges instead of scanning a full matrix row.</p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 46 of 60</span></a>
+<a rel="prev" href="/blog/algo-grid-bfs/" aria-label="← Previous · The shortest path through a grid" title="The shortest path through a grid">← Previous</a><a rel="next" href="/blog/algo-bellman-ford/" aria-label="Next → · Bellman–Ford and negative edges" title="Bellman–Ford and negative edges">Next →</a></nav><h1>DFS and BFS on adjacency lists</h1><small><time datetime="2024-12">Dec 2024</time> · Graphs</small><p class="lead">Build the graph from edges, then compare counting routes with finding a shortest one.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-adjacency-counting-paths-with-dfs">Counting paths with DFS</a></li><li><a href="#algo-adjacency-shortest-paths-with-bfs">Shortest paths with BFS</a></li></ol></details><div class="lesson"><p>In an adjacency list I map each vertex to its neighbors. A traversal can then go straight to the outgoing edges instead of scanning a full matrix row.</p>
 <p>Set directed to false to store each edge in both directions.</p>
 <div class="sourceCode" id="algo-adjacency-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-adjacency-cb1-1">unordered_map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;&gt;</span> buildGraph<span class="op">(</span><span class="dt">bool</span> directed<span class="op">)</span> <span class="op">{</span></span>
 <span id="algo-adjacency-cb1-2">    vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> vertices <span class="op">=</span> <span class="op">{</span><span class="ch">&#39;A&#39;</span><span class="op">,</span> <span class="ch">&#39;B&#39;</span><span class="op">,</span> <span class="ch">&#39;C&#39;</span><span class="op">,</span> <span class="ch">&#39;D&#39;</span><span class="op">,</span> <span class="ch">&#39;E&#39;</span><span class="op">};</span></span>

@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 26 of 60</a><h1>Search, insert and delete in a BST</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Preserve the ordering rule while deleting a leaf, a parent or a node with two children.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-bst-intuition-and-properties">Intuition and Properties</a></li><li><a href="#algo-bst-common-operations">Common Operations</a></li><li><a href="#algo-bst-example-of-a-binary-search-tree">Example of a Binary Search Tree</a></li><li><a href="#algo-bst-common-operations-1">Common Operations</a></li><li><a href="#algo-bst-search">Search</a></li><li><a href="#algo-bst-insert">Insert</a></li><li><a href="#algo-bst-delete">Delete</a></li><li><a href="#algo-bst-intuition">Intuition</a></li><li><a href="#algo-bst-cases-for-deletion">Cases for Deletion</a></li><li><a href="#algo-bst-time-complexity-of-bst-operations">Time Complexity of BST Operations</a></li><li><a href="#algo-bst-space-complexity">Space Complexity</a></li><li><a href="#algo-bst-types-of-binary-search-trees">Types of Binary Search Trees</a></li></ol></details><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 26 of 60</span></a>
+<a rel="prev" href="/blog/algo-binary-trees/" aria-label="← Previous · The shape of a binary tree" title="The shape of a binary tree">← Previous</a><a rel="next" href="/blog/algo-traversals/" aria-label="Next → · Four ways to visit a tree" title="Four ways to visit a tree">Next →</a></nav><h1>Search, insert and delete in a BST</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Preserve the ordering rule while deleting a leaf, a parent or a node with two children.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-bst-intuition-and-properties">Intuition and Properties</a></li><li><a href="#algo-bst-common-operations">Common Operations</a></li><li><a href="#algo-bst-example-of-a-binary-search-tree">Example of a Binary Search Tree</a></li><li><a href="#algo-bst-common-operations-1">Common Operations</a></li><li><a href="#algo-bst-search">Search</a></li><li><a href="#algo-bst-insert">Insert</a></li><li><a href="#algo-bst-delete">Delete</a></li><li><a href="#algo-bst-intuition">Intuition</a></li><li><a href="#algo-bst-cases-for-deletion">Cases for Deletion</a></li><li><a href="#algo-bst-time-complexity-of-bst-operations">Time Complexity of BST Operations</a></li><li><a href="#algo-bst-space-complexity">Space Complexity</a></li><li><a href="#algo-bst-types-of-binary-search-trees">Types of Binary Search Trees</a></li></ol></details><div class="lesson"><p>
 A Binary Search Tree (BST) is a type of binary tree where each node has the following properties:
 </p>
 <ul>

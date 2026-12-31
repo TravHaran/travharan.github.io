@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 30 of 60</a><h1>Ordered sets and maps in C++</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Choose between sorted keys and sorted key-value pairs.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-ordered-maps-keeping-keys-in-order">Keeping keys in order</a></li><li><a href="#algo-ordered-maps-binary-search-tree-foundation">1. Binary Search Tree Foundation</a></li><li><a href="#algo-ordered-maps-key-operations-and-complexity">2. Key Operations and Complexity</a></li><li><a href="#algo-ordered-maps-set-stdset">3. Set (std::set)</a></li><li><a href="#algo-ordered-maps-map-stdmap">4. Map (std::map)</a></li></ol></details><div class="lesson"><h2 id="algo-ordered-maps-keeping-keys-in-order">Keeping keys in order</h2>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 30 of 60</span></a>
+<a rel="prev" href="/blog/algo-iterative-dfs/" aria-label="← Previous · Depth-first traversal with a stack" title="Depth-first traversal with a stack">← Previous</a><a rel="next" href="/blog/algo-trie/" aria-label="Next → · A trie for shared prefixes" title="A trie for shared prefixes">Next →</a></nav><h1>Ordered sets and maps in C++</h1><small><time datetime="2024-11">Nov 2024</time> · Trees</small><p class="lead">Choose between sorted keys and sorted key-value pairs.</p><details class="contents"><summary>In this lesson</summary><ol><li><a href="#algo-ordered-maps-keeping-keys-in-order">Keeping keys in order</a></li><li><a href="#algo-ordered-maps-binary-search-tree-foundation">1. Binary Search Tree Foundation</a></li><li><a href="#algo-ordered-maps-key-operations-and-complexity">2. Key Operations and Complexity</a></li><li><a href="#algo-ordered-maps-set-stdset">3. Set (std::set)</a></li><li><a href="#algo-ordered-maps-map-stdmap">4. Map (std::map)</a></li></ol></details><div class="lesson"><h2 id="algo-ordered-maps-keeping-keys-in-order">Keeping keys in order</h2>
 <p>
 Sets and maps are common data structures implemented with BSTs. More specifically std::set and std::map in C++, are collections that store unique elements (in std::set) or key-value pairs (in std::map).
 </p>

@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/rangefinder/">← Playlist · Part 6 of 7</a><h1>Ultrasonic Rangefinder — Remember the first echo</h1><small><time datetime="2020-12-16">Est. Dec 16, 2020</time> · Electronics · Build 6 of 7</small><p>A single reflection can produce several comparator pulses. The first
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/rangefinder/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Ultrasonic Rangefinder</strong>Part 6 of 7</span></a>
+<a rel="prev" href="/blog/rangefinder-receiver/" aria-label="← Previous · Find a millivolt echo" title="Find a millivolt echo">← Previous</a><a rel="next" href="/blog/rangefinder-calibration/" aria-label="Next → · Why did 60 cm become 16?" title="Why did 60 cm become 16?">Next →</a></nav><h1>Ultrasonic Rangefinder — Remember the first echo</h1><small><time datetime="2020-12-16">Est. Dec 16, 2020</time> · Electronics · Build 6 of 7</small><p>A single reflection can produce several comparator pulses. The first
 useful edge tells us when the sound arrived. The others belong to the
 same measurement. How do we make a circuit remember just one event?</p>
 <h2 id="start-with-the-truth-table">Start with the truth table</h2>

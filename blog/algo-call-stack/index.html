@@ -14,12 +14,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/myLogoWhite.png" alt=""><span>Travis Ratnaharan</span></a>
+<a class="brand" href="/" aria-label="Travis Ratnaharan home"><img width="43" height="43" src="/Images/tr.svg" alt=""><span>Travis Ratnaharan</span></a>
 <a href="/#projects">Projects</a><a href="/blog/" aria-current="page">Blog</a><a href="/#about">About</a>
 <a class="contact" href="mailto:travharan@gmail.com">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 16 16"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 </nav></header>
 <main id="main"><article>
-<a href="/blog/playlists/algo/">← Algo Fundamentals · Part 14 of 60</a><h1>Reading a recursion tree and a call stack</h1><small><time datetime="2024-10">Oct 2024</time> · Recursion</small><p class="lead">Move a print statement across a recursive call and trace the change frame by frame.</p><div class="lesson"><p>
+<nav class="series-bar" aria-label="Chapter navigation">
+<a class="series-index" href="/blog/playlists/algo/">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M1 4h2m3 0h11M1 9h2m3 0h11M1 14h2m3 0h11"/></svg>
+<span><strong>Algo Fundamentals</strong>Part 14 of 60</span></a>
+<a rel="prev" href="/blog/algo-recursion/" aria-label="← Previous · A base case is only the beginning" title="A base case is only the beginning">← Previous</a><a rel="next" href="/blog/algo-recursion-types/" aria-label="Next → · Five shapes of recursion" title="Five shapes of recursion">Next →</a></nav><h1>Reading a recursion tree and a call stack</h1><small><time datetime="2024-10">Oct 2024</time> · Recursion</small><p class="lead">Move a print statement across a recursive call and trace the change frame by frame.</p><div class="lesson"><p>
 A recursion tree is a useful way to visualize the flow of a recursive function. Let’s consider the following function which prints numbers from 0 to n in increasing order.
 </p>
 <div class="sourceCode" id="algo-call-stack-cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="algo-call-stack-cb1-1"><span class="dt">void</span> printNumbers<span class="op">(</span><span class="dt">int</span> n<span class="op">){</span></span>
